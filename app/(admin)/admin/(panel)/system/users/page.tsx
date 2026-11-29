@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Forbidden from '@admin/components/Forbidden';
 import UserStatusBadge from '@admin/components/system/UserStatusBadge';
-import { Button, Card, DataTable, PageHeader, readTableState, sortAndPage, type Column, type SearchParams } from '@admin/components/ui';
+import { Button, Card, DataTable, PageHeader, filterTableValue, readTableState, sortAndPage, type Column, type SearchParams } from '@admin/components/ui';
 import { adminGet } from '@admin/lib/api';
 import { adminPage } from '@admin/lib/auth';
 import { faDate } from '@admin/lib/format';
@@ -25,7 +25,11 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
   const params = await searchParams;
   const { users } = await adminGet<{ users: AdminUser[] }>('/users');
   const state = readTableState(params, { sortable: Object.keys(SORT), sort: 'id' });
-  const { rows, total } = sortAndPage(users, state, SORT);
+  const roles = [...new Map(users.map(({ role }) => [String(role.id), role.name]))]
+    .map(([value, label]) => ({ value, label }));
+  const role = filterTableValue(params, 'role', roles);
+  const matches = role ? users.filter(u => String(u.role.id) === role) : users;
+  const { rows, total } = sortAndPage(matches, state, SORT, u => [u.fullName, u.username, u.email]);
   const meId = page.session.user.id;
 
   const columns: Column<AdminUser>[] = [
@@ -64,6 +68,8 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
           state={state}
           total={total}
           params={params}
+          search="نام، نام کاربری یا ایمیل"
+          filters={{ role: { label: 'همهٔ نقش‌ها', options: roles } }}
         />
       </Card>
     </>

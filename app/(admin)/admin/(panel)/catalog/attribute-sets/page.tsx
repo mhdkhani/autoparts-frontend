@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Forbidden from '@admin/components/Forbidden';
-import { Button, Card, DataTable, PageHeader, type Column } from '@admin/components/ui';
+import { Button, Card, DataTable, PageHeader, readTableState, sortAndPage, type SearchParams, type Column } from '@admin/components/ui';
 import { adminGet } from '@admin/lib/api';
 import { adminPage } from '@admin/lib/auth';
 import { navLabel } from '@admin/lib/nav';
@@ -9,10 +9,14 @@ import type { AttributeSetListItem } from '@admin/lib/types';
 const HREF = '/admin/catalog/attribute-sets';
 export const metadata: Metadata = { title: navLabel(HREF) };
 
-export default async function AttributeSetsPage() {
+export default async function AttributeSetsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const page = await adminPage(HREF);
   if (!page) return <Forbidden />;
   const { sets } = await adminGet<{ sets: AttributeSetListItem[] }>('/catalog/attribute-sets');
+
+  const params = await searchParams;
+  const state = readTableState(params);
+  const { rows, total } = sortAndPage(sets, state, {}, s => [s.name]);
 
   const columns: Column<AttributeSetListItem>[] = [
     { key: 'id', title: 'شناسه', width: 80 },
@@ -34,7 +38,7 @@ export default async function AttributeSetsPage() {
         }
       />
       <Card flush>
-        <DataTable columns={columns} rows={sets} rowKey={(s) => s.id} empty="مجموعه‌ای تعریف نشده است." />
+        <DataTable columns={columns} rows={rows} state={state} total={total} params={params} search="نام مجموعه" rowKey={(s) => s.id} empty="مجموعه‌ای تعریف نشده است." />
       </Card>
     </>
   );

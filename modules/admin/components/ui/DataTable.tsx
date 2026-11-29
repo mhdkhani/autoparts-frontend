@@ -1,7 +1,7 @@
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { Button, cx, EmptyState, Icon } from './base';
-import { Input } from './form';
+import { Input, Select } from './form';
 import css from './ui.module.css';
 
 // List-page table (server component). Search, sort and page live in the URL (?q=…&sort=name&dir=desc&page=2):
@@ -14,6 +14,10 @@ import css from './ui.module.css';
 export type SortDir = 'asc' | 'desc';
 /** `q` = search text ('' = no search) */
 export type TableState = { page: number; pageSize: number; sort?: string; dir: SortDir; q: string };
+export type TableFilter = {
+  label: string;
+  options?: { value: string; label: string }[];
+};
 export type SearchParams = Record<string, string | string[] | undefined>;
 
 export type Column<T> = {
@@ -33,6 +37,15 @@ export type Column<T> = {
 };
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+export function tableFilterValue(params: SearchParams, name: string): string {
+  return one(params[name])?.trim() ?? '';
+}
+
+export function filterTableValue(params: SearchParams, name: string, options: NonNullable<TableFilter['options']>): string {
+  const value = tableFilterValue(params, name);
+  return options.some(option => option.value === value) ? value : '';
+}
+
 const fa = (n: number) => n.toLocaleString('fa-IR');
 
 /** Reads page / sort / dir / q from the URL; `sortable` lists the allowed sort keys (anything else is ignored). */
@@ -120,6 +133,8 @@ export function DataTable<T>({
   total,
   params = {},
   search,
+  filters = {},
+  onPage,
 }: {
   columns: Column<T>[];
   rows: T[];
@@ -132,10 +147,16 @@ export function DataTable<T>({
   params?: SearchParams;
   /** placeholder of a search box above the table (needs `state`; filter the rows with sortAndPage's `searchIn`) */
   search?: string;
+  filters?: Record<string, TableFilter>;
+  onPage?: (page: number) => void;
 }) {
+  const filterKeys = Object.keys(filters);
+  const filtered = Boolean(state?.q || filterKeys.some(name => tableFilterValue(params, name)));
   return (
     <>
-      {search && state && <SearchBox placeholder={search} state={state} params={params} />}
+      {(search || filterKeys.length > 0) && state && (
+        <TableFilters search={search} state={state} params={params} filters={filters} active={filtered} />
+      )}
       <div className={css.tableWrap}>
         <table className={css.table}>
           <thead>
@@ -171,40 +192,43 @@ export function DataTable<T>({
       </div>
       {rows.length === 0 && (
         <EmptyState
-          icon={state?.q ? 'search' : 'empty'}
-          title={state?.q ? `نتیجه‌ای برای «${state.q}» پیدا نشد.` : empty}
+          icon={filtered ? 'search' : 'empty'}
+          title={state?.q ? `نتیجه‌ای برای «${state.q}» پیدا نشد.` : filtered ? 'نتیجه‌ای مطابق فیلترها پیدا نشد.' : empty}
         />
       )}
       {state && total !== undefined && (
-        <Pagination page={state.page} pageSize={state.pageSize} total={total} params={params} />
+        <Pagination page={state.page} pageSize={state.pageSize} total={total} params={params} onPage={onPage} />
       )}
     </>
   );
 }
 
-/**
- * Search box above a table: a plain GET form (works without JavaScript). Submitting keeps the current sort,
- * drops the page (results start at page 1), and «پاک کردن» removes the search.
- */
-function SearchBox({ placeholder, state, params }: { placeholder: string; state: TableState; params: SearchParams }) {
-  const keep = Object.entries(params).flatMap(([k, v]) => {
-    const value = one(v);
-    return k === 'q' || k === 'page' || value === undefined ? [] : [[k, value] as const];
+function TableFilters({ search, state, params, filters, active }: {
+  search?: string;
+  state: TableState;
+  params: SearchParams;
+  filters: Record<string, TableFilter>;
+  active: boolean;
+}) {
+  const clear = Object.fromEntries(['q', 'page', ...Object.keys(filters)].map(name => [name, undefined]));
+  const keep = Object.entries(params).flatMap(([name, raw]) => {
+    const value = one(raw);
+    return Object.hasOwn(clear, name) || value === undefined ? [] : [[name, value] as const];
   });
   return (
-    <form role="search" className={css.tableSearch}>
-      {keep.map(([k, v]) => (
-        <input key={k} type="hidden" name={k} value={v} />
+    <form key={queryHref(params, { page: undefined })} role="search" method="get" className={css.tableSearch}>
+      {keep.map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
+      {search && <Input type="search" name="q" defaultValue={state.q} placeholder={search} aria-label={search} />}
+      {Object.entries(filters).map(([name, filter]) => filter.options ? (
+        <Select key={name} name={name} aria-label={filter.label} defaultValue={filterTableValue(params, name, filter.options)}>
+          <option value="">{filter.label}</option>
+          {filter.options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+        </Select>
+      ) : (
+        <Input key={name} type="search" name={name} aria-label={filter.label} placeholder={filter.label} defaultValue={tableFilterValue(params, name)} />
       ))}
-      <Input type="search" name="q" defaultValue={state.q} placeholder={placeholder} aria-label={placeholder} />
-      <Button type="submit" icon={<Icon name="search" size={16} />}>
-        جستجو
-      </Button>
-      {state.q && (
-        <Link href={queryHref(params, { q: undefined, page: undefined })} className={css.tableSearchClear}>
-          پاک کردن
-        </Link>
-      )}
+      <Button type="submit" icon={<Icon name="search" size={16} />}>اعمال فیلتر</Button>
+      {active && <Link href={queryHref(params, clear)} className={css.tableSearchClear}>پاک کردن فیلترها</Link>}
     </form>
   );
 }
@@ -237,17 +261,27 @@ export function Pagination({
   pageSize,
   total,
   params,
+  onPage,
 }: {
   page: number;
   pageSize: number;
   total: number;
   /** the page's current search params (other filters are kept in the links) */
   params: SearchParams;
+  onPage?: (page: number) => void;
 }) {
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   if (pageCount <= 1) return null;
   const current = clampPage(page, pageSize, total);
-  const href = (p: number) => queryHref(params, { page: p === 1 ? undefined : p });
+  function control(p: number, label: ReactNode, numbered = false) {
+    const selected = numbered && p === current;
+    const disabled = p < 1 || p > pageCount;
+    const className = cx(css.pageLink, selected && css.pageCurrent, disabled && css.pageDisabled);
+    const ariaCurrent = selected ? 'page' : undefined;
+    if (disabled) return <span className={className} aria-disabled="true">{label}</span>;
+    if (onPage) return <button type="button" className={className} onClick={() => onPage(p)} aria-current={ariaCurrent}>{label}</button>;
+    return <Link href={queryHref(params, { page: p === 1 ? undefined : p })} className={className} aria-current={ariaCurrent}>{label}</Link>;
+  }
   const from = (current - 1) * pageSize + 1;
   const to = Math.min(current * pageSize, total);
 
@@ -257,28 +291,13 @@ export function Pagination({
         {fa(from)} تا {fa(to)} از {fa(total)}
       </span>
       <div className={css.pages}>
-        <Link href={href(current - 1)} className={cx(css.pageLink, current === 1 && css.pageDisabled)}>
-          قبلی
-        </Link>
-        {pageList(current, pageCount).map((p, i) =>
-          p === null ? (
-            <span key={`gap${i}`} className={css.pageGap}>
-              …
-            </span>
-          ) : (
-            <Link
-              key={p}
-              href={href(p)}
-              className={cx(css.pageLink, p === current && css.pageCurrent)}
-              aria-current={p === current ? 'page' : undefined}
-            >
-              {fa(p)}
-            </Link>
-          ),
-        )}
-        <Link href={href(current + 1)} className={cx(css.pageLink, current === pageCount && css.pageDisabled)}>
-          بعدی
-        </Link>
+        {control(current - 1, 'قبلی')}
+        {pageList(current, pageCount).map((p, i) => p === null ? (
+          <span key={`gap${i}`} className={css.pageGap}>…</span>
+        ) : (
+          <Fragment key={p}>{control(p, fa(p), true)}</Fragment>
+        ))}
+        {control(current + 1, 'بعدی')}
       </div>
     </nav>
   );

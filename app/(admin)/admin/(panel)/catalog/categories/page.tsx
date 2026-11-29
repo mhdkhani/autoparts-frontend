@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Forbidden from '@admin/components/Forbidden';
-import { Button, Card, DataTable, PageHeader, StatusBadge, type Column } from '@admin/components/ui';
+import { Button, Card, DataTable, PageHeader, filterTableValue, readTableState, sortAndPage, type SearchParams, StatusBadge, type Column } from '@admin/components/ui';
 import ui from '@admin/components/ui/ui.module.css';
 import css from '@admin/components/catalog/catalog.module.css';
 import { adminGet } from '@admin/lib/api';
@@ -11,13 +11,27 @@ import { categoryTree, type CategoriesResponse } from '@admin/lib/types';
 const HREF = '/admin/catalog/categories';
 export const metadata: Metadata = { title: navLabel(HREF) };
 
+const statuses = [
+  { value: 'active', label: 'فعال' },
+  { value: 'inactive', label: 'غیرفعال' },
+];
+
 type Row = ReturnType<typeof categoryTree>[number];
 
 /** The category tree as an indented table (parents first, children under them by position). */
-export default async function CategoriesPage() {
+export default async function CategoriesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const page = await adminPage(HREF);
   if (!page) return <Forbidden />;
   const { categories } = await adminGet<CategoriesResponse>('/catalog/categories');
+  const params = await searchParams;
+  const state = readTableState(params);
+  const status = filterTableValue(params, 'status', statuses);
+  const tree = categoryTree(categories);
+  const matches = status ? tree.filter(({ category }) => Boolean(category.values.is_active) === (status === 'active')) : tree;
+  const { rows, total } = sortAndPage(matches, state, {}, ({ category: { values } }) => [
+    String(values.name ?? ''), String(values.url_key ?? ''),
+  ]);
+
   const childCount = (id: number) => categories.filter((c) => c.parentId === id).length;
 
   const columns: Column<Row>[] = [
@@ -75,7 +89,7 @@ export default async function CategoriesPage() {
         }
       />
       <Card flush>
-        <DataTable columns={columns} rows={categoryTree(categories)} rowKey={(r) => r.category.id} empty="دسته‌ای تعریف نشده است." />
+        <DataTable columns={columns} rows={rows} state={state} total={total} params={params} search="نام دسته یا کلید آدرس" filters={{ status: { label: 'همهٔ وضعیت‌ها', options: statuses } }} rowKey={(r) => r.category.id} empty="دسته‌ای تعریف نشده است." />
       </Card>
     </>
   );

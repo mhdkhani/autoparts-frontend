@@ -115,3 +115,76 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Inventory management */
+form.inventoryForm {
+  max-width: none;
+  padding: 0;
+  border: 0;
+}
+
+.inventorySummary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.75rem 1.5rem;
+  align-items: start;
+  padding: 0.9rem 1rem;
+  margin-bottom: 1rem;
+  background: var(--c-row);
+  border-radius: var(--radius-sm);
+}
+
+.inventoryStatus,
+.inventoryBalance {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.inventoryWarehouses {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: 1rem;
+}
+
+fieldset.inventoryWarehouse,
+.inventoryHistory {
+  min-inline-size: 0;
+}
+
+fieldset.inventoryWarehouse {
+  margin: 0;
+}
+
+.inventoryMetrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin: 0.75rem 0 1rem;
+}
+
+.inventoryMetrics div {
+  padding: 0.45rem;
+  border: 1px solid var(--c-row);
+  border-radius: var(--radius-sm);
+}
+
+.inventoryMetrics dt {
+  color: var(--c-muted);
+  font-size: 0.8rem;
+}
+
+.inventoryMetrics dd {
+  margin: 0.25rem 0 0;
+  font-weight: 600;
+}
+
+input.inventoryQuantity {
+  max-width: 14rem;
+}
+
+.inventoryWarehouses + .inventoryHistory {
+  margin-top: 1rem;
+}

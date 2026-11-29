@@ -1,13 +1,19 @@
 import Forbidden from '@admin/components/Forbidden';
-import { Button, Card, DataTable, PageHeader } from '@admin/components/ui';
+import { Button, Card, DataTable, PageHeader, filterTableValue, readTableState, sortAndPage, type SearchParams } from '@admin/components/ui';
 import { adminGet } from '@admin/lib/api';
 import { adminPage } from '@admin/lib/auth';
 import { vehicleName, vehicleStates, type Vehicle } from '@admin/lib/vehicles';
 const href = '/admin/catalog/vehicles';
-export default async function VehiclesPage() {
+export default async function VehiclesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const page = await adminPage(href);
   if (!page) return <Forbidden />;
-  const rows = await adminGet<Vehicle[]>('/catalog/vehicles');
+  const vehicles = await adminGet<Vehicle[]>('/catalog/vehicles');
+  const query = await searchParams;
+  const state = readTableState(query);
+  const statuses = Object.entries(vehicleStates).map(([value, label]) => ({ value, label }));
+  const status = filterTableValue(query, 'status', statuses);
+  const matches = status ? vehicles.filter(row => row.status === status) : vehicles;
+  const { rows, total } = sortAndPage(matches, state, {}, vehicle => [vehicleName(vehicle), vehicle.makeEn, vehicle.modelEn]);
   return (
     <>
       <PageHeader
@@ -22,6 +28,11 @@ export default async function VehiclesPage() {
       <Card flush>
         <DataTable
           rows={rows}
+          state={state}
+          total={total}
+          params={query}
+          search="برند، مدل یا مشخصات نسخه"
+          filters={{ status: { label: 'همهٔ وضعیت‌ها', options: statuses } }}
           rowKey={(v) => v.id}
           empty="نسخه خودرویی ثبت نشده است."
           columns={[

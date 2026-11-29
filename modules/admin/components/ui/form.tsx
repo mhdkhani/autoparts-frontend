@@ -79,9 +79,9 @@ export function Checkbox({
 }
 
 /** Box around related checkboxes / fields; `disabled` greys out and disables everything inside. */
-export function Fieldset({ legend, children, ...props }: FieldsetHTMLAttributes<HTMLFieldSetElement> & { legend: ReactNode }) {
+export function Fieldset({ legend, children, className, ...props }: FieldsetHTMLAttributes<HTMLFieldSetElement> & { legend: ReactNode }) {
   return (
-    <fieldset {...props} className={css.fieldset}>
+    <fieldset {...props} className={cx(css.fieldset, className)}>
       <legend>{legend}</legend>
       {children}
     </fieldset>

@@ -6,6 +6,8 @@ export {
   Pagination,
   queryHref,
   readTableState,
+  tableFilterValue,
+  filterTableValue,
   sortAndPage,
   type Column,
   type SearchParams,

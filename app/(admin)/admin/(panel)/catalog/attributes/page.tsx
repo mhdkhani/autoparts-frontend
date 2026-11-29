@@ -5,6 +5,7 @@ import {
   Card,
   DataTable,
   PageHeader,
+  filterTableValue,
   readTableState,
   sortAndPage,
   StatusBadge,
@@ -15,7 +16,7 @@ import css from '@admin/components/ui/ui.module.css';
 import { adminGet } from '@admin/lib/api';
 import { adminPage } from '@admin/lib/auth';
 import { navLabel } from '@admin/lib/nav';
-import { attributeTypeLabel, OPTION_TYPES, type AttributeListItem } from '@admin/lib/types';
+import { ADMIN_ATTRIBUTE_TYPES, attributeTypeLabel, OPTION_TYPES, type AttributeListItem } from '@admin/lib/types';
 
 const HREF = '/admin/catalog/attributes';
 export const metadata: Metadata = { title: navLabel(HREF) };
@@ -34,8 +35,9 @@ export default async function AttributesPage({ searchParams }: { searchParams: P
   const params = await searchParams;
   const { attributes } = await adminGet<{ attributes: AttributeListItem[] }>('/catalog/attributes');
   const state = readTableState(params, { sortable: Object.keys(SORT), sort: 'labelFa' });
-  // search box: Persian / English title and code
-  const { rows, total } = sortAndPage(attributes, state, SORT, (a) => [a.labelFa, a.labelEn, a.code]);
+  const type = filterTableValue(params, 'type', ADMIN_ATTRIBUTE_TYPES);
+  const matches = type ? attributes.filter(a => a.dataType === type) : attributes;
+  const { rows, total } = sortAndPage(matches, state, SORT, (a) => [a.labelFa, a.labelEn, a.code]);
 
   const columns: Column<AttributeListItem>[] = [
     { key: 'id', title: 'شناسه', sortable: true, width: 80 },
@@ -92,6 +94,7 @@ export default async function AttributesPage({ searchParams }: { searchParams: P
           state={state}
           total={total}
           params={params}
+          filters={{ type: { label: 'همهٔ انواع ویژگی', options: ADMIN_ATTRIBUTE_TYPES } }}
           search="جستجو در عنوان یا کد ویژگی…"
         />
       </Card>

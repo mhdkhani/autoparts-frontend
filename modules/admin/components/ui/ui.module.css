@@ -335,6 +335,11 @@
   text-align: center;
 }
 
+button.pageLink {
+  font: inherit;
+  cursor: pointer;
+}
+
 .pageLink:hover {
   border-color: var(--c-primary);
   color: var(--c-primary);
@@ -639,8 +644,13 @@ textarea.input {
 }
 
 .tableSearch input[type='search'] {
-  flex: 0 1 340px;
-  min-width: 180px;
+  flex: 0 1 240px;
+  min-width: min(100%, 160px);
+}
+
+.tableSearch select {
+  width: auto;
+  max-width: 100%;
 }
 
 .tableSearchClear {

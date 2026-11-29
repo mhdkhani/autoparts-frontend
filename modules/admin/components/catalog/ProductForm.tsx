@@ -8,7 +8,7 @@ import FluidStandards, { useFluidStandards } from './FluidStandards';
 import ProductFitments, { useFitments } from './ProductFitments';
 import ProductNumbers, { useProductNumbers } from './ProductNumbers';
 import { formValue, tabsOf } from './eav-form';
-import { InventoryFields, useInventoryAdjustments } from './ProductInventory';
+import { InventoryFields, InventoryHistory, useInventoryAdjustments } from './ProductInventory';
 
 const BASIC_TAB = 'basic';
 const STOCK_TAB = 'inventory';
@@ -46,7 +46,10 @@ export default function ProductForm({ choices, eav, product, inventory }: {
     { key: 'fluids', label: 'استانداردهای سیال', fields: [], content: <FluidStandards mode="product" model={fluids} /> },
   ];
   if (inventory) {
-    tabs.push({ key: STOCK_TAB, label: 'موجودی', fields: [], content: <InventoryFields inventory={inventory} model={stock} /> });
+    tabs.push({ key: STOCK_TAB, label: 'موجودی', fields: [], content: <>
+      <InventoryFields inventory={inventory} model={stock} />
+      <InventoryHistory inventory={inventory} />
+    </> });
   }
   const tab = useFieldTabs(tabs, form.setError);
   const fields = eav.groups.flatMap(g => g.fields);
@@ -70,12 +73,12 @@ export default function ProductForm({ choices, eav, product, inventory }: {
     }
     if (!tab.checkRequired(values)) return;
     const result = stock.read();
-    if (!result.adjustments) {
+    if (result.error) {
       tab.setActive(STOCK_TAB);
       form.setError(result.error);
       return;
     }
-    const body = { inventory: result.adjustments.length ? { adjustments: result.adjustments } : undefined,
+    const body = { inventory: result.data,
       fluidClaims:fluids.payload, fitments: fitments.payload, partNumbers: numberForm.payload(), sku, brandId, categoryIds, countryCode: data.get('country') || null, setId: eav.setId,
       values: Object.fromEntries(fields.map(f => [f.code, f.dataType === 'multiselect'
         ? (values[f.code] ? values[f.code].split('\n') : []) : values[f.code]])) };

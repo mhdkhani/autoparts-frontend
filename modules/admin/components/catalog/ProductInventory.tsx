@@ -4,10 +4,13 @@ import { useState, type FormEvent } from 'react';
 import { useAdminForm } from '@admin/lib/client-api';
 import { INVENTORY_LIST } from '@admin/lib/nav';
 import type { ProductInventory } from '@admin/lib/types';
-import { Button, DataTable, Field, Fieldset, Form, FormActions, FormError, Input, StatusBadge, Textarea } from '../ui';
+import { Button, Card, Checkbox, DataTable, Field, Fieldset, Form, FormActions, FormError, Input, StatusBadge, Textarea, readTableState, sortAndPage } from '../ui';
+import ui from '../ui/ui.module.css';
+import css from './catalog.module.css';
 
 export function useInventoryAdjustments(inventory?: ProductInventory) {
   const [drafts, setDrafts] = useState<Record<number, { quantity: string; comment: string }>>({});
+  const [forceOutOfStock, setForceOutOfStock] = useState(inventory?.forceOutOfStock ?? false);
   function draft(row: ProductInventory['rows'][number]) {
     return drafts[row.id] ?? { quantity: String(row.onHand), comment: '' };
   }
@@ -26,9 +29,13 @@ export function useInventoryAdjustments(inventory?: ProductInventory) {
       if (!comment.trim()) return { error: `توضیح تغییر موجودی «${row.label}» را وارد کنید.` };
       adjustments.push({ warehouseId: row.id, previousOnHand: row.onHand, onHand, comment: comment.trim() });
     }
-    return { adjustments };
+    const changedStatus = Boolean(inventory) && forceOutOfStock !== inventory?.forceOutOfStock;
+    const data = adjustments.length || changedStatus
+      ? { adjustments, forceOutOfStock: changedStatus ? forceOutOfStock : undefined }
+      : undefined;
+    return { data };
   }
-  return { draft, change, read };
+  return { draft, change, read, forceOutOfStock, setForceOutOfStock };
 }
 
 const dateFormat = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Tehran' });
@@ -38,22 +45,76 @@ export function InventoryFields({ inventory, model }: {
   model: ReturnType<typeof useInventoryAdjustments>;
 }) {
   return <>
-    <p>موجودی قابل فروش کل: {inventory.available.toLocaleString('fa-IR')} · <StatusBadge tone={inventory.isInStock ? 'success' : 'neutral'}>{inventory.isInStock ? 'موجود' : 'ناموجود'}</StatusBadge></p>
-    {inventory.rows.map(row => {
-      const { quantity, comment } = model.draft(row);
-      return <Fieldset key={row.id} legend={row.label}>
-        <p>{row.isOrderEnabled ? 'فعال برای سفارش‌گذاری' : 'غیرفعال برای سفارش‌گذاری'}</p>
-        <p>فیزیکی ثبت‌شده: {row.onHand.toLocaleString('fa-IR')} · رزروشده: {row.reserved.toLocaleString('fa-IR')} · قابل فروش در انبار: {row.available.toLocaleString('fa-IR')}</p>
-        <Field label="تعداد فیزیکی" htmlFor={`stock-quantity-${row.id}`}>
-          <Input ltr id={`stock-quantity-${row.id}`} inputMode="numeric" value={quantity} onChange={e => model.change(row, 'quantity', e.target.value.replace(/[۰-۹٠-٩]/g, digit => String(digit.charCodeAt(0) % 16)))} />
-        </Field>
-        {Number(quantity) !== row.onHand && <Field label="توضیح تغییر موجودی" htmlFor={`stock-comment-${row.id}`} required>
-          <Textarea id={`stock-comment-${row.id}`} maxLength={500} value={comment} onChange={e => model.change(row, 'comment', e.target.value)} />
-        </Field>}
-      </Fieldset>;
-    })}
-    <Fieldset legend="تاریخچه تغییرات">
-      <DataTable rows={inventory.history} rowKey={r => r.id} empty="تغییری ثبت نشده است." columns={[
+    <section className={css.inventorySummary} aria-label="وضعیت فروش">
+      <div className={css.inventoryStatus}>
+        <strong>وضعیت فعلی</strong>
+        <StatusBadge tone={inventory.isInStock ? 'success' : 'neutral'}>
+          {inventory.isInStock ? 'موجود' : 'ناموجود'}
+        </StatusBadge>
+      </div>
+      <p className={css.inventoryBalance}>تعداد آزاد در انبارهای فعال <strong>{inventory.available.toLocaleString('fa-IR')}</strong></p>
+      <Checkbox
+        label="ناموجود کردن دستی"
+        hint="تا وقتی این گزینه فعال است، کالا حتی با موجودی مثبت قابل سفارش نیست."
+        checked={model.forceOutOfStock}
+        onChange={event => model.setForceOutOfStock(event.target.checked)}
+      />
+    </section>
+    <div className={css.inventoryWarehouses}>
+      {inventory.rows.map(row => {
+        const { quantity, comment } = model.draft(row);
+        return <Fieldset key={row.id} legend={row.label} className={css.inventoryWarehouse}>
+          <StatusBadge tone={row.isOrderEnabled ? 'success' : 'neutral'}>
+            {row.isOrderEnabled ? 'فعال برای سفارش' : 'غیرفعال برای سفارش'}
+          </StatusBadge>
+          <dl className={css.inventoryMetrics}>
+            <div><dt>فیزیکی ثبت‌شده</dt><dd>{row.onHand.toLocaleString('fa-IR')}</dd></div>
+            <div><dt>رزروشده</dt><dd>{row.reserved.toLocaleString('fa-IR')}</dd></div>
+            <div><dt>تعداد آزاد</dt><dd>{row.available.toLocaleString('fa-IR')}</dd></div>
+          </dl>
+          <Field label="تعداد فیزیکی" htmlFor={`stock-quantity-${row.id}`}>
+            <Input
+              ltr
+              className={css.inventoryQuantity}
+              id={`stock-quantity-${row.id}`}
+              inputMode="numeric"
+              value={quantity}
+              onChange={event => model.change(row, 'quantity', event.target.value.replace(/[۰-۹٠-٩]/g, digit => String(digit.charCodeAt(0) % 16)))}
+            />
+          </Field>
+          {Number(quantity) !== row.onHand && <Field label="توضیح تغییر موجودی" htmlFor={`stock-comment-${row.id}`} required>
+            <Textarea id={`stock-comment-${row.id}`} maxLength={500} value={comment} onChange={event => model.change(row, 'comment', event.target.value)} />
+          </Field>}
+        </Fieldset>;
+      })}
+    </div>
+  </>;
+}
+
+export function InventoryHistory({ inventory }: { inventory: ProductInventory }) {
+  const [historyQuery, setHistoryQuery] = useState('');
+  const [historyPage, setHistoryPage] = useState(1);
+  const historyState = readTableState({ q: historyQuery, page: String(historyPage) });
+  const { rows: history, total } = sortAndPage(inventory.history, historyState, {}, row => [row.warehouse, row.comment]);
+
+  return (
+    <Card title="تاریخچه تغییر تعداد" className={css.inventoryHistory} flush>
+      <div className={ui.tableSearch}>
+        <Input
+          type="search"
+          value={historyQuery}
+          placeholder="انبار یا توضیح تغییر"
+          aria-label="جست‌وجوی تاریخچه بر اساس انبار یا توضیح تغییر"
+          onChange={event => {
+            setHistoryQuery(event.target.value);
+            setHistoryPage(1);
+          }}
+          onKeyDown={event => {
+            if (event.key === 'Enter') event.preventDefault();
+          }}
+        />
+      </div>
+      <DataTable rows={history} total={total} state={historyState} onPage={setHistoryPage} rowKey={r => r.id} empty="تغییری ثبت نشده است." columns={[
         { key: 'createdAt', title: 'زمان', render: r => dateFormat.format(new Date(r.createdAt)) },
         { key: 'warehouse', title: 'انبار' },
         { key: 'previousOnHand', title: 'تعداد قبلی' },
@@ -61,8 +122,8 @@ export function InventoryFields({ inventory, model }: {
         { key: 'delta', title: 'تغییر', ltr: true, render: r => r.delta > 0 ? `+${r.delta}` : r.delta },
         { key: 'comment', title: 'توضیح', wrap: true },
       ]} />
-    </Fieldset>
-  </>;
+    </Card>
+  );
 }
 
 export function InventoryForm({ id, inventory }: { id: number; inventory: ProductInventory }) {
@@ -71,13 +132,20 @@ export function InventoryForm({ id, inventory }: { id: number; inventory: Produc
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const result = model.read();
-    if (!result.adjustments) return form.setError(result.error);
-    if (!result.adjustments.length) return form.setError('تعداد موجودی تغییر نکرده است.');
-    await form.send('PUT', `/catalog/inventory/${id}`, result, 'موجودی ذخیره شد.');
+    if (result.error) return form.setError(result.error);
+    if (!result.data) return form.setError('تعداد یا وضعیت موجودی را تغییر دهید.');
+    await form.send('PUT', `/catalog/inventory/${id}`, result.data, 'موجودی ذخیره شد.');
   }
-  return <Form onSubmit={submit}>
-    <FormError>{form.error}</FormError>
-    <InventoryFields inventory={inventory} model={model} />
-    <FormActions><Button type="submit" variant="primary" disabled={Boolean(form.busy)}>ذخیره موجودی</Button><Button href={INVENTORY_LIST}>انصراف</Button></FormActions>
-  </Form>;
+  return (
+    <Card title="مدیریت موجودی">
+      <Form className={css.inventoryForm} onSubmit={submit}>
+        <FormError>{form.error}</FormError>
+        <InventoryFields inventory={inventory} model={model} />
+        <FormActions>
+          <Button type="submit" variant="primary" disabled={Boolean(form.busy)}>ذخیره موجودی</Button>
+          <Button href={INVENTORY_LIST}>انصراف</Button>
+        </FormActions>
+      </Form>
+    </Card>
+  );
 }

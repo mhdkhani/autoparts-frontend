@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Forbidden from '@admin/components/Forbidden';
-import { Button, Card, DataTable, PageHeader, readTableState, sortAndPage, type Column, type SearchParams } from '@admin/components/ui';
+import { Button, Card, DataTable, PageHeader, filterTableValue, readTableState, sortAndPage, type Column, type SearchParams } from '@admin/components/ui';
 import ui from '@admin/components/ui/ui.module.css';
 import css from '@admin/components/catalog/catalog.module.css';
 import { adminGet } from '@admin/lib/api';
@@ -30,7 +30,11 @@ export default async function BrandsPage({ searchParams }: { searchParams: Promi
     country,
   };
   const state = readTableState(params, { sortable: Object.keys(sort), sort: 'nameFa' });
-  const { rows, total } = sortAndPage(brands, state, sort, (b) => [b.nameFa, b.nameEn, b.urlKey, ...b.aliases]);
+  const usedCountries = new Set(brands.map(b => b.originCountryCode));
+  const origins = countries.filter(c => usedCountries.has(c.code)).map(c => ({ value: c.code, label: c.nameFa }));
+  const origin = filterTableValue(params, 'country', origins);
+  const matches = origin ? brands.filter(b => b.originCountryCode === origin) : brands;
+  const { rows, total } = sortAndPage(matches, state, sort, (b) => [b.nameFa, b.nameEn, b.urlKey, ...b.aliases]);
   const none = <span className={ui.muted}>—</span>;
 
   const columns: Column<BrandListItem>[] = [
@@ -74,6 +78,7 @@ export default async function BrandsPage({ searchParams }: { searchParams: Promi
           state={state}
           total={total}
           params={params}
+          filters={{ country: { label: 'همهٔ کشورهای مبدأ', options: origins } }}
           search="جستجو در نام‌ها یا آدرس برند…"
         />
       </Card>
