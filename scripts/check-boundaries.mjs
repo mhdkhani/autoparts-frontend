@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 const ZONES = {
-  front: ['app/(front)', 'modules/front'],
+  front: ['app/(front)', 'app/(home)', 'modules/front'],
   admin: ['app/(admin)', 'modules/admin'],
   shared: ['shared'],
 };

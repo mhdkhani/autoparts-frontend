@@ -425,10 +425,19 @@ export type Tab = { key: string; label: ReactNode; content: ReactNode };
  * Uncontrolled by default; pass `active` + `onSelect` to switch tabs from outside (e.g. to the tab of a field
  * that failed validation).
  */
-export function Tabs({ tabs, active, onSelect }: { tabs: Tab[]; active?: string; onSelect?: (key: string) => void }) {
+export function Tabs({ tabs, active, onSelect, collapsible }: {
+  tabs: Tab[];
+  active?: string;
+  onSelect?: (key: string) => void;
+  collapsible?: boolean;
+}) {
   const [own, setOwn] = useState(tabs[0]?.key);
   const current = active ?? own;
-  const select = (key: string) => (onSelect ? onSelect(key) : setOwn(key));
+  function select(key: string) {
+    const next = collapsible && current === key ? '' : key;
+    if (onSelect) onSelect(next);
+    else setOwn(next);
+  }
   return (
     <div>
       <div role="tablist" className={css.tabList}>
@@ -441,7 +450,7 @@ export function Tabs({ tabs, active, onSelect }: { tabs: Tab[]; active?: string;
             className={cx(css.tab, t.key === current && css.tabActive)}
             onClick={() => select(t.key)}
           >
-            {t.label}
+            {t.label}{collapsible && <span aria-hidden="true"> {t.key === current ? '▴' : '▾'}</span>}
           </button>
         ))}
       </div>
@@ -458,7 +467,7 @@ export function Tabs({ tabs, active, onSelect }: { tabs: Tab[]; active?: string;
 
 /** One field of a tabbed form: where its value is kept (`key`), how it is shown and its input. */
 export type TabField = { key: string; label: string; field: FieldSpec; required?: boolean; hint?: string };
-export type FieldTab = { key: string; label: string; fields: TabField[] };
+export type FieldTab = { key: string; label: string; fields: TabField[]; content?: ReactNode };
 
 /** Is a value empty? An editor's HTML counts as empty when it has no text («<p><br></p>»). */
 const isBlank = (field: FieldSpec, value: string) => !(field.type === 'editor' ? value.replace(/<[^>]*>/g, '') : value).trim();
@@ -492,8 +501,10 @@ export function FieldTabs({
   uploadImage,
   active,
   onSelect,
+  collapsible,
 }: {
   tabs: FieldTab[];
+  collapsible?: boolean;
   values: Record<string, string>;
   onChange: (key: string, value: string) => void;
   uploadImage?: UploadImage;
@@ -504,10 +515,11 @@ export function FieldTabs({
     <Tabs
       active={active}
       onSelect={onSelect}
+      collapsible={collapsible}
       tabs={tabs.map((t) => ({
         key: t.key,
         label: t.label,
-        content: t.fields.map((f) => (
+        content: <>{t.fields.map((f) => (
           <Field key={f.key} label={f.label} htmlFor={`field-${f.key}`} required={f.required} hint={f.hint}>
             <FieldControl
               id={`field-${f.key}`}
@@ -517,7 +529,7 @@ export function FieldTabs({
               uploadImage={uploadImage}
             />
           </Field>
-        )),
+        ))}{t.content}</>,
       }))}
     />
   );

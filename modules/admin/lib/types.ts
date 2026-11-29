@@ -203,3 +203,13 @@ export type NumberRelation = NumberEvidence & {
   kind: 'equivalent' | 'supersession'; incoming: boolean;
 };
 export type ProductNumbers = { links: NumberLink[]; relations: NumberRelation[] };
+
+export type InventoryBalance = { onHand: number; reserved: number; available: number };
+export type InventoryListItem = InventoryBalance & { id: number; sku: string; isInStock: boolean };
+export type ProductInventory = {
+  sku: string;
+  available: number;
+  isInStock: boolean;
+  rows: (InventoryBalance & { id: number; label: string; isOrderEnabled: boolean })[];
+  history: { id: number; warehouse: string; previousOnHand: number; onHand: number; delta: number; comment: string; createdAt: string }[];
+};

@@ -21,6 +21,8 @@ export type NavGroup = { readonly key: string; readonly label: string; readonly 
 export type NavTop = NavLink & { readonly icon: IconName };
 export type NavEntry = NavTop | NavGroup;
 
+export const INVENTORY_LIST = '/admin/catalog/inventory';
+
 export const NAV = [
   { href: '/admin', label: 'داشبورد', icon: 'dashboard', acl: 'any' },
   {
@@ -34,6 +36,7 @@ export const NAV = [
           { href: '/admin/catalog/attributes', label: 'ویژگی‌ها', acl: 'catalog.attributes' },
           { href: '/admin/catalog/attribute-sets', label: 'مجموعه‌ی ویژگی‌ها', acl: 'catalog.attribute_sets' },
           { href: '/admin/catalog/brands', label: 'برندهای قطعه', acl: 'catalog.brands' },
+          { href: INVENTORY_LIST, label: 'موجودی کالاها', acl: 'catalog.inventory' },
           { href: '/admin/catalog/products', label: 'محصولات', acl: 'catalog.products' },
           { href: '/admin/catalog/vehicles', label: 'بانک خودرو', acl: 'catalog.vehicles' },
         ],
