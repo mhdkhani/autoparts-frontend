@@ -8,12 +8,12 @@ import {
   type ReactNode,
 } from "react";
 import { ThemeDialog } from "./ThemeDialog";
-import { CartPanel, ProfilePanel, ProductRows } from "./ShopPanels";
+import { CartPanel, ProductRows } from "./ShopPanels";
 import { categories, products } from "./catalog";
 
 type Panel =
   | { kind: "request" | "video"; vehicle?: string }
-  | { kind: "cart" | "profile" | "favorites" }
+  | { kind: "cart" | "favorites" }
   | {
       kind: "results";
       title: string;
@@ -52,7 +52,6 @@ function useStored<T>(key: string, initial: T) {
 export function Shop({ children }: { children: ReactNode }) {
   const [favorites, saveFavorites] = useStored<string[]>("favorites", []);
   const [cart, saveCart] = useStored<Record<string, number>>("cart", {});
-  const [profile, saveProfile] = useStored("profile", { name: "", phone: "" });
   const [panel, open] = useState<Panel | null>(null),
     [message, setMessage] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -123,13 +122,11 @@ export function Shop({ children }: { children: ReactNode }) {
       ? panel.title
       : panel?.kind === "cart"
         ? "سبد خرید"
-        : panel?.kind === "profile"
-          ? "پروفایل کاربری"
-          : panel?.kind === "video"
-            ? "تیزرهای کارتو پارت"
-            : panel?.kind === "request"
-              ? "درخواست قطعه"
-              : "علاقه‌مندی‌ها";
+        : panel?.kind === "video"
+          ? "تیزرهای کارتو پارت"
+          : panel?.kind === "request"
+            ? "درخواست قطعه"
+            : "علاقه‌مندی‌ها";
   const close = () => dialog.current?.close();
   return (
     <ShopContext.Provider value={{ favorites, toggleFavorite, open, notify }}>
@@ -220,16 +217,6 @@ export function Shop({ children }: { children: ReactNode }) {
                 ))}
               {panel.kind === "cart" && (
                 <CartPanel cart={cart} saveCart={saveCart} add={add} />
-              )}
-              {panel.kind === "profile" && (
-                <ProfilePanel
-                  profile={profile}
-                  onSave={(next) => {
-                    saveProfile(next);
-                    close();
-                    notify("پروفایل در مرورگر ذخیره شد");
-                  }}
-                />
               )}
             </div>
           )}

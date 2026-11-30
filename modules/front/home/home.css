@@ -222,7 +222,7 @@ header {
   align-items: center;
   gap: 14px;
 }
-.tools button {
+.tools :is(button, a[data-header-action]) {
   background: none;
   font-size: 21px;
 }
@@ -954,7 +954,7 @@ dialog button.close {
   }
 }
 @media (max-width: 520px) {
-  .tools button {
+  .tools :is(button, a[data-header-action]) {
     font-size: 17px;
   }
   .tools {
@@ -1270,7 +1270,7 @@ dialog button.close {
     grid-row: 1;
     gap: 0;
   }
-  .tools button {
+  .tools :is(button, a[data-header-action]) {
     display: grid;
     place-items: center;
     width: 36px;
@@ -1278,7 +1278,7 @@ dialog button.close {
     padding: 0;
     font-size: 0;
   }
-  .tools button svg,
+  .tools :is(button, a[data-header-action]) svg,
   .mobile-menu svg {
     width: 22px;
     height: 22px;
@@ -1288,7 +1288,7 @@ dialog button.close {
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  .tools button.phone {
+  .tools :is(button, a[data-header-action]).phone {
     display: none;
   }
   .search {
@@ -1766,7 +1766,7 @@ dialog button.close {
   .hero .finder {
     width: calc(100% - 28px);
   }
-  .tools button {
+  .tools :is(button, a[data-header-action]) {
     width: 32px;
   }
   .hero-content h1 {
@@ -1783,7 +1783,7 @@ dialog button.close {
   }
 }
 @media (min-width: 701px) {
-  .tools button svg,
+  .tools :is(button, a[data-header-action]) svg,
   .search button svg {
     display: none;
   }
@@ -1838,7 +1838,7 @@ html {
   gap: 6px;
 }
 .contact-tools a,
-.tools button {
+.tools :is(button, a[data-header-action]) {
   display: grid;
   place-items: center;
   width: 42px;
@@ -1849,14 +1849,14 @@ html {
   border-radius: 5px;
 }
 .contact-tools a:hover,
-.tools button:hover,
+.tools :is(button, a[data-header-action]):hover,
 .mobile-menu:hover,
 .navmenu:hover {
   background: #323438;
   color: #fff;
 }
 .contact-tools svg,
-header .tools button svg,
+header .tools :is(button, a[data-header-action]) svg,
 header .search button svg,
 .navmenu svg,
 .mobile-menu svg {
@@ -1875,12 +1875,12 @@ header .search button svg,
 .tools {
   gap: 8px;
 }
-.tools button {
+.tools :is(button, a[data-header-action]) {
   height: 44px;
   width: 44px;
   border: 1px solid #393b40;
 }
-.tools button svg {
+.tools :is(button, a[data-header-action]) svg {
   width: 24px;
   height: 24px;
 }
@@ -2101,7 +2101,7 @@ header .search button svg,
     grid-row: 1;
     gap: 5px;
   }
-  .tools button {
+  .tools :is(button, a[data-header-action]) {
     width: 44px;
     height: 44px;
   }
@@ -2193,7 +2193,7 @@ header .search button svg,
   .tools {
     gap: 2px;
   }
-  .tools button {
+  .tools :is(button, a[data-header-action]) {
     width: 44px;
   }
   .contact-links {
@@ -2213,7 +2213,7 @@ header .search button svg,
   .tools {
     gap: 0;
   }
-  .tools button {
+  .tools :is(button, a[data-header-action]) {
     width: 44px;
   }
 }

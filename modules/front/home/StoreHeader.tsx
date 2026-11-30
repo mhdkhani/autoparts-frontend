@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { CategoryMenu, useMenus } from "./menus";
 import { useShop } from "./Shop";
 import type { ReactNode } from "react";
@@ -8,7 +9,7 @@ function HeaderAction({
   label,
   children,
 }: {
-  action: "profile" | "cart" | "favorites";
+  action: "cart" | "favorites";
   label: string;
   children: ReactNode;
 }) {
@@ -79,12 +80,12 @@ export function StoreHeader() {
       <div className="wrap top">
         <BrandLink alt="کارتو پارت" />
         <div className="tools" aria-label="ابزارهای کاربری">
-          <HeaderAction action="profile" label="پروفایل کاربری">
+          <Link href="/login" data-header-action="profile" aria-label="ورود به حساب کاربری" title="ورود به حساب کاربری">
             <svg aria-hidden="true" viewBox="0 0 24 24">
               <circle cx="12" cy="8" r="3.4"></circle>
               <path d="M4.8 20v-2a7.2 7.2 0 0 1 14.4 0v2Z"></path>
             </svg>
-          </HeaderAction>
+          </Link>
           <HeaderAction action="cart" label="سبد خرید">
             <svg aria-hidden="true" viewBox="0 0 24 24">
               <path d="M3 4h3l2.5 11h10L21 7H7"></path>
