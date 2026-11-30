@@ -1,7 +1,7 @@
-import { AccountForm } from '@front/account/AccountForm';
+import { LoginForm } from '@front/account/AccountForm';
 
-export const metadata = { title: 'ورود | کارتو پارت' };
+export const metadata = { title: 'ورود یا ثبت‌نام | کارتو پارت' };
 
 export default function LoginPage() {
-  return <AccountForm mode="login" />;
+  return <LoginForm />;
 }

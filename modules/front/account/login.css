@@ -1,0 +1,156 @@
+@font-face {
+  font-family: 'Login Barlow Semibold';
+  src: url('/account/barlow-semibold.woff2') format('woff2');
+  font-weight: 500 600;
+  font-display: swap;
+}
+
+.customer-login {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(440px, 40%);
+  font: 15px/1.8 'Store Barlow', 'Store Estedad', system-ui, sans-serif;
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+}
+.customer-login .account-form-wrap {
+  grid-area: 1 / 2;
+  display: grid;
+  place-items: center;
+  padding: 40px clamp(28px, 5vw, 72px);
+  background: linear-gradient(180deg, #f1f3f5 0%, #e9ecef 100%);
+}
+.customer-login .account-card { width: min(100%, 420px); }
+.customer-login .brand { display: block; width: max-content; margin: 0 auto 64px; }
+.customer-login .brand img {
+  display: block;
+  width: auto;
+  height: 52px;
+  filter: invert(1) hue-rotate(180deg) saturate(2.4) brightness(.82) contrast(1.15);
+}
+.account-photo {
+  grid-area: 1 / 1;
+  position: relative;
+  background: #0a0b0d url('/account/login-hero.webp') 38% 62% / cover no-repeat;
+}
+.account-photo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(13,14,16,0) 70%, rgba(13,14,16,.18) 100%);
+}
+
+.login-skip {
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: 12px;
+  top: -60px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  background: #e12635;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+}
+.login-skip:focus { top: 12px; }
+.customer-login h1 { margin: 0 0 14px; font-size: 17px; font-weight: 800; line-height: 1.6; }
+.customer-login h1:focus { outline: 0; }
+.customer-login .account-field { gap: 8px; }
+.customer-login .account-field input {
+  height: 50px;
+  padding: 0 14px;
+  border: 1px solid #c9cdd2;
+  border-radius: 3px;
+  font: 500 16px/1 'Login Barlow Semibold', sans-serif;
+  letter-spacing: .5px;
+  text-align: left;
+  transition: border-color .15s, box-shadow .15s;
+}
+.customer-login .account-field input::placeholder {
+  color: #80868f;
+  font: 400 14.5px 'Store Estedad', sans-serif;
+  letter-spacing: 0;
+  direction: rtl;
+  text-align: right;
+}
+.customer-login .account-field input:hover { border-color: #9aa1aa; }
+.customer-login .account-field input:focus { outline: 0; border-color: #171a1f; box-shadow: 0 0 0 4px rgba(23,26,31,.08); }
+.customer-login .account-field input[data-valid=true] { border-color: #2f9e63; }
+.customer-login .account-field input[aria-invalid=true] { border-color: #c8293c; box-shadow: 0 0 0 4px rgba(200,41,60,.12); }
+.customer-login .account-error { margin: 0; color: #a92032; font-size: 13px; line-height: 1.7; }
+.customer-login .account-button {
+  margin-top: 26px;
+  min-height: 50px;
+  padding: 0 22px;
+  border: 1px solid #c8293c;
+  border-radius: 3px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.customer-login .account-button:hover:not(:disabled) { border-color: #a92032; }
+.customer-login .account-button:active:not(:disabled) { transform: translateY(1px); }
+.customer-login .account-button:disabled { opacity: .45; }
+.customer-login .account-auth-links { align-items: center; font-size: 14px; }
+.customer-login .account-auth-links a { text-decoration: underline dotted #9aa1aa; text-underline-offset: 6px; }
+.customer-login .account-auth-links > a { display: inline-flex; align-items: center; color: #545b65; }
+.customer-login .account-auth-links span a { color: #c8293c; }
+.customer-login .account-auth-links a:hover { color: #c8293c; text-decoration-color: #c8293c; }
+
+.customer-login .account-lead { margin: -6px 0 10px; font-size: 13.5px; }
+.customer-login .account-code-target {
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 12px;
+  padding: 10px 14px;
+  margin-bottom: 18px;
+  border-radius: 3px;
+  font-size: 13.5px;
+  color: #545b65;
+}
+.customer-login .account-code-target bdi { color: #171a1f; font: 600 16px 'Login Barlow Semibold', sans-serif; letter-spacing: 1px; }
+.customer-login .account-link { padding: 4px 2px; color: #171a1f; font-size: 13.5px; font-weight: 600; text-underline-offset: 4px; }
+.customer-login .account-link:hover { color: #c8293c; }
+.customer-login .account-code-target .account-link { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.customer-login .account-code-target svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.customer-login .account-otp { margin-top: 4px; }
+.customer-login .account-otp-cells { gap: 10px; }
+.customer-login .account-otp:focus-within .account-otp-cells { outline: 0; }
+.customer-login .account-otp-cells span { border-radius: 3px; border-color: #c3c8cf; font: 600 26px/1 'Login Barlow Semibold', sans-serif; }
+.customer-login .account-otp:focus-within [data-cursor=true] { border-color: #171a1f; box-shadow: 0 0 0 4px rgba(23,26,31,.08); }
+.customer-login .account-otp:focus-within [data-cursor=true]:empty::after {
+  content: '';
+  width: 2px;
+  height: 26px;
+  background: #171a1f;
+  animation: login-blink 1s steps(1) infinite;
+}
+@keyframes login-blink { 50% { opacity: 0; } }
+.customer-login .account-otp input[aria-invalid=true] + .account-otp-cells span { border-color: #c8293c; background: #fcedef; }
+.customer-login .account-otp + .account-error { margin-top: 8px; }
+.customer-login .account-resend { min-height: 32px; align-items: center; font-size: 13.5px; }
+.customer-login .account-resend bdi { font: 600 14px 'Login Barlow Semibold', sans-serif; letter-spacing: .5px; color: #171a1f; }
+.customer-login [data-step=done] { text-align: center; }
+.login-success-mark { width: 76px; height: 76px; display: grid; place-items: center; margin: 0 auto 18px; border-radius: 50%; border: 1px solid #a9d9bc; background: #e6f4ec; color: #1d7a45; }
+.login-success-mark svg { width: 36px; height: 36px; stroke-width: 2.4; }
+
+@media (max-width: 1023px) {
+  .customer-login { grid-template-columns: minmax(0, 1fr); }
+  .customer-login .account-form-wrap { grid-column: 1; align-content: center; padding: 28px 22px 18px; }
+  .customer-login .account-card { padding: 26px 20px; }
+  .customer-login .brand { margin-bottom: 44px; }
+  .customer-login .brand img { height: 44px; }
+  .customer-login h1 { font-size: 24px; }
+  .customer-login .account-auth-links > a { color: #171a1f; }
+  .account-photo { display: none; }
+}
+@media (max-width: 380px) {
+  .customer-login .account-otp-cells { gap: 6px; }
+  .customer-login .account-otp-cells span { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .customer-login .account-otp:focus-within [data-cursor=true]:empty::after { animation: none; }
+}
+
+.login-success-mark svg {fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.login-return-bar {height:3px;border-radius:3px;background:#d8dce1;overflow:hidden;margin-top:22px}
+.login-return-bar i{display:block;height:100%;background:#c8293c;animation:login-return 1.4s linear forwards}
+@keyframes login-return{from{width:0}to{width:100%}}

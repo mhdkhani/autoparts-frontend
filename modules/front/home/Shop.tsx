@@ -27,6 +27,9 @@ type ShopActions = {
   notify: (text: string) => void;
 };
 const ShopContext = createContext<ShopActions | null>(null);
+export function useOptionalShop() {
+  return useContext(ShopContext);
+}
 export function useShop() {
   const shop = useContext(ShopContext);
   if (!shop) throw Error("Missing shop context");

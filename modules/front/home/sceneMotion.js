@@ -73,7 +73,7 @@ export function sceneMotion() {
     blocked() {
       return (
         this.root.classList.contains("demo") ||
-        !!document.querySelector("dialog[open],.mobile-nav.open,.mega.open")
+        !!document.querySelector("dialog[open],.ah-categories:not([hidden])")
       );
     }
     isCinematic(s) {

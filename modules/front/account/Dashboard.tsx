@@ -1,129 +1,407 @@
-import Link from 'next/link';
-import type { ComponentProps, ReactNode } from 'react';
+'use client';
+
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { products } from '../home/catalog';
-import { AccountIcon, AccountShell } from './AccountShell';
+import { AccountShell } from './AccountShell';
+import { AccountGlyph as Icon, type Glyph } from './AccountGlyph';
+import { mountAccount } from './accountDetails';
 import './account.css';
+import './account-theme.css';
 
-type IconName = ComponentProps<typeof AccountIcon>['name'];
-
-const navigation: { id: string; title: string; icon: IconName; count?: string }[] = [
-  { id: 'dashboard', title: 'داشبورد', icon: 'grid' },
-  { id: 'orders', title: 'سفارش‌های من', icon: 'box', count: '۳' },
-  { id: 'tracking', title: 'پیگیری سفارش', icon: 'truck' },
-  { id: 'addresses', title: 'نشانی‌های من', icon: 'pin' },
-  { id: 'wishlist', title: 'علاقه‌مندی‌ها', icon: 'heart', count: '۳' },
-  { id: 'vehicles', title: 'خودروهای من', icon: 'car', count: '۲' },
-  { id: 'reviews', title: 'نظرات من', icon: 'chat', count: '۲' },
-  { id: 'profile', title: 'اطلاعات حساب', icon: 'profile' },
+type Section =
+  | 'dashboard'
+  | 'orders'
+  | 'track'
+  | 'addresses'
+  | 'wishlist'
+  | 'vehicles'
+  | 'reviews'
+  | 'profile';
+type Counts = Record<
+  'orders' | 'done' | 'ret' | 'wishlist' | 'vehicles' | 'reviews' | 'addresses',
+  number
+>;
+type Snapshot = {
+  key: Section;
+  title: string;
+  crumbs: { t: string; href?: string }[];
+  name: string;
+  initial: string;
+  mobile: string;
+  pct: number;
+  counts: Counts;
+  vehicle: string;
+  joined: string;
+  last: string;
+  pending: string[];
+  reviews: { name: string; date: string }[];
+  recent: {
+    code: string;
+    tone: string;
+    status: string;
+    date: string;
+    count: string;
+    total: string;
+    items: { name: string; qty: number }[];
+  }[];
+};
+const navigation: [Section, string, Glyph, (keyof Counts)?][] = [
+  ['dashboard', 'داشبورد', 'grid'],
+  ['orders', 'سفارش‌های من', 'box', 'orders'],
+  ['track', 'پیگیری سفارش', 'truck'],
+  ['addresses', 'نشانی‌های من', 'pin'],
+  ['wishlist', 'علاقه‌مندی‌ها', 'heart', 'wishlist'],
+  ['vehicles', 'خودروهای من', 'car', 'vehicles'],
+  ['reviews', 'نظرات من', 'chat', 'reviews'],
+  ['profile', 'اطلاعات حساب', 'idcard'],
 ];
+const fa = (n: number) => n.toLocaleString('fa-IR');
+const href = (section: Section) => (section === 'dashboard' ? '#account' : '#account/' + section);
 
-const orders = [
-  { code: 'CP-1405-0930', status: 'در انتظار پرداخت', tone: 'warning', items: '۱ کالا', total: '۵٬۱۸۰٬۰۰۰', parts: ['پمپ بنزین'] },
-  { code: 'CP-1405-0877', status: 'در حال پردازش', tone: 'info', items: '۱ کالا', total: '۹٬۵۸۰٬۰۰۰', parts: ['رادیاتور'] },
-  { code: 'CP-1405-0921', status: 'ارسال شده', tone: 'success', items: '۳ کالا', total: '۱۲٬۶۴۰٬۰۰۰', parts: ['دیسک ترمز جلو', 'سنسور اکسیژن'] },
-];
-
-function PartThumbnail({ part, decorative = false }: { part: string; decorative?: boolean }) {
-  const image = products.find(product => product.name === part)?.image;
-  return <i className="account-part">{image ? <img src={image} alt={decorative ? '' : part} width={38} height={38} /> : <AccountIcon name="box" />}</i>;
-}
-
-function AccountBox({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
-  return <section id={id} className="account-box"><h2>{title}</h2>{children}</section>;
-}
-
-function DashboardSidebar() {
+function Sidebar({ data, logout }: { data: Snapshot; logout: () => void }) {
   return (
-    <aside className="account-box account-sidebar" aria-label="منوی حساب کاربری">
-      <div className="account-customer">
-        <span className="account-avatar" aria-hidden="true">ع</span>
-        <div><strong>علی رضایی</strong><small><bdi>۰۹۳۵ ۱۲۳ ۴۵۶۷</bdi></small></div>
+    <aside className="cpa-side" aria-label="منوی حساب کاربری">
+      <div className="cpa-user">
+        <span className="cpa-ava" aria-hidden="true">
+          {data.initial}
+        </span>
+        <div className="cpa-user-t">
+          <b>{data.name}</b>
+          <span>
+            <span className="ltr" dir="ltr">
+              {data.mobile}
+            </span>
+          </span>
+        </div>
+        <a
+          className="edit"
+          href={href('profile')}
+          aria-label="ویرایش اطلاعات حساب"
+          title="ویرایش اطلاعات"
+        >
+          <Icon name="edit" />
+        </a>
       </div>
       <nav aria-label="بخش‌های حساب کاربری">
-        <ul>
-          {navigation.map(({ id, icon, title, count }) => <li key={id}>
-            {id === 'dashboard' || id === 'orders' || id === 'vehicles' ? (
-              <a href={'#' + id} aria-current={id === 'dashboard' ? 'page' : undefined}>
-                <AccountIcon name={icon} />{title}{count && <b>{count}</b>}
+        <ul className="cpa-nav">
+          {navigation.map(([section, label, icon, key]) => (
+            <li key={section}>
+              <a href={href(section)} aria-current={data.key === section ? 'page' : undefined}>
+                <Icon name={icon} />
+                {label}
+                {!!key && !!data.counts[key] && (
+                  <span className="n" aria-label={'(' + fa(data.counts[key]) + ')'}>
+                    {fa(data.counts[key])}
+                  </span>
+                )}
               </a>
-            ) : <span><AccountIcon name={icon} />{title}{count && <b>{count}</b>}</span>}
-          </li>)}
-          <li className="account-signout"><Link href="/login"><AccountIcon name="logout" />خروج از پیش‌نمایش</Link></li>
+            </li>
+          ))}
+          <li className="sep" role="presentation" />
+          <li>
+            <button type="button" className="out" onClick={logout}>
+              <Icon name="logout" />
+              خروج از حساب
+            </button>
+          </li>
         </ul>
       </nav>
     </aside>
   );
 }
 
-export function Dashboard() {
-  const stats: { icon: IconName; count: string; text: string; tone: string }[] = [
-    { icon: 'box', count: '۳', text: 'سفارش جاری', tone: 'info' },
-    { icon: 'check', count: '۲', text: 'تحویل‌شده', tone: 'success' },
-    { icon: 'return', count: '۱', text: 'مرجوعی', tone: 'neutral' },
-    { icon: 'heart', count: '۳', text: 'علاقه‌مندی', tone: 'accent' },
-  ];
-
+function Thumb({ name, qty = 1 }: { name: string; qty?: number }) {
+  const image = products.find((item) => item.name === name)?.image;
   return (
-    <AccountShell title="حساب کاربری" signedIn>
-      <main id="dashboard" className="account-wrap account-dashboard">
-        <DashboardSidebar />
-        <div className="account-dashboard-main">
-          <section className="account-box account-hello">
-            <span className="account-avatar" aria-hidden="true">ع</span>
-            <div><h1>سلام، علی رضایی</h1><p>پیش‌نمایش حساب کاربری با داده‌های نمونه</p></div>
-            <div className="account-progress">
-              <label htmlFor="account-progress">تکمیل اطلاعات حساب <b>۵۰٪</b></label>
-              <progress id="account-progress" value={50} max={100} />
-              <small>تکمیل اطلاعات برای فاکتور و ارسال سریع‌تر</small>
-            </div>
-          </section>
-          <div className="account-payment">
-            <AccountIcon name="clock" />
-            <div><strong>سفارش <bdi>CP-1405-0930</bdi> در انتظار پرداخت است</strong><p>برای جلوگیری از لغو خودکار، پرداخت را تا یک ساعت پس از ثبت انجام دهید.</p></div>
-            <a href="#orders" className="account-outline">مشاهده سفارش‌ها</a>
+    <span className="cpa-thumb">
+      {image ? <img src={image} alt={name} loading="lazy" /> : <Icon name="box" />}
+      {qty > 1 && <em aria-label={fa(qty) + ' عدد'}>×{fa(qty)}</em>}
+    </span>
+  );
+}
+function Box({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
+  return (
+    <section className="cpa-box">
+      <div className="cpa-box-h">
+        <h2>{title}</h2>
+        {action}
+      </div>
+      {children}
+    </section>
+  );
+}
+const stats: [keyof Counts, string, Glyph, string][] = [
+  ['orders', 'cur', 'box', 'سفارش جاری'],
+  ['done', 'done', 'check', 'تحویل‌شده'],
+  ['ret', 'ret', 'ret', 'مرجوعی'],
+  ['wishlist', 'fav', 'heart', 'علاقه‌مندی'],
+];
+type Controls = ReturnType<typeof mountAccount>;
+function Overview({ data, controls }: { data: Snapshot; controls: Controls }) {
+  const quick: [string, Glyph, string, string][] = [
+    [href('track'), 'truck', 'پیگیری سفارش', 'با کد سفارش'],
+    ['/#request', 'wrench', 'درخواست قطعه', 'استعلام از کارشناس'],
+    [href('addresses'), 'pin', 'نشانی‌های من', fa(data.counts.addresses) + ' نشانی ذخیره‌شده'],
+    ['/#contact', 'headset', 'پشتیبانی', '۹ تا ۲۱ همه‌روزه'],
+  ];
+  return (
+    <>
+      <section className="cpa-box">
+        <div className="cpa-hello">
+          <span className="cpa-ava" aria-hidden="true">
+            {data.initial}
+          </span>
+          <div className="cpa-hello-t">
+            <h1 tabIndex={-1}>{'سلام، ' + data.name}</h1>
+            <p>
+              عضو کارتو پارت از {data.joined} · آخرین ورود: {data.last}
+            </p>
           </div>
-          <div className="account-stats">
-            {stats.map(({ icon, count, text, tone }) => <div key={icon} className={'account-box account-stat ' + tone}>
-              <i><AccountIcon name={icon} /></i><div><strong>{count}</strong><small>{text}</small></div>
-            </div>)}
-          </div>
-          <div className="account-dashboard-columns">
+          <div className="cpa-complete">
             <div>
-              <AccountBox id="orders" title="آخرین سفارش‌ها">
-                <ul className="account-order-list">
-                  {orders.map(({ code, status, tone, items, total, parts }) => <li key={code}>
-                    <div className="account-order-parts">{parts.map(part => <PartThumbnail key={part} part={part} />)}</div>
-                    <bdi>{code}</bdi>
-                    <span className={'account-chip ' + tone}>{status}</span>
-                    <small>{items}</small>
-                    <strong>{total} <small>تومان</small></strong>
-                  </li>)}
-                </ul>
-              </AccountBox>
-              <AccountBox title="منتظر نظر شما">
-                <ul className="account-review-list">
-                  {['پمپ بنزین', 'کمپرسور کولر'].map(part => <li key={part}><PartThumbnail part={part} decorative /><div><strong>{part}</strong><small>تحویل‌شده</small></div></li>)}
-                </ul>
-              </AccountBox>
+              <span>تکمیل اطلاعات حساب</span>
+              <b>{fa(data.pct)}٪</b>
             </div>
+            <div
+              className={'cpa-meter' + (data.pct === 100 ? ' full' : '')}
+              role="progressbar"
+              aria-valuenow={data.pct}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="درصد تکمیل اطلاعات حساب"
+            >
+              <i style={{ width: data.pct + '%' }} />
+            </div>
+            {data.pct < 100 ? (
+              <a href={href('profile')}>تکمیل اطلاعات برای فاکتور و ارسال سریع‌تر ←</a>
+            ) : (
+              <span className="cpa-help">اطلاعات حساب شما کامل است.</span>
+            )}
+          </div>
+        </div>
+      </section>
+      {data.pending.map((code) => (
+        <div className="cpa-alert warn" key={code}>
+          <Icon name="clock" />
+          <div>
+            <b>سفارش {code} در انتظار پرداخت است</b>برای جلوگیری از لغو خودکار، پرداخت را تا یک ساعت پس
+            از ثبت انجام دهید.
+          </div>
+          <div className="acts">
+            <button type="button" className="cpa-btn sm" onClick={() => controls.pay(code)}>
+              <Icon name="card" />
+              پرداخت
+            </button>
+            <a className="cpa-btn ghost sm" href={href('orders') + '/' + code}>
+              جزئیات
+            </a>
+          </div>
+        </div>
+      ))}
+      <div className="cpa-stats">
+        {stats.map(([key, cls, icon, text]) => (
+          <a
+            key={key}
+            className={'cpa-stat ' + cls}
+            href={href(key === 'wishlist' ? 'wishlist' : 'orders')}
+            onClick={() => controls.tab(cls)}
+          >
+            <i>
+              <Icon name={icon} />
+            </i>
             <div>
-              <AccountBox id="vehicles" title="خودروی فعال">
-                <div className="account-vehicle">
-                  <i><AccountIcon name="car" /></i>
-                  <div><strong>هیوندای توسان <bdi>ix35</bdi></strong><small>قطعات سازگار با این خودرو در همه صفحات مشخص می‌شود.</small></div>
-                </div>
-                <div className="account-box-actions"><Link className="account-outline" href="/#categories"><AccountIcon name="search" />دسته‌بندی قطعات</Link></div>
-              </AccountBox>
-              <AccountBox title="دسترسی سریع">
-                <ul className="account-quick">
-                  <li><i><AccountIcon name="truck" /></i>پیگیری سفارش<small>با کد سفارش</small></li>
-                  <li><Link href="/#request"><i><AccountIcon name="search" /></i>درخواست قطعه<small>استعلام از کارشناس</small></Link></li>
-                  <li><i><AccountIcon name="pin" /></i>نشانی‌های من<small>۲ نشانی ذخیره‌شده</small></li>
-                  <li><Link href="/#footer"><i><AccountIcon name="headset" /></i>پشتیبانی<small>۹ تا ۲۱ همه‌روزه</small></Link></li>
-                </ul>
-              </AccountBox>
+              <b>{fa(data.counts[key])}</b>
+              <span>{text}</span>
+            </div>
+          </a>
+        ))}
+      </div>
+      <div className="cpa-dash">
+        <div>
+          <Box
+            title="آخرین سفارش‌ها"
+            action={
+              data.recent.length > 0 && (
+                <a className="more" href={href('orders')}>
+                  همه سفارش‌ها
+                  <Icon name="chevL" />
+                </a>
+              )
+            }
+          >
+            {data.recent.length ? (
+              <div>
+                {data.recent.map((order) => (
+                  <a
+                    key={order.code}
+                    className="cpa-mini"
+                    href={href('orders') + '/' + order.code}
+                    aria-label={'سفارش ' + order.code + '، ' + order.status}
+                  >
+                    <div className="thumbs">
+                      {order.items.map((item) => (
+                        <Thumb key={item.name} {...item} />
+                      ))}
+                    </div>
+                    <span className="code">
+                      <span className="ltr" dir="ltr">
+                        {order.code}
+                      </span>
+                    </span>
+                    <span className={'cpa-chip ' + order.tone}>{order.status}</span>
+                    <span className="meta">
+                      {order.date} · {order.count} کالا
+                    </span>
+                    <span className="sum">
+                      {order.total}
+                      <span className="cpa-unit">تومان</span>
+                    </span>
+                  </a>
+                ))}
+              </div>
+            ) : (
+              <div className="cpa-empty">
+                <i>
+                  <Icon name="box" />
+                </i>
+                <b>هنوز سفارشی ثبت نکرده‌اید</b>
+                <p>قطعه مورد نیازتان را پیدا کنید یا از کارشناسان ما استعلام بگیرید.</p>
+                <a className="cpa-btn" href="/">
+                  شروع خرید
+                </a>
+              </div>
+            )}
+          </Box>
+          {data.reviews.length > 0 && (
+            <Box title="منتظر نظر شما">
+              <div>
+                {data.reviews.map((item) => (
+                  <div className="cpa-wrow" key={item.name}>
+                    <Thumb name={item.name} />
+                    <div>
+                      <b>{item.name}</b>
+                      <small>تحویل‌شده در {item.date}</small>
+                    </div>
+                    <button
+                      type="button"
+                      className="cpa-btn soft sm"
+                      onClick={() => controls.review(item.name)}
+                    >
+                      <Icon name="star" />
+                      ثبت نظر
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </Box>
+          )}
+        </div>
+        <div>
+          <Box title="خودروی فعال">
+            <div className="cpa-box-b">
+              {data.vehicle ? (
+                <>
+                  <div className="cpa-veh">
+                    <i>
+                      <Icon name="car" />
+                    </i>
+                    <div>
+                      <b>{data.vehicle}</b>
+                      <small>قطعات سازگار با این خودرو در همه صفحات مشخص می‌شود.</small>
+                    </div>
+                  </div>
+                  <div className="cpa-form-acts" style={{ marginTop: 14 }}>
+                    <a className="cpa-btn sm" href="/#categories">
+                      <Icon name="search" />
+                      قطعات سازگار
+                    </a>
+                    <a className="cpa-btn ghost sm" href={href('vehicles')}>
+                      مدیریت خودروها
+                    </a>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p>هنوز خودرویی ثبت نکرده‌اید. با ثبت خودرو فقط قطعات سازگار را می‌بینید.</p>
+                  <a className="cpa-btn sm" href={href('vehicles')}>
+                    <Icon name="plus" />
+                    افزودن خودرو
+                  </a>
+                </>
+              )}
+            </div>
+          </Box>
+          <Box title="دسترسی سریع">
+            <div className="cpa-box-b cpa-quick">
+              {quick.map(([url, icon, text, hint]) => (
+                <a key={url} href={url}>
+                  <Icon name={icon} />
+                  {text}
+                  <small>{hint}</small>
+                </a>
+              ))}
+            </div>
+          </Box>
+        </div>
+      </div>
+    </>
+  );
+}
+
+export function Dashboard() {
+  const [data, setData] = useState<Snapshot | null>(null);
+  const [notice, setNotice] = useState('');
+  const panel = useRef<HTMLDivElement>(null),
+    dialog = useRef<HTMLDialogElement>(null),
+    controls = useRef<Controls | null>(null);
+  useEffect(() => {
+    let timer: number;
+    controls.current = mountAccount(panel.current, dialog.current, setData, (message: string) => {
+      setNotice(message);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setNotice(''), 2600);
+    });
+    return () => {
+      controls.current?.dispose();
+      window.clearTimeout(timer);
+    };
+  }, []);
+  const crumbs = data?.crumbs.slice(0, -1).map((item) => (
+    <Fragment key={item.t}>
+      <a href={item.href}>{item.t}</a>
+      <span aria-hidden="true">‹</span>
+    </Fragment>
+  ));
+  return (
+    <AccountShell
+      signedIn
+      title={data?.crumbs.at(-1)?.t || 'حساب کاربری'}
+      vehicleLabel={data?.vehicle}
+      vehicleCount={data?.counts.vehicles}
+      breadcrumbs={crumbs}
+    >
+      <main className="cpa" data-page={data?.key || 'dashboard'} aria-busy={!data}>
+        <div className="wrap">
+          <div className="cpa-layout">
+            {data && <Sidebar data={data} logout={() => controls.current?.logout()} />}
+            <div className="cpa-main">
+              {data?.key === 'dashboard' && controls.current && (
+                <Overview data={data} controls={controls.current} />
+              )}
+              <div className="cpa-detail-view" ref={panel} hidden={!data || data.key === 'dashboard'} />
             </div>
           </div>
+        </div>
+        <dialog
+          ref={dialog}
+          className="cpa-dlg"
+          aria-labelledby="cpa-dlg-t"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) e.currentTarget.close();
+          }}
+        />
+        <div role="status" className="cpa-notice" hidden={!notice}>
+          {notice}
         </div>
       </main>
     </AccountShell>

@@ -90,7 +90,7 @@ export function sectionReturn() {
     frame = 0;
     const i = pending === null ? current() : pending;
     const blocked = document.querySelector(
-      "dialog[open],.mobile-nav.open,.mega.open",
+      "dialog[open],.ah-categories:not([hidden])",
     );
     button.hidden = i === 0 || !!blocked || !place();
     if (i > 0) {
