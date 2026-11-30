@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { productPath, resolveProduct } from '@front/product';
 
-// Same name as ADMIN_COOKIE in modules/admin/lib/auth.ts (kept self-contained: middleware runs on the edge runtime).
+// Same name as ADMIN_COOKIE in modules/admin/lib/auth.ts.
 const ADMIN_COOKIE = 'ap_admin';
 
 /**
@@ -9,8 +10,24 @@ const ADMIN_COOKIE = 'ap_admin';
  * (getAdminSession), and every admin API endpoint checks it again.
  * /admin/api/* (the proxy) is not redirected — it answers 401 JSON itself.
  */
-export function middleware(req: NextRequest) {
+export async function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
+  if (pathname.startsWith('/product/')) {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return NextResponse.next();
+    const urlKey = pathname.slice('/product/'.length).replace(/\/$/, '');
+    const product = await resolveProduct(urlKey);
+    if (!product?.redirect) {
+      return pathname.endsWith('/')
+        ? NextResponse.redirect(new URL(productPath(urlKey) + search, req.url), 308)
+        : NextResponse.next();
+    }
+    const destination = new URL(productPath(product.urlKey) + search, req.url);
+    const response = NextResponse.redirect(destination, 301);
+    // The latest key can change again, including a return to this URL.
+    response.headers.set('Cache-Control', 'no-store');
+    return response;
+  }
+
   if (pathname === '/admin/login' || pathname.startsWith('/admin/login/')) return NextResponse.next();
   if (pathname === '/admin/api' || pathname.startsWith('/admin/api/')) return NextResponse.next();
   if (req.cookies.has(ADMIN_COOKIE)) return NextResponse.next();
@@ -21,4 +38,4 @@ export function middleware(req: NextRequest) {
   return NextResponse.redirect(login);
 }
 
-export const config = { matcher: ['/admin', '/admin/:path*'] };
+export const config = { runtime: 'nodejs', matcher: ['/admin', '/admin/:path*', '/product/:urlKey'] };

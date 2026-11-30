@@ -86,7 +86,7 @@ export default function CategoryForm({
   }
 
   return (
-    <Form onSubmit={onSubmit}>
+    <Form fullWidth onSubmit={onSubmit}>
       <FormError>{form.error}</FormError>
 
       <div className={css.twoCols}>
