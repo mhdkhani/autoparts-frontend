@@ -371,6 +371,10 @@ button.pageLink {
   padding: 1.5rem;
 }
 
+.formFullWidth {
+  max-width: none;
+}
+
 .field {
   display: flex;
   flex-direction: column;
@@ -604,21 +608,23 @@ textarea.input {
 /* tabs of a form (Tabs) */
 .tabList {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.25rem;
   margin: 0 0 1.25rem;
-  /* the bottom line is a shadow, so the active tab's underline covers it without overflowing the bar */
-  box-shadow: inset 0 -1px 0 var(--c-border);
-  overflow-x: auto; /* many tabs scroll sideways */
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--c-border);
 }
 
 .tab {
+  min-width: 0;
+  max-width: 100%;
   font: inherit;
   padding: 0.55rem 1rem;
   border: 0;
   border-bottom: 2px solid transparent;
   background: none;
   color: var(--c-text-2);
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 
@@ -630,7 +636,6 @@ textarea.input {
 .tabActive:hover {
   border-bottom-color: var(--c-primary);
   color: var(--c-primary);
-  font-weight: 600;
 }
 
 /* search box above a table (DataTable `search`) */

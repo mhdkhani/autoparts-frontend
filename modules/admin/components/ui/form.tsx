@@ -15,8 +15,8 @@ import css from './ui.module.css';
 // Form building blocks. Plain elements styled by the kit — they take every normal prop (value, onChange, …).
 
 /** White form box (max 560px wide). */
-export function Form({ className, ...props }: React.FormHTMLAttributes<HTMLFormElement>) {
-  return <form noValidate {...props} className={cx(css.form, className)} />;
+export function Form({ className, fullWidth, ...props }: React.FormHTMLAttributes<HTMLFormElement> & { fullWidth?: boolean }) {
+  return <form noValidate {...props} className={cx(css.form, fullWidth && css.formFullWidth, className)} />;
 }
 
 /** Label + control + hint / error under it. */
