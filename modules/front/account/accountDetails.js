@@ -1,8 +1,12 @@
 import { products, vehicles as vehicleCatalog } from '../home/catalog';
+import { accountPath } from './accountRoutes';
 import { garage, readStore, writeStore } from './previewStore';
 
+// A successful tracking lookup survives client navigation within this preview session.
+const verifiedTracking = new Set();
+
 // Detail forms keep their native dialog, focus and print behavior inside this component's refs.
-export function mountAccount(body, dlg, publish, say) {
+export function mountAccount(key, code, navigate, body, dlg, publish, say) {
   const G = garage;
   const siteHref = (href) =>
     ({
@@ -10,8 +14,6 @@ export function mountAccount(body, dlg, publish, say) {
       '#contact-us': '/#contact',
       'Estelam.html': '/#request',
       '#/vehicle': '/#categories',
-      '#account/login': '/login',
-      '#account/register': '/register',
     })[href] || href;
   let cart = readStore('cart', {});
   function addCart(n) {
@@ -595,14 +597,14 @@ export function mountAccount(body, dlg, publish, say) {
   function crumb(items) {
     crumbs = items;
   }
-  const acc = (x) => [{ t: 'حساب کاربری', href: '#account' }, ...x];
+  const acc = (x) => [{ t: 'حساب کاربری', href: accountPath('dashboard') }, ...x];
   function shell(key, content, back) {
     const node = document.createDocumentFragment();
     if (key !== 'dashboard')
       node.append(
         h(
           'a',
-          { class: 'cpa-back', href: back ? back[0] : '#account' },
+          { class: 'cpa-back', href: back ? back[0] : accountPath('dashboard') },
           ico('chevR'),
           back ? back[1] : 'حساب کاربری',
         ),
@@ -631,6 +633,7 @@ export function mountAccount(body, dlg, publish, say) {
       ))
     )
       return;
+    verifiedTracking.clear();
     D.session = null;
     save();
     location.assign('/login');
@@ -961,7 +964,8 @@ export function mountAccount(body, dlg, publish, say) {
       .filter(Boolean)
       .join('، ');
 
-  let oTab = 'cur',
+  const requestedTab = new URLSearchParams(location.search).get('tab');
+  let oTab = ['cur', 'done', 'ret', 'can'].includes(requestedTab) ? requestedTab : 'cur',
     oQuery = '',
     rTab = null,
     vEdit = null,
@@ -976,7 +980,7 @@ export function mountAccount(body, dlg, publish, say) {
       acts = [];
     if (o.status === 'pending') acts.push(btn('پرداخت', 'sm', () => pay(o), 'card'));
     if (o.status === 'shipped')
-      acts.push(abtn('پیگیری مرسوله', 'soft sm', '#account/track/' + o.code, 'truck'));
+      acts.push(abtn('پیگیری مرسوله', 'soft sm', accountPath('track', o.code), 'truck'));
     if (o.status === 'delivered') acts.push(btn('خرید مجدد', 'ghost sm', () => reorder(o), 'refresh'));
     return h(
       'article',
@@ -1010,7 +1014,7 @@ export function mountAccount(body, dlg, publish, say) {
         acts,
         h(
           'a',
-          { class: 'cpa-btn ghost sm go', href: '#account/orders/' + o.code },
+          { class: 'cpa-btn ghost sm go', href: accountPath('orders', o.code) },
           'جزئیات سفارش',
           ico('chevL'),
         ),
@@ -1125,6 +1129,9 @@ export function mountAccount(body, dlg, publish, say) {
           'وضعیت سفارش',
           (k) => {
             oTab = k;
+            const url = new URL(location.href);
+            url.searchParams.set('tab', k);
+            window.history.replaceState(window.history.state, '', url);
             draw();
           },
           'cpa-otab',
@@ -1139,11 +1146,11 @@ export function mountAccount(body, dlg, publish, say) {
       o = u.orders.find((x) => norm(x.code) === norm(code));
     crumb(
       acc([
-        { t: 'سفارش‌های من', href: '#account/orders' },
+        { t: 'سفارش‌های من', href: accountPath('orders') },
         { t: o ? 'سفارش ' + o.code : 'سفارش یافت نشد' },
       ]),
     );
-    const back = ['#account/orders', 'سفارش‌های من'];
+    const back = [accountPath('orders'), 'سفارش‌های من'];
     if (!o) {
       title = 'سفارش یافت نشد';
       return shell(
@@ -1156,7 +1163,7 @@ export function mountAccount(body, dlg, publish, say) {
               'search',
               'این سفارش در حساب شما پیدا نشد',
               'کد سفارش را بررسی کنید یا از فهرست سفارش‌ها انتخاب کنید.',
-              abtn('سفارش‌های من', '', '#account/orders'),
+              abtn('سفارش‌های من', '', accountPath('orders')),
             ),
           ),
         ],
@@ -1167,7 +1174,7 @@ export function mountAccount(body, dlg, publish, say) {
     const acts = [];
     if (o.status === 'pending') acts.push(btn('پرداخت', 'sm', () => pay(o), 'card'));
     if (o.status === 'shipped')
-      acts.push(abtn('پیگیری مرسوله', 'soft sm', '#account/track/' + o.code, 'truck'));
+      acts.push(abtn('پیگیری مرسوله', 'soft sm', accountPath('track', o.code), 'truck'));
     if (canReturn(o)) acts.push(btn('درخواست مرجوعی', 'ghost sm', () => returnForm(o), 'ret'));
     if (['delivered', 'returned', 'canceled'].includes(o.status))
       acts.push(btn('خرید مجدد', 'ghost sm', () => reorder(o), 'refresh'));
@@ -1287,7 +1294,7 @@ export function mountAccount(body, dlg, publish, say) {
           ? box(
               'وضعیت سفارش',
               h('div', { class: 'cpa-box-b' }, stepper(o)),
-              o.status === 'shipped' ? more('جزئیات مرسوله', '#account/track/' + o.code) : null,
+              o.status === 'shipped' ? more('جزئیات مرسوله', accountPath('track', o.code)) : null,
             )
           : null,
         h(
@@ -1414,7 +1421,7 @@ export function mountAccount(body, dlg, publish, say) {
   }
 
   /* ---------- tracking ---------- */
-  const trackOk = new Set();
+  const trackingKey = (orderCode) => D.session + ':' + norm(orderCode);
   function vTrack(r) {
     const u = me();
     crumb(u ? acc([{ t: 'پیگیری سفارش' }]) : [{ t: 'پیگیری سفارش' }]);
@@ -1423,7 +1430,7 @@ export function mountAccount(body, dlg, publish, say) {
       miss = false;
     if (r.a) {
       const f = findOrder(r.a);
-      if (f && ((u && f.u === u) || trackOk.has(norm(f.o.code)))) res = f.o;
+      if (f && ((u && f.u === u) || verifiedTracking.has(trackingKey(f.o.code)))) res = f.o;
       else miss = true;
     }
     const code = h('input', {
@@ -1463,8 +1470,8 @@ export function mountAccount(body, dlg, publish, say) {
         formErr.textContent = 'سفارشی با این کد و شماره موبایل پیدا نشد؛ اطلاعات را بررسی کنید.';
         return code.focus();
       }
-      trackOk.add(norm(fo.o.code));
-      go('#account/track/' + fo.o.code);
+      verifiedTracking.add(trackingKey(fo.o.code));
+      go(accountPath('track', fo.o.code));
     };
     const cur = u
       ? u.orders.filter((o) => ['processing', 'shipped'].includes(o.status) && (!res || o !== res))
@@ -1487,7 +1494,7 @@ export function mountAccount(body, dlg, publish, say) {
               { class: 'cpa-picks' },
               'سفارش‌های در جریان شما:',
               cur.map((o) =>
-                h('button', { type: 'button', onclick: () => go('#account/track/' + o.code) }, o.code),
+                h('button', { type: 'button', onclick: () => go(accountPath('track', o.code)) }, o.code),
               ),
             )
           : null,
@@ -1504,7 +1511,7 @@ export function mountAccount(body, dlg, publish, say) {
               : 'برای مشاهده وضعیت، شماره موبایل ثبت‌شده در سفارش را وارد کنید.',
           )
         : null,
-      res ? trackResult(res) : null,
+      ...(res ? trackResult(res) : []),
       formBox,
     ];
     return u ? shell('track', parts) : h('div', { class: 'cpa-main cpa-solo' }, parts);
@@ -1526,7 +1533,7 @@ export function mountAccount(body, dlg, publish, say) {
             ? null
             : kv('تحویل تقریبی', jdw(eta(o))),
         u && u.orders.includes(o)
-          ? h('div', { class: 'acts' }, abtn('جزئیات سفارش', 'ghost sm', '#account/orders/' + o.code))
+          ? h('div', { class: 'acts' }, abtn('جزئیات سفارش', 'ghost sm', accountPath('orders', o.code)))
           : null,
       ),
     );
@@ -3043,25 +3050,18 @@ export function mountAccount(body, dlg, publish, say) {
     reviews: vRev,
     profile: vProfile,
   };
-  function go(hash) {
-    if (hash === location.hash) rerender();
-    else location.hash = hash;
+  function go(path) {
+    if (path === location.pathname) rerender();
+    else navigate(path);
   }
   function render(first) {
     clearTimers();
     if (first && dlg.open) dlg.close();
-    const route = location.hash
-      .replace(/^#(?:account\/?|dashboard$)/, '')
-      .replace(/^#/, '')
-      .split('/');
-    const key = Object.prototype.hasOwnProperty.call(views, route[0]) ? route[0] : 'dashboard';
-    if (key !== 'vehicles') vEdit = null;
-    if (key !== 'profile') mobChange = null;
     if (key === 'dashboard') {
       title = 'حساب کاربری';
       crumb([{ t: title }]);
       body.replaceChildren();
-    } else body.replaceChildren(views[key]({ p: key, a: route[1] || '' }));
+    } else body.replaceChildren(views[key]({ p: key, a: code }));
     const u = me(),
       active = G.active(),
       pending = waiting(u);
@@ -3116,13 +3116,11 @@ export function mountAccount(body, dlg, publish, say) {
   function rerender() {
     render(false);
   }
-  function sync() {
-    render(true);
-  }
   function storage(e) {
     if (e.key === KEY) {
       D = load();
       if (!me()) {
+        verifiedTracking.clear();
         location.assign('/login');
         return;
       }
@@ -3136,8 +3134,7 @@ export function mountAccount(body, dlg, publish, say) {
     D.users[DEMO].lastLogin = Date.now();
     save();
   }
-  sync();
-  window.addEventListener('hashchange', sync);
+  render(true);
   window.addEventListener('storage', storage);
   window.addEventListener('cartopart:garage', rerender);
   return {
@@ -3147,12 +3144,8 @@ export function mountAccount(body, dlg, publish, say) {
     },
     review: reviewForm,
     logout,
-    tab(value) {
-      oTab = value;
-    },
     dispose() {
       clearTimers();
-      window.removeEventListener('hashchange', sync);
       window.removeEventListener('storage', storage);
       window.removeEventListener('cartopart:garage', rerender);
     },

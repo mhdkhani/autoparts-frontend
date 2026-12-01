@@ -1,4 +1,8 @@
 const paths = {
+  phone: <><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.4" /><path d="M10.5 17.8h3" /></>,
+  arrow: <path d="M19 12H5M11 6l-6 6 6 6" />,
+  shield: <><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8 7.5 9.5 4.3-1.5 7.5-4.9 7.5-9.5V6Z" /><path d="m8.8 12 2.3 2.3 4.3-4.6" /></>,
+  lock: <><rect x="5" y="10.5" width="14" height="10" rx="2" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /></>,
   grid: (
     <>
       <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />

@@ -454,9 +454,7 @@
 }
 @media (max-width:900px){
  .cpa-layout{grid-template-columns:minmax(0,1fr);padding-top:14px;gap:14px}
- .cpa-side{position:static}
- .cpa:not([data-page="dashboard"]) .cpa-side{display:none}
- .cpa[data-page="dashboard"] .cpa-side{order:2}
+ .cpa-side{position:static;order:2}
  .cpa[data-page="dashboard"] .cpa-user{display:none}
  .cpa-back{display:inline-flex}
  .cpa-auth{grid-template-columns:minmax(0,1fr);padding-top:16px}

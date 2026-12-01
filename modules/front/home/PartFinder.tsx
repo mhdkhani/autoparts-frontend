@@ -1,5 +1,5 @@
 "use client";
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { products, categories, vehicles } from "./catalog";
 import { ThemeDialog } from "./ThemeDialog";
 import { useShop } from "./Shop";
@@ -67,6 +67,27 @@ export function PartFinder() {
       });
     });
   }
+  useEffect(() => {
+    function followSearchLink() {
+      if (location.hash === '#/vehicle') {
+        tab(true);
+        document.getElementById('cp-unified')?.scrollIntoView();
+        return;
+      }
+      const match = /^#\/(?:oem|search)\/(.+)$/.exec(location.hash);
+      if (!match || !input.current) return;
+      try {
+        input.current.value = decodeURIComponent(match[1]).slice(0, 80);
+      } catch {
+        return;
+      }
+      tab(false);
+      input.current.form?.requestSubmit();
+    }
+    followSearchLink();
+    window.addEventListener('hashchange', followSearchLink);
+    return () => window.removeEventListener('hashchange', followSearchLink);
+  }, []);
   return (
     <>
       <div id="cp-unified" aria-label="مسیرهای یافتن قطعه">

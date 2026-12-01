@@ -1,0 +1,845 @@
+body:has(.store-status) {
+  margin: 0;
+  background: #eceef1;
+}
+
+@font-face {
+  font-family: 'Status Barlow';
+  src: url('/account/barlow-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Status Barlow';
+  src: url('/account/barlow-semibold.woff2') format('woff2');
+  font-weight: 500 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Status Barlow';
+  src: url('/account/barlow-bold.woff2') format('woff2');
+  font-weight: 700 900;
+  font-display: swap;
+}
+
+.store-status {
+  --bg: #101113;
+  --surface: #191b1e;
+  --surface-2: #1f2125;
+  --line: #303236;
+  --line-2: #3d4045;
+  --red: #e12635;
+  --red-2: #ff3545;
+  --fg: #f3f3f3;
+  --muted: #a7aaaf;
+  --dim: #80838a;
+  --ok: #2fbf71;
+  --radius: 8px;
+}
+
+.store-status *,
+.store-status *::before,
+.store-status *::after {
+  box-sizing: border-box;
+}
+
+.store-status [hidden] {
+  display: none !important;
+}
+
+html:has(.store-status) {
+  -webkit-text-size-adjust: 100%;
+}
+
+.store-status {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font:
+    15px/1.8 'Status Barlow',
+    'Store Estedad',
+    system-ui,
+    sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.store-status button,
+.store-status input {
+  font: inherit;
+  color: inherit;
+}
+
+.store-status a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.store-status h1,
+.store-status h2,
+.store-status p {
+  margin: 0;
+}
+
+.store-status img {
+  display: block;
+  max-width: 100%;
+}
+
+.store-status svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.store-status :focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+}
+
+.store-status .wrap {
+  width: min(1240px, 90%);
+  margin-inline: auto;
+}
+
+.store-status .sr {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.store-status .skip {
+  position: absolute;
+  inset-inline-start: 12px;
+  top: -60px;
+  z-index: 20;
+  background: var(--red);
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: 5px;
+  font-weight: 700;
+}
+
+.store-status .skip:focus {
+  top: 12px;
+}
+
+.store-status .label {
+  font:
+    600 11px/1.4 'Status Barlow',
+    'Store Estedad',
+    sans-serif;
+  letter-spacing: 3px;
+  color: #b8bac1;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 14px;
+  direction: ltr;
+  justify-content: flex-end;
+}
+
+.store-status .label::after {
+  content: '';
+  width: 24px;
+  height: 2px;
+  background: var(--red);
+}
+
+.store-status .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 24px;
+  border-radius: 5px;
+  background: var(--red);
+  border: 1px solid var(--red);
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    opacity 0.2s;
+  white-space: nowrap;
+}
+
+.store-status .btn:hover {
+  background: var(--red-2);
+  border-color: var(--red-2);
+}
+
+.store-status .btn.outline {
+  background: transparent;
+  border-color: var(--line-2);
+  color: var(--fg);
+}
+
+.store-status .btn.outline:hover {
+  border-color: #6a6d73;
+  background: #ffffff08;
+}
+
+.store-status .rq-header {
+  border-bottom: 1px solid var(--line);
+  background: #141518;
+}
+
+.store-status .rq-header-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 68px;
+  gap: 16px;
+}
+
+.store-status .rq-logo img {
+  height: 40px;
+  width: auto;
+}
+
+.store-status .rq-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  padding: 8px 2px;
+}
+
+.store-status .rq-back:hover {
+  color: var(--fg);
+}
+
+.store-status .rq-back svg {
+  width: 18px;
+  height: 18px;
+}
+
+.store-status .rq-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--line);
+  padding: 22px 0;
+  color: var(--dim);
+  font-size: 13px;
+}
+
+.store-status .rq-intro {
+  position: relative;
+  overflow: hidden;
+  padding: 30px 0 34px;
+  border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(ellipse at 12% 120%, #e126351f 0, transparent 55%),
+    linear-gradient(180deg, #141518, #101113);
+}
+
+.store-status .rq-intro::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg, transparent 0 100px, #ffffff05 101px 102px);
+}
+
+.store-status .rq-intro .wrap {
+  position: relative;
+  z-index: 1;
+}
+
+.store-status .rq-crumb {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--dim);
+  margin-bottom: 22px;
+}
+
+.store-status .rq-crumb a:hover {
+  color: var(--fg);
+}
+
+.store-status .rq-crumb b {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.store-status .rq-eyebrow {
+  color: var(--red-2);
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.store-status .rq-intro h1 {
+  font-size: clamp(26px, 3.4vw, 40px);
+  line-height: 1.4;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.store-status .rq-lead {
+  max-width: 680px;
+  color: #c8cacf;
+  margin-top: 10px;
+  font-size: 15.5px;
+}
+
+.store-status .rq-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 26px;
+}
+
+.store-status input::placeholder {
+  color: #6b6e75;
+}
+
+.store-status input:hover {
+  border-color: #55585e;
+}
+
+.store-status input:focus {
+  outline: 0;
+  border-color: #8a8d93;
+  box-shadow: 0 0 0 3px #ffffff12;
+}
+
+.store-status .rq-tips {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.store-status .rq-tips li {
+  position: relative;
+  padding-inline-start: 18px;
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.75;
+}
+
+.store-status .rq-tips li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 2px;
+  top: 10px;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--red);
+  transform: rotate(45deg);
+}
+
+.store-status .rq-tips b {
+  color: #e3e4e6;
+  font-weight: 600;
+}
+
+@media (max-width: 700px) {
+  .store-status {
+    font-size: 14px;
+  }
+  .store-status .wrap {
+    width: calc(100% - 32px);
+  }
+  .store-status .rq-header-in {
+    min-height: 58px;
+  }
+  .store-status .rq-logo img {
+    height: 30px;
+  }
+  .store-status .rq-back {
+    font-size: 13px;
+  }
+  .store-status .rq-intro {
+    padding: 20px 0 24px;
+  }
+  .store-status .rq-crumb {
+    margin-bottom: 14px;
+  }
+  .store-status .rq-lead {
+    font-size: 14.5px;
+  }
+  .store-status .rq-card {
+    padding: 18px 16px;
+    border-radius: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .store-status * {
+    transition: none !important;
+    animation-duration: 1.5s !important;
+  }
+}
+
+.store-status {
+  --bg: #eceef1;
+  --surface: #ffffff;
+  --surface-2: #f6f7f9;
+  --line: #d8dce1;
+  --line-2: #c3c8cf;
+  --red: #c8293c;
+  --red-2: #a92032;
+  --fg: #171a1f;
+  --muted: #545b65;
+  --dim: #646b75;
+  --ok: #1d7a45;
+  --bar: #f6f7f9;
+  --shadow-sm: 0 1px 2px rgba(23, 26, 31, 0.06), 0 2px 8px rgba(23, 26, 31, 0.05);
+  --shadow-md: 0 6px 22px rgba(23, 26, 31, 0.1);
+  color-scheme: light;
+}
+
+.store-status {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.store-status .rq-header {
+  background: #1c2025;
+  border-bottom-color: #3f454e;
+}
+
+.store-status .rq-back {
+  color: #b9bfc7;
+}
+
+.store-status .rq-back:hover {
+  color: #fff;
+}
+
+.store-status .rq-footer {
+  background: #1c2025;
+  border-top-color: #3f454e;
+  color: #b9bfc7;
+}
+
+.store-status .label {
+  color: var(--muted);
+}
+
+.store-status .rq-intro {
+  background: #fff;
+  border-bottom-color: var(--line);
+}
+
+.store-status .rq-intro::after {
+  background: none;
+}
+
+.store-status .rq-crumb {
+  color: var(--dim);
+}
+
+.store-status .rq-crumb a:hover {
+  color: var(--red);
+}
+
+.store-status .rq-crumb b {
+  color: var(--fg);
+}
+
+.store-status .rq-eyebrow {
+  color: var(--red-2);
+}
+
+.store-status .rq-lead {
+  color: var(--muted);
+}
+
+.store-status .rq-card {
+  background: var(--surface);
+  border-color: var(--line);
+  box-shadow: var(--shadow-sm);
+  border-radius: 8px;
+}
+
+.store-status input[type='search'] {
+  background: #fff;
+  color: var(--fg);
+  border-color: var(--line-2);
+}
+
+.store-status input::placeholder {
+  color: #8a9099;
+}
+
+.store-status input:hover {
+  border-color: #9aa1aa;
+}
+
+.store-status input:focus {
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px rgba(200, 41, 60, 0.14);
+}
+
+.store-status .btn:hover {
+  background: var(--red-2);
+  border-color: var(--red-2);
+}
+
+.store-status .btn.outline {
+  background: #fff;
+  border-color: var(--line-2);
+  color: var(--fg);
+}
+
+.store-status .btn.outline:hover {
+  background: var(--bar);
+  border-color: #9aa1aa;
+}
+
+.store-status .rq-tips li {
+  color: var(--muted);
+}
+
+.store-status .rq-tips b {
+  color: var(--fg);
+}
+
+.store-status :focus-visible {
+  outline-color: var(--red);
+}
+
+.store-status .sp-intro .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 48px;
+  align-items: center;
+}
+
+.store-status .sp-code {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 220px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bar);
+  overflow: hidden;
+}
+
+.store-status .sp-code::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 46px, #17191d08 47px 48px);
+}
+
+.store-status .sp-code b {
+  position: relative;
+  font:
+    800 132px/1 'Status Barlow',
+    sans-serif;
+  letter-spacing: -3px;
+  color: transparent;
+  -webkit-text-stroke: 2px #9aa1aa;
+}
+
+.store-status .sp-code b i {
+  font-style: normal;
+  color: var(--red);
+  -webkit-text-stroke: 0;
+}
+
+.store-status .sp-code small {
+  position: absolute;
+  bottom: 14px;
+  inset-inline: 0;
+  text-align: center;
+  font:
+    600 11px/1 'Status Barlow',
+    sans-serif;
+  letter-spacing: 3px;
+  color: var(--dim);
+  direction: ltr;
+}
+
+.store-status .sp-search {
+  display: flex;
+  align-items: stretch;
+  max-width: 660px;
+  margin-top: 22px;
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.store-status .sp-search:focus-within {
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px rgba(200, 41, 60, 0.14);
+}
+
+.store-status .sp-search svg.ic {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  align-self: center;
+  margin-inline: 14px 4px;
+  color: var(--dim);
+}
+
+.store-status .sp-search input[type='search'] {
+  flex: 1;
+  min-width: 0;
+  border: 0 !important;
+  box-shadow: none !important;
+  min-height: 52px;
+  padding: 0 6px;
+  font-size: 15.5px;
+  background: transparent;
+}
+
+.store-status .sp-search .btn {
+  border-radius: 0;
+  min-height: 52px;
+  padding: 0 28px;
+}
+
+.store-status .sp-hint {
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--dim);
+}
+
+.store-status .sp-hint bdi {
+  direction: ltr;
+  font-family: 'Status Barlow', sans-serif;
+}
+
+.store-status .sp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.store-status .sp-actions .btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.store-status .sp-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 24px;
+  align-items: start;
+  padding: 28px 0 64px;
+}
+
+.store-status .sp-h2 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.store-status .sp-h2 h2 {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.store-status .sp-h2 a {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.store-status .sp-h2 a:hover {
+  color: var(--red);
+}
+
+.store-status .sp-cats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.store-status .sp-cat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 84px;
+  padding: 14px 18px;
+  border-radius: 8px;
+  background: #1c2025;
+  color: #fff;
+  border: 1px solid #2a2f36;
+  transition:
+    background 0.15s,
+    transform 0.15s;
+}
+
+.store-status .sp-cat:hover {
+  background: #252a31;
+  transform: translateY(-1px);
+}
+
+.store-status .sp-cat small {
+  display: block;
+  font:
+    600 10.5px/1.4 'Status Barlow',
+    sans-serif;
+  letter-spacing: 1.5px;
+  color: #9aa1aa;
+  direction: ltr;
+  text-align: right;
+}
+
+.store-status .sp-cat b {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.store-status .sp-cat .go {
+  color: #ff5a66;
+  font-size: 18px;
+}
+
+.store-status .sp-block + .sp-block {
+  margin-top: 28px;
+}
+
+.store-status .sp-quick {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.store-status .sp-quick a {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.15s;
+}
+
+.store-status .sp-quick a:hover {
+  border-color: #9aa1aa;
+}
+
+.store-status .sp-quick svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  color: var(--red);
+  margin-top: 2px;
+}
+
+.store-status .sp-quick b {
+  display: block;
+  font-size: 14.5px;
+}
+
+.store-status .sp-quick span {
+  display: block;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.store-status .sp-side {
+  display: grid;
+  gap: 16px;
+  position: sticky;
+  top: 20px;
+}
+
+.store-status .sp-side .rq-card h2 {
+  font-size: 17px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.store-status .sp-side .rq-card p {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.store-status .sp-side .btn {
+  width: 100%;
+  margin-top: 14px;
+}
+
+.store-status .sp-phone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bar);
+  font-size: 13.5px;
+}
+
+.store-status .sp-phone b {
+  font:
+    700 16px/1 'Status Barlow',
+    'Store Estedad',
+    sans-serif;
+  direction: ltr;
+  unicode-bidi: isolate;
+  color: var(--fg);
+}
+
+.store-status .sp-side .btn svg,
+.store-status .sp-phone svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.store-status .sp-ref {
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--dim);
+}
+
+.store-status .sp-ref code {
+  font:
+    600 13px 'Status Barlow',
+    monospace;
+  letter-spacing: 1px;
+  color: var(--fg);
+  background: var(--bar);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+
+.store-status .sp-status {
+  min-height: 22px;
+  margin-top: 10px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.store-status .btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

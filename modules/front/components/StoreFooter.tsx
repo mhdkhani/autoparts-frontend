@@ -1,19 +1,20 @@
 'use client';
 
 import { useState } from 'react';
-import { BrandLink } from '../home/BrandLink';
+import Link from 'next/link';
+import { accountPath } from '../account/accountRoutes';
 import './store-footer.css';
 
 const companyLinks = ['درباره ما', 'تماس با ما', 'فروشگاه‌ها و محل فروشگاه', 'سؤالات متداول'];
 const quickLinks = ['قوانین و مقررات', 'حریم خصوصی', 'علاقه‌مندی‌ها', 'مقایسه محصولات', 'پیگیری سفارش'];
 
-export function StoreFooter({ homePage = false }: { homePage?: boolean }) {
+export function StoreFooter({ homePage = false, compact = false }: { homePage?: boolean; compact?: boolean }) {
   const [notice, setNotice] = useState('');
 
   function action(label: string, text = label, id?: string) {
     if (label === 'پیگیری سفارش' || (!homePage && label === 'علاقه‌مندی‌ها')) {
       const section = label === 'پیگیری سفارش' ? 'track' : 'wishlist';
-      return <a key={label} href={'/account#account/' + section}>{text}</a>;
+      return <Link key={label} href={accountPath(section)}>{text}</Link>;
     }
 
     return (
@@ -25,15 +26,15 @@ export function StoreFooter({ homePage = false }: { homePage?: boolean }) {
   }
 
   return (
-    <footer id="footer" className={homePage ? 'footer' : 'store-footer'} dir="rtl">
+    <footer id="footer" className={compact ? 'rq-footer' : homePage ? 'footer' : 'store-footer'} dir="rtl">
       <div className="wrap">
+        {compact ? '© کارتو پارت — تأمین تخصصی قطعات خودروهای وارداتی' : <>
         <div className="footgrid">
           <div>
-            {homePage ? <BrandLink alt="کارتو پارت" /> : (
-              <a className="brand" href="/">
-                <img src="/account/header-logo.webp" width={559} height={120} alt="کارتو پارت" />
-              </a>
-            )}
+            <a className="brand" href={homePage ? '#hero' : '/'}>
+              <img src={homePage ? '/home/a6074c479f4c.webp' : '/account/header-logo.webp'}
+                width={homePage ? undefined : 559} height={homePage ? undefined : 120} alt="کارتو پارت" />
+            </a>
             <p>تأمین تخصصی قطعات خودروهای وارداتی</p>
             {action('تماس با ما', '☎ تماس با ما', 'contact')}
             {action('واتساپ', '◉ پیام در واتساپ', 'whatsapp-contact')}
@@ -75,6 +76,7 @@ export function StoreFooter({ homePage = false }: { homePage?: boolean }) {
           <a href={homePage ? '#hero' : '#'}>بازگشت به بالا ↑</a>
         </div>
         {!homePage && <div className="footer-notice" role="status">{notice}</div>}
+        </>}
       </div>
     </footer>
   );

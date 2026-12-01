@@ -1,6 +1,10 @@
 'use client';
 
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { AccountSidebar, type AccountSidebarData } from './AccountSidebar';
+import { accountPath, matchAccountRoute, type AccountRoute } from './accountRoutes';
 import { products } from '../home/catalog';
 import { AccountShell } from './AccountShell';
 import { AccountGlyph as Icon, type Glyph } from './AccountGlyph';
@@ -8,26 +12,13 @@ import { mountAccount } from './accountDetails';
 import './account.css';
 import './account-theme.css';
 
-type Section =
-  | 'dashboard'
-  | 'orders'
-  | 'track'
-  | 'addresses'
-  | 'wishlist'
-  | 'vehicles'
-  | 'reviews'
-  | 'profile';
 type Counts = Record<
   'orders' | 'done' | 'ret' | 'wishlist' | 'vehicles' | 'reviews' | 'addresses',
   number
 >;
-type Snapshot = {
-  key: Section;
+type Snapshot = AccountSidebarData & {
   title: string;
   crumbs: { t: string; href?: string }[];
-  name: string;
-  initial: string;
-  mobile: string;
   pct: number;
   counts: Counts;
   vehicle: string;
@@ -45,70 +36,7 @@ type Snapshot = {
     items: { name: string; qty: number }[];
   }[];
 };
-const navigation: [Section, string, Glyph, (keyof Counts)?][] = [
-  ['dashboard', 'داشبورد', 'grid'],
-  ['orders', 'سفارش‌های من', 'box', 'orders'],
-  ['track', 'پیگیری سفارش', 'truck'],
-  ['addresses', 'نشانی‌های من', 'pin'],
-  ['wishlist', 'علاقه‌مندی‌ها', 'heart', 'wishlist'],
-  ['vehicles', 'خودروهای من', 'car', 'vehicles'],
-  ['reviews', 'نظرات من', 'chat', 'reviews'],
-  ['profile', 'اطلاعات حساب', 'idcard'],
-];
 const fa = (n: number) => n.toLocaleString('fa-IR');
-const href = (section: Section) => (section === 'dashboard' ? '#account' : '#account/' + section);
-
-function Sidebar({ data, logout }: { data: Snapshot; logout: () => void }) {
-  return (
-    <aside className="cpa-side" aria-label="منوی حساب کاربری">
-      <div className="cpa-user">
-        <span className="cpa-ava" aria-hidden="true">
-          {data.initial}
-        </span>
-        <div className="cpa-user-t">
-          <b>{data.name}</b>
-          <span>
-            <span className="ltr" dir="ltr">
-              {data.mobile}
-            </span>
-          </span>
-        </div>
-        <a
-          className="edit"
-          href={href('profile')}
-          aria-label="ویرایش اطلاعات حساب"
-          title="ویرایش اطلاعات"
-        >
-          <Icon name="edit" />
-        </a>
-      </div>
-      <nav aria-label="بخش‌های حساب کاربری">
-        <ul className="cpa-nav">
-          {navigation.map(([section, label, icon, key]) => (
-            <li key={section}>
-              <a href={href(section)} aria-current={data.key === section ? 'page' : undefined}>
-                <Icon name={icon} />
-                {label}
-                {!!key && !!data.counts[key] && (
-                  <span className="n" aria-label={'(' + fa(data.counts[key]) + ')'}>
-                    {fa(data.counts[key])}
-                  </span>
-                )}
-              </a>
-            </li>
-          ))}
-          <li className="sep" role="presentation" />
-          <li>
-            <button type="button" className="out" onClick={logout}>
-              <Icon name="logout" />
-              خروج از حساب
-            </button>
-          </li>
-        </ul>
-      </nav>
-    </aside>
-  );
-}
 
 function Thumb({ name, qty = 1 }: { name: string; qty?: number }) {
   const image = products.find((item) => item.name === name)?.image;
@@ -139,9 +67,9 @@ const stats: [keyof Counts, string, Glyph, string][] = [
 type Controls = ReturnType<typeof mountAccount>;
 function Overview({ data, controls }: { data: Snapshot; controls: Controls }) {
   const quick: [string, Glyph, string, string][] = [
-    [href('track'), 'truck', 'پیگیری سفارش', 'با کد سفارش'],
+    [accountPath('track'), 'truck', 'پیگیری سفارش', 'با کد سفارش'],
     ['/#request', 'wrench', 'درخواست قطعه', 'استعلام از کارشناس'],
-    [href('addresses'), 'pin', 'نشانی‌های من', fa(data.counts.addresses) + ' نشانی ذخیره‌شده'],
+    [accountPath('addresses'), 'pin', 'نشانی‌های من', fa(data.counts.addresses) + ' نشانی ذخیره‌شده'],
     ['/#contact', 'headset', 'پشتیبانی', '۹ تا ۲۱ همه‌روزه'],
   ];
   return (
@@ -173,7 +101,7 @@ function Overview({ data, controls }: { data: Snapshot; controls: Controls }) {
               <i style={{ width: data.pct + '%' }} />
             </div>
             {data.pct < 100 ? (
-              <a href={href('profile')}>تکمیل اطلاعات برای فاکتور و ارسال سریع‌تر ←</a>
+              <Link href={accountPath('profile')}>تکمیل اطلاعات برای فاکتور و ارسال سریع‌تر ←</Link>
             ) : (
               <span className="cpa-help">اطلاعات حساب شما کامل است.</span>
             )}
@@ -192,19 +120,18 @@ function Overview({ data, controls }: { data: Snapshot; controls: Controls }) {
               <Icon name="card" />
               پرداخت
             </button>
-            <a className="cpa-btn ghost sm" href={href('orders') + '/' + code}>
+            <Link className="cpa-btn ghost sm" href={accountPath('orders', code)}>
               جزئیات
-            </a>
+            </Link>
           </div>
         </div>
       ))}
       <div className="cpa-stats">
         {stats.map(([key, cls, icon, text]) => (
-          <a
+          <Link
             key={key}
             className={'cpa-stat ' + cls}
-            href={href(key === 'wishlist' ? 'wishlist' : 'orders')}
-            onClick={() => controls.tab(cls)}
+            href={key === 'wishlist' ? accountPath('wishlist') : accountPath('orders') + '?tab=' + cls}
           >
             <i>
               <Icon name={icon} />
@@ -213,7 +140,7 @@ function Overview({ data, controls }: { data: Snapshot; controls: Controls }) {
               <b>{fa(data.counts[key])}</b>
               <span>{text}</span>
             </div>
-          </a>
+          </Link>
         ))}
       </div>
       <div className="cpa-dash">
@@ -222,20 +149,20 @@ function Overview({ data, controls }: { data: Snapshot; controls: Controls }) {
             title="آخرین سفارش‌ها"
             action={
               data.recent.length > 0 && (
-                <a className="more" href={href('orders')}>
+                <Link className="more" href={accountPath('orders')}>
                   همه سفارش‌ها
                   <Icon name="chevL" />
-                </a>
+                </Link>
               )
             }
           >
             {data.recent.length ? (
               <div>
                 {data.recent.map((order) => (
-                  <a
+                  <Link
                     key={order.code}
                     className="cpa-mini"
-                    href={href('orders') + '/' + order.code}
+                    href={accountPath('orders', order.code)}
                     aria-label={'سفارش ' + order.code + '، ' + order.status}
                   >
                     <div className="thumbs">
@@ -256,7 +183,7 @@ function Overview({ data, controls }: { data: Snapshot; controls: Controls }) {
                       {order.total}
                       <span className="cpa-unit">تومان</span>
                     </span>
-                  </a>
+                  </Link>
                 ))}
               </div>
             ) : (
@@ -266,9 +193,9 @@ function Overview({ data, controls }: { data: Snapshot; controls: Controls }) {
                 </i>
                 <b>هنوز سفارشی ثبت نکرده‌اید</b>
                 <p>قطعه مورد نیازتان را پیدا کنید یا از کارشناسان ما استعلام بگیرید.</p>
-                <a className="cpa-btn" href="/">
+                <Link className="cpa-btn" href="/">
                   شروع خرید
-                </a>
+                </Link>
               </div>
             )}
           </Box>
@@ -311,22 +238,22 @@ function Overview({ data, controls }: { data: Snapshot; controls: Controls }) {
                     </div>
                   </div>
                   <div className="cpa-form-acts" style={{ marginTop: 14 }}>
-                    <a className="cpa-btn sm" href="/#categories">
+                    <Link className="cpa-btn sm" href="/#categories">
                       <Icon name="search" />
                       قطعات سازگار
-                    </a>
-                    <a className="cpa-btn ghost sm" href={href('vehicles')}>
+                    </Link>
+                    <Link className="cpa-btn ghost sm" href={accountPath('vehicles')}>
                       مدیریت خودروها
-                    </a>
+                    </Link>
                   </div>
                 </>
               ) : (
                 <>
                   <p>هنوز خودرویی ثبت نکرده‌اید. با ثبت خودرو فقط قطعات سازگار را می‌بینید.</p>
-                  <a className="cpa-btn sm" href={href('vehicles')}>
+                  <Link className="cpa-btn sm" href={accountPath('vehicles')}>
                     <Icon name="plus" />
                     افزودن خودرو
-                  </a>
+                  </Link>
                 </>
               )}
             </div>
@@ -334,11 +261,11 @@ function Overview({ data, controls }: { data: Snapshot; controls: Controls }) {
           <Box title="دسترسی سریع">
             <div className="cpa-box-b cpa-quick">
               {quick.map(([url, icon, text, hint]) => (
-                <a key={url} href={url}>
+                <Link key={url} href={url}>
                   <Icon name={icon} />
                   {text}
                   <small>{hint}</small>
-                </a>
+                </Link>
               ))}
             </div>
           </Box>
@@ -348,15 +275,31 @@ function Overview({ data, controls }: { data: Snapshot; controls: Controls }) {
   );
 }
 
-export function Dashboard() {
+export function Dashboard({ section, code = '' }: AccountRoute) {
+  const router = useRouter();
   const [data, setData] = useState<Snapshot | null>(null);
   const [notice, setNotice] = useState('');
   const panel = useRef<HTMLDivElement>(null),
     dialog = useRef<HTMLDialogElement>(null),
     controls = useRef<Controls | null>(null);
   useEffect(() => {
+    if (section === 'dashboard' && /^#account(?:\/|$)/.test(window.location.hash)) {
+      const fragment = window.location.hash.slice('#account'.length).replace(/^\/|\/$/g, '');
+      let segments: string[] = [];
+      try {
+        segments = fragment ? fragment.split('/').map(decodeURIComponent) : [];
+      } catch {
+        segments = [];
+      }
+      const legacy = matchAccountRoute(segments);
+      if (legacy && legacy.section !== 'dashboard') {
+        router.replace(accountPath(legacy.section, legacy.code));
+        return;
+      }
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+    }
     let timer: number;
-    controls.current = mountAccount(panel.current, dialog.current, setData, (message: string) => {
+    controls.current = mountAccount(section, code, router.push, panel.current, dialog.current, setData, (message: string) => {
       setNotice(message);
       window.clearTimeout(timer);
       timer = window.setTimeout(() => setNotice(''), 2600);
@@ -365,10 +308,10 @@ export function Dashboard() {
       controls.current?.dispose();
       window.clearTimeout(timer);
     };
-  }, []);
+  }, [section, code, router]);
   const crumbs = data?.crumbs.slice(0, -1).map((item) => (
     <Fragment key={item.t}>
-      <a href={item.href}>{item.t}</a>
+      {item.href ? <Link href={item.href}>{item.t}</Link> : item.t}
       <span aria-hidden="true">‹</span>
     </Fragment>
   ));
@@ -380,10 +323,10 @@ export function Dashboard() {
       vehicleCount={data?.counts.vehicles}
       breadcrumbs={crumbs}
     >
-      <main className="cpa" data-page={data?.key || 'dashboard'} aria-busy={!data}>
+      <main className="cpa" data-page={section} aria-busy={!data}>
         <div className="wrap">
           <div className="cpa-layout">
-            {data && <Sidebar data={data} logout={() => controls.current?.logout()} />}
+            {data && <AccountSidebar data={data} logout={() => controls.current?.logout()} />}
             <div className="cpa-main">
               {data?.key === 'dashboard' && controls.current && (
                 <Overview data={data} controls={controls.current} />

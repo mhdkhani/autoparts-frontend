@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useRef, useState, type FormEvent, type InputHTMLAttributes } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { LoginBrand } from './LoginBrand';
 import { AccountGlyph } from './AccountGlyph';
 import { signInPreview } from './previewStore';
 import { useRouter } from 'next/navigation';
@@ -10,39 +11,6 @@ import './login.css';
 // This local preview uses the same six-cell flow as the storefront login screen.
 const CODE = '123456';
 const RESEND_MS = 120_000;
-type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
-  label: string;
-  hint?: string;
-  optional?: boolean;
-  hideLabel?: boolean;
-  error?: string;
-  ref?: React.Ref<HTMLInputElement>;
-};
-function Field({ label, hint, optional, hideLabel, error, name, ...input }: FieldProps) {
-  const id = `account-${name}`;
-  const description = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ');
-  return (
-    <div className="account-field">
-      <label htmlFor={id} className={hideLabel ? 'account-sr' : undefined}>
-        {label}
-        {optional && <em> (اختیاری)</em>}
-      </label>
-      <input
-        {...input}
-        name={name}
-        id={id}
-        aria-describedby={description || undefined}
-        aria-invalid={error ? true : undefined}
-      />
-      {hint && <small id={`${id}-hint`}>{hint}</small>}
-      {error && (
-        <p className="account-error" id={`${id}-error`} role="alert">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
 export function LoginForm() {
   const router = useRouter();
   const [mobile, setMobile] = useState('');
@@ -103,160 +71,100 @@ export function LoginForm() {
       codeInput.current?.select();
     }
   }
-  const detailsTitle = 'ورود با رمز یکبار مصرف';
   const countdown = [Math.floor(seconds / 60), seconds % 60]
     .map((n) => String(n).padStart(2, '0'))
     .join(':');
   return (
-    <div className="customer-auth customer-login">
-      <a className="login-skip" href="#login-form">
-        رفتن به فرم ورود
-      </a>
-      <main className="account-form-wrap" id="login-form">
-        <div className="account-card" data-step={step}>
-          <Link className="brand" href="/" aria-label="کارتو پارت — صفحه اصلی">
-            <img src="/account/header-logo.webp" alt="کارتو پارت" width={186} height={40} />
-          </Link>
-          {step === 'done' && (
-            <div className="login-success-mark">
-              <AccountGlyph name="check" />
+    <main>
+      <div className="card">
+        <section className="form-side" id="login-form" aria-labelledby="login-title" tabIndex={-1}>
+          {step !== 'done' && (
+            <div className="pane" key={step}>
+              <div className="steps" aria-hidden="true"><i className="on" /><i className={step === 'code' ? 'on' : ''} /></div>
+              {step === 'details' ? <>
+                <span className="hello">سلام! 👋</span>
+                <h1 id="login-title">ورود یا <Link href="/register">ثبت‌نام</Link></h1>
+                <p className="lead">شماره موبایل خود را وارد کنید؛ کد تأیید برایتان پیامک می‌شود.</p>
+                <form noValidate onSubmit={submitDetails}>
+                  <div className="field">
+                    <label htmlFor="login-mobile">شماره موبایل</label>
+                    <div className={error ? 'phone bad' : 'phone'}>
+                      <span className="ic"><AccountGlyph name="phone" /></span>
+                      <input id="login-mobile" ref={mobileInput} name="mobile" type="tel" inputMode="numeric"
+                        dir="ltr" autoComplete="tel-national" maxLength={16} required placeholder="09xx xxx xxxx"
+                        value={mobile} aria-invalid={error ? true : undefined}
+                        aria-describedby={error ? 'mobile-help mobile-error' : 'mobile-help'}
+                        onChange={event => {
+                          setMobile(formatMobile(mobileNumber(event.target.value).replace(/[^+\d]/g, '')));
+                          setError('');
+                        }}
+                        onBlur={() => {
+                          if (mobile && !validMobile) setError('شماره موبایل معتبر نیست؛ مثال: ۰۹۱۲۳۴۵۶۷۸۹');
+                        }} />
+                    </div>
+                    <small className="help" id="mobile-help">مثال: ۰۹۱۲۳۴۵۶۷۸۹</small>
+                    {error && <span className="err" role="alert" id="mobile-error">{error}</span>}
+                  </div>
+                  <button className="btn" type="submit">دریافت کد تأیید <AccountGlyph name="arrow" /></button>
+                </form>
+                <p className="terms">ورود شما به معنای پذیرش <Link href="/#footer">قوانین و حریم خصوصی</Link> کارتو پارت است.</p>
+              </> : <>
+                <h1 id="login-title">کد تأیید را وارد کنید</h1>
+                <p className="lead">کد ۶ رقمی پیامک‌شده را وارد کنید؛ پس از رقم آخر، خودکار بررسی می‌شود.</p>
+                <div className="to">ارسال‌شده به <bdi dir="ltr">{persianDigits(mobile)}</bdi>
+                  <button className="link" type="button" onClick={() => { setError(''); setStep('details'); }}>
+                    <AccountGlyph name="edit" /> ویرایش شماره
+                  </button>
+                </div>
+                <div className="sms" role="status">
+                  <AccountGlyph name="sms" />
+                  <div><small>پیامک نمایشی · کارتو پارت</small>کد ورود شما: <b>{CODE}</b>
+                    <small>این کد را در اختیار هیچ‌کس قرار ندهید.</small>
+                  </div>
+                </div>
+                <form onSubmit={event => { event.preventDefault(); if (code.length === CODE.length) verify(code); }}>
+                  <label className={error ? 'otp bad' : 'otp'}>
+                    <span className="sr">کد تأیید ۶ رقمی</span>
+                    <input ref={codeInput} name="code" value={code} type="text" inputMode="numeric"
+                      dir="ltr" autoComplete="one-time-code" maxLength={CODE.length}
+                      aria-invalid={error ? true : undefined} aria-describedby={error ? 'code-error' : undefined}
+                      onChange={event => {
+                        const value = digits(event.target.value).replace(/\D/g, '').slice(0, CODE.length);
+                        setCode(value);
+                        setError('');
+                        if (value.length === CODE.length) verify(value);
+                      }} />
+                    {Array.from({ length: CODE.length }, (_, i) => (
+                      <span aria-hidden="true" key={i} className="digit" data-filled={!!code[i]}
+                        data-cursor={i === Math.min(code.length, CODE.length - 1)}>{displayCode[i]}</span>
+                    ))}
+                  </label>
+                  {error && <p className="err code-error" role="alert" id="code-error">{error}</p>}
+                  <div className="timer">
+                    {seconds > 0 ? <><AccountGlyph name="clock" /> ارسال مجدد کد تا <bdi dir="ltr">{persianDigits(countdown)}</bdi></> :
+                      <button className="link" type="button" onClick={sendCode}><AccountGlyph name="refresh" /> ارسال مجدد کد</button>}
+                  </div>
+                  <button className="btn" disabled={code.length !== CODE.length}>تأیید و ورود <AccountGlyph name="check" /></button>
+                </form>
+              </>}
             </div>
           )}
-
-          <h1 ref={heading} tabIndex={-1}>
-            {step === 'details' ? detailsTitle : step === 'code' ? 'کد تأیید را وارد کنید' : 'ورود موفق'}
-          </h1>
-          <div hidden={step !== 'details'}>
-            <form noValidate onSubmit={submitDetails}>
-              <Field
-                label="شماره موبایل"
-                name="mobile"
-                ref={mobileInput}
-                hideLabel
-                required
-                type="tel"
-                inputMode="numeric"
-                autoComplete="tel-national"
-                dir="ltr"
-                maxLength={16}
-                value={mobile}
-                data-valid={validMobile || undefined}
-                onBlur={() => {
-                  if (mobile && !validMobile) setError('شماره موبایل معتبر نیست؛ مثال: ۰۹۱۲۳۴۵۶۷۸۹');
-                }}
-                placeholder="شماره موبایل"
-                error={step === 'details' ? error : undefined}
-                onChange={(event) => {
-                  const value = event.target.value;
-                  setMobile(formatMobile(mobileNumber(value).replace(/[^+\d]/g, '')));
-                  setError('');
-                }}
-              />
-
-              <button className="account-button" type="submit">
-                ورود
-              </button>
-            </form>
-          </div>
-          {step === 'code' && (
-            <form
-              onSubmit={(event) => {
-                event.preventDefault();
-                verify(code);
-              }}
-            >
-              <p className="account-lead" title="در پیش‌نمایش، کد آزمایشی 123456 است.">
-                کد ۶ رقمی پیامک‌شده را وارد کنید؛ پس از رقم آخر خودکار بررسی می‌شود.
-              </p>
-              <div className="account-code-target">
-                <span>
-                  ارسال‌شده به <bdi>{persianDigits(mobile)}</bdi>
-                </span>
-                <button
-                  className="account-link"
-                  type="button"
-                  onClick={() => {
-                    setError('');
-                    setStep('details');
-                    requestAnimationFrame(() => mobileInput.current?.focus());
-                  }}
-                >
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4" />
-                  </svg>
-                  ویرایش شماره
-                </button>
-              </div>
-              <label className="account-otp">
-                <span className="account-sr">کد تأیید ۶ رقمی</span>
-                <input
-                  ref={codeInput}
-                  value={code}
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  maxLength={6}
-                  aria-invalid={!!error}
-                  aria-describedby={error ? 'account-error' : undefined}
-                  onChange={(event) => {
-                    const value = digits(event.target.value).replace(/\D/g, '').slice(0, 6);
-                    setCode(value);
-                    setError('');
-                    if (value.length === 6) verify(value);
-                  }}
-                />
-                <span className="account-otp-cells" aria-hidden="true">
-                  {Array.from({ length: 6 }, (_, index) => (
-                    <span key={index} data-cursor={index === Math.min(5, code.length) || undefined}>
-                      {displayCode[index]}
-                    </span>
-                  ))}
-                </span>
-              </label>
-              {error && (
-                <p className="account-error" id="account-error" role="alert">
-                  {error}
-                </p>
-              )}
-              <div className="account-resend">
-                {seconds > 0 ? (
-                  <span>
-                    ارسال مجدد کد تا <bdi>{countdown}</bdi>
-                  </span>
-                ) : (
-                  <button className="account-link" type="button" onClick={sendCode}>
-                    ارسال مجدد کد
-                  </button>
-                )}
-              </div>
-              <button className="account-button" disabled={code.length !== 6}>
-                تأیید و ورود
-              </button>
-            </form>
-          )}
           {step === 'done' && (
-            <>
-              <p className="account-lead">در حال بازگشت به حساب کاربری…</p>
-              <div className="login-return-bar" aria-hidden="true">
-                <i />
-              </div>
-              <Link href="/account" className="account-button">
-                ادامه
-              </Link>
-            </>
+            <div className="pane done">
+              <span className="tick"><AccountGlyph name="check" /></span>
+              <h1 id="login-title" ref={heading} tabIndex={-1}>ورود موفق</h1>
+              <p>در حال بازگشت به حساب کاربری…</p>
+              <Link href="/account" className="btn">ورود به حساب کاربری <AccountGlyph name="arrow" /></Link>
+              <Link href="/" className="link">ادامه خرید در فروشگاه</Link>
+            </div>
           )}
-          {step !== 'done' && (
-            <nav className="account-auth-links" aria-label="پیوندهای ورود">
-              <Link href="/">بازگشت به وبسایت</Link>
-              {step === 'details' && (
-                <span>
-                  <span>حساب کاربری ندارید؟</span> <Link href="/register">ثبت‌نام کنید</Link>
-                </span>
-              )}
-            </nav>
-          )}
-        </div>
-      </main>
-      <aside className="account-photo" aria-hidden="true" />
-    </div>
+          <div className="foot">
+            <span><AccountGlyph name="shield" />ضمانت اصالت کالا</span>
+            <span><AccountGlyph name="lock" />اطلاعات شما محفوظ است</span>
+          </div>
+        </section>
+        <LoginBrand />
+      </div>
+    </main>
   );
 }
