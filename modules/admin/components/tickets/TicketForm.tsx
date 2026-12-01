@@ -1,0 +1,140 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useRef, useState, useTransition, type FormEvent } from 'react';
+import { adminSend } from '@admin/lib/client-api';
+import { TICKETS_HREF } from '@admin/lib/nav';
+import { Button, Checkbox, Field, Form, FormActions, FormError, Input, Select, Textarea, useToast } from '@admin/components/ui';
+import { labelOptions, type NewTicketOptions, type Ticket, type TicketOptions } from './tickets';
+import css from './tickets.module.css';
+
+function readId(value: FormDataEntryValue | null) {
+  const digits = String(value ?? '').trim()
+    .replace(/[۰-۹]/g, c => String(c.charCodeAt(0) - 0x6f0))
+    .replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 0x660));
+  if (!digits) return null;
+  const id = Number(digits);
+  return /^\d+$/.test(digits) && id > 0 && id <= 2147483647 ? id : NaN;
+}
+
+type TicketFormProps =
+  | { options: NewTicketOptions; ticket?: undefined; requestId: string }
+  | { options: TicketOptions; ticket: Ticket; requestId?: undefined };
+
+export default function TicketForm({ options, ticket, requestId }: TicketFormProps) {
+  const router = useRouter();
+  const toast = useToast();
+  const [error, setError] = useState('');
+  const [sending, setSending] = useState(false);
+  const [pending, transition] = useTransition();
+  const busy = useRef(false);
+  const creationKey = useRef<string | undefined>(undefined);
+  const [message, setMessage] = useState('');
+  const [canSeeInFront, setCanSeeInFront] = useState(false);
+  const disabled = sending || pending;
+  const closed = ticket?.status === 'closed';
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy.current || pending) return;
+    const data = new FormData(event.currentTarget);
+    const customerId = readId(data.get('customer_id'));
+    const orderId = readId(data.get('order_id'));
+    const subject = String(data.get('subject') ?? '').trim();
+    const body = message.trim();
+    const priority = String(data.get('priority') ?? '');
+    const assigneeId = data.get('assignee') ? Number(data.get('assignee')) : null;
+    const status = closed ? 'open' : String(data.get('status') ?? '');
+    const update: Record<string, unknown> = {};
+    if (ticket) {
+      if (body && !closed) {
+        update.body = body;
+        update.canSeeInFront = canSeeInFront;
+      }
+      if (status !== ticket.status) update.status = status;
+      if (!closed && priority !== ticket.priority) update.priority = priority;
+      if (!closed && assigneeId !== ticket.assigneeId) update.assigneeId = assigneeId;
+      if (!Object.keys(update).length) { setError('یک پیام بنویسید یا مشخصات تیکت را تغییر دهید.'); return; }
+    } else {
+      if (!customerId) { setError('یک مشتری از فهرست انتخاب کنید.'); return; }
+      if (Number.isNaN(orderId)) { setError('شناسهٔ سفارش باید یک عدد صحیح مثبت باشد.'); return; }
+      if (!subject || !body) { setError('موضوع و متن تیکت را وارد کنید.'); return; }
+    }
+
+    if (!ticket) creationKey.current ??= globalThis.crypto.randomUUID?.() ?? requestId;
+    busy.current = true;
+    setSending(true);
+    setError('');
+    try {
+      const result = ticket
+        ? await adminSend<{ id: number }>('PATCH', '/tickets/' + ticket.id, { ...update, version: ticket.version })
+        : await adminSend<{ id: number }>('POST', '/tickets', { subject, body, customerId, orderId, priority, assigneeId, canSeeInFront, requestId: creationKey.current });
+      if (!result.ok) {
+        setError(result.error);
+        if (result.status === 409) transition(() => router.refresh());
+        return;
+      }
+      if (!closed) {
+        setMessage('');
+        setCanSeeInFront(false);
+      }
+      toast.success(ticket ? (closed ? 'تیکت بازگشایی شد.' : 'تغییرات ثبت شد.') : 'تیکت ثبت شد.');
+      transition(() => {
+        router.replace(TICKETS_HREF + '/' + result.data.id);
+        router.refresh();
+      });
+    } finally { busy.current = false; setSending(false); }
+  }
+
+  return <Form fullWidth onSubmit={submit}>
+    {ticket && <h2 className={css.formTitle}>{closed ? 'ادامهٔ پیگیری' : 'پاسخ و پیگیری'}</h2>}
+    <FormError>{error}</FormError>
+    {!ticket && <div className={css.fields}>
+      <Field label="مشتری" htmlFor="customer_id" required>
+        <Select id="customer_id" name="customer_id" defaultValue="" required disabled={disabled || options.customers.length === 0}>
+          <option value="" disabled>{options.customers.length ? 'انتخاب مشتری' : 'مشتری ثبت‌شده‌ای وجود ندارد'}</option>
+          {options.customers.map(customer => {
+            const name = [customer.firstName?.trim(), customer.lastName?.trim()].filter(Boolean).join(' ');
+            return <option key={customer.id} value={customer.id}>{name ? `${name} — ${customer.mobile}` : customer.mobile}</option>;
+          })}
+        </Select>
+      </Field>
+      <Field label="شناسهٔ سفارش (اختیاری)" htmlFor="order_id">
+        <Input disabled={disabled} id="order_id" name="order_id" inputMode="numeric" ltr />
+      </Field>
+    </div>}
+    {!ticket && <Field label="موضوع" htmlFor="subject" required>
+      <Input disabled={disabled} id="subject" name="subject" required maxLength={180} />
+    </Field>}
+    {!closed && <>
+      <Field label={ticket ? 'متن پیام' : 'متن تیکت'} htmlFor="message" required={!ticket}>
+        <Textarea disabled={disabled} id="message" rows={5} maxLength={8000} value={message} onChange={e => {
+          setMessage(e.target.value);
+          if (!e.target.value.trim()) setCanSeeInFront(false);
+        }} />
+      </Field>
+      <Checkbox label="نمایش این پیام برای مشتری" checked={canSeeInFront} disabled={disabled || !message.trim()}
+        onChange={e => setCanSeeInFront(e.target.checked)} />
+      <div className={css.fields} key={ticket?.version ?? 'new'}>
+        {ticket && <Field label="وضعیت" htmlFor="status"><Select disabled={disabled} id="status" name="status" defaultValue={ticket.status}>
+          {labelOptions(options.statuses).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+        </Select></Field>}
+        <Field label="اولویت" htmlFor="priority"><Select disabled={disabled} id="priority" name="priority" defaultValue={ticket?.priority ?? 'normal'}>
+          {labelOptions(options.priorities).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+        </Select></Field>
+        <Field label="مسئول پیگیری" htmlFor="assignee"><Select disabled={disabled} id="assignee" name="assignee" defaultValue={ticket?.assigneeId ?? ''}>
+          <option value="">بدون مسئول</option>
+          {ticket?.assigneeId && !options.agents.some(a => a.id === ticket.assigneeId) &&
+            <option value={ticket.assigneeId}>{ticket.assigneeName} (مسئول قبلی)</option>}
+          {options.agents.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+        </Select></Field>
+      </div>
+    </>}
+    <FormActions>
+      <Button type="submit" variant="primary" loading={disabled} disabled={disabled || (!ticket && options.customers.length === 0)}>
+        {ticket ? (closed ? 'بازگشایی تیکت' : 'ثبت تغییرات و پیام') : 'ثبت تیکت'}
+      </Button>
+      {!ticket && <Button href={TICKETS_HREF}>انصراف</Button>}
+    </FormActions>
+  </Form>;
+}

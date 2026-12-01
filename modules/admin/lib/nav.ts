@@ -23,6 +23,8 @@ export type NavEntry = NavTop | NavGroup;
 
 export const INVENTORY_LIST = '/admin/catalog/inventory';
 
+export const TICKETS_HREF = '/admin/tickets';
+
 export const NAV = [
   { href: '/admin', label: 'داشبورد', icon: 'dashboard', acl: 'any' },
   {
@@ -44,6 +46,7 @@ export const NAV = [
       },
     ],
   },
+  { href: TICKETS_HREF, label: 'تیکت‌ها', icon: 'empty', acl: 'support.tickets' },
   {
     key: 'site',
     label: 'سایت',
