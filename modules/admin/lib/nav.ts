@@ -38,6 +38,7 @@ export const NAV = [
           { href: '/admin/catalog/brands', label: 'برندهای قطعه', acl: 'catalog.brands' },
           { href: INVENTORY_LIST, label: 'موجودی کالاها', acl: 'catalog.inventory' },
           { href: '/admin/catalog/products', label: 'محصولات', acl: 'catalog.products' },
+          { href: '/admin/catalog/product-import', label: 'ایمپورت اکسل محصولات', acl: 'catalog.product_import' },
           { href: '/admin/catalog/vehicles', label: 'بانک خودرو', acl: 'catalog.vehicles' },
         ],
       },
