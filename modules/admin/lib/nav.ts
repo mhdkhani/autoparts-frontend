@@ -23,6 +23,8 @@ export type NavEntry = NavTop | NavGroup;
 
 export const INVENTORY_LIST = '/admin/catalog/inventory';
 
+export const REVIEWS_HREF = '/admin/catalog/reviews';
+
 export const TICKETS_HREF = '/admin/tickets';
 
 export const NAV = [
@@ -44,6 +46,14 @@ export const NAV = [
           { href: '/admin/catalog/vehicles', label: 'بانک خودرو', acl: 'catalog.vehicles' },
         ],
       },
+    ],
+  },
+  {
+    key: 'marketing',
+    label: 'مارکتینگ',
+    icon: 'marketing',
+    sections: [
+      { items: [{ href: REVIEWS_HREF, label: 'نظرات محصولات', acl: 'catalog.reviews' }] },
     ],
   },
   { href: TICKETS_HREF, label: 'تیکت‌ها', icon: 'empty', acl: 'support.tickets' },

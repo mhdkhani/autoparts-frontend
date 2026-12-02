@@ -1,0 +1,17 @@
+<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="bpb" x2="0" y2="1">
+<stop stop-color="#8a9099" />
+<stop offset="1" stop-color="#4b5158" />
+</linearGradient>
+<linearGradient id="bpf" x2="0" y2="1">
+<stop stop-color="#5a4a40" />
+<stop offset="1" stop-color="#2d241f" />
+</linearGradient>
+</defs>
+<ellipse cx="100" cy="132" rx="80" ry="7" fill="#000" opacity=".12" />
+<path d="M40 70q60 -40 120 0v26q-60 -18 -120 0z" fill="url(#bpb)" />
+<path d="M48 82q52 -32 104 0v26q-52 -16 -104 0z" fill="url(#bpf)" />
+<path d="M99 58v40" stroke="#1d1814" stroke-width="2" />
+<path d="M40 102q60 -40 120 0v8q-60 -22 -120 0z" fill="#c8293c" opacity=".9" />
+</svg>

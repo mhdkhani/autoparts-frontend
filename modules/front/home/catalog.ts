@@ -165,6 +165,7 @@ export const vehicles: Record<string, Record<string, string[]>> = {
     النترا: ["MD", "AD"],
   },
   کیا: {
+    اپتیما: ["2.4 GDI"],
     اسپورتیج: ["SL", "QL"],
     سراتو: ["TD", "YD"],
     سورنتو: ["XM", "UM"],

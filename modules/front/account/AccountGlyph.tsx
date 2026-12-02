@@ -134,6 +134,17 @@ const paths = {
       <path d="M7 14h10v6H7z" />
     </>
   ),
+  copy: <><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" /></>,
+  zoom: <><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5M11 8.5v5M8.5 11h5" /></>,
+  cart: <><path d="M3.2 4.6h2.2l2.2 10a1.6 1.6 0 0 0 1.6 1.3h8a1.6 1.6 0 0 0 1.5-1.1L20.6 8H6.3" /><circle cx="9.6" cy="19.4" r="1.3" /><circle cx="17" cy="19.4" r="1.3" /></>,
+  minus: <path d="M5 12h14" />,
+  tag: <><path d="M3.5 12.2V4.5h7.7l9.3 9.3-7.7 7.7z" /><circle cx="8" cy="9" r="1.4" /></>,
+  info: <><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5.5M12 7.8v.2" /></>,
+  warn: <><path d="M12 4 2.8 19.5h18.4Z" /><path d="M12 10v4.5M12 17v.2" /></>,
+  menu: <path d="M3 5h18M3 12h18M3 19h18" />,
+  home: <><path d="m2 11 10-8 10 8M5 10v11h14V10M10 21v-7h4v7" /></>,
+  user: <><circle cx="12" cy="7" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>,
+  close: <path d="m6 6 12 12M18 6 6 18" />,
   plus: (
     <>
       <path d="M12 5v14M5 12h14" />

@@ -215,3 +215,5 @@
 .ah-current :is(button,a) {display:grid;place-items:center;flex:1;min-height:34px;border-radius:4px;border:1px solid #4b4f56;background:transparent;color:#f3f3f3;font:inherit;font-size:12px;cursor:pointer}
 .ah-current a:first-child {background:#e12635;border-color:#e12635}
 .ah-current :is(a,button):hover {filter:brightness(1.12)}
+.ah-cart:has(.ah-cart-count) { position: relative; }
+.ah-cart-count { position: absolute; top: 3px; left: 3px; min-width: 17px; padding: 1px 4px; background: #e12635; color: white; border-radius: 12px; font-size: 10px; font-weight: 700; line-height: 16px; }

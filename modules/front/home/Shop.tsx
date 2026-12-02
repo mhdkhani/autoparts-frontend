@@ -9,7 +9,7 @@ import {
 } from "react";
 import { ThemeDialog } from "./ThemeDialog";
 import { CartPanel, ProductRows } from "./ShopPanels";
-import { categories, products } from "./catalog";
+import { categories, products, type ThemeProduct } from "./catalog";
 
 type Panel =
   | { kind: "request" | "video"; vehicle?: string }
@@ -22,6 +22,8 @@ type Panel =
     };
 type ShopActions = {
   favorites: string[];
+  cartCount: number;
+  add: (name: string, quantity?: number, limit?: number) => void;
   toggleFavorite: (name: string) => void;
   open: (panel: Panel) => void;
   notify: (text: string) => void;
@@ -52,7 +54,7 @@ function useStored<T>(key: string, initial: T) {
   }
   return [value, save] as const;
 }
-export function Shop({ children }: { children: ReactNode }) {
+export function Shop({ children, additionalProducts = [] }: { children: ReactNode; additionalProducts?: ThemeProduct[] }) {
   const [favorites, saveFavorites] = useStored<string[]>("favorites", []);
   const [cart, saveCart] = useStored<Record<string, number>>("cart", {});
   const [panel, open] = useState<Panel | null>(null),
@@ -72,8 +74,8 @@ export function Shop({ children }: { children: ReactNode }) {
         : [...favorites, name],
     );
   }
-  function add(name: string) {
-    saveCart({ ...cart, [name]: (cart[name] || 0) + 1 });
+  function add(name: string, quantity = 1, limit = Infinity) {
+    saveCart({ ...cart, [name]: Math.min(limit, (cart[name] || 0) + quantity) });
     notify("قطعه به سبد محلی اضافه شد");
   }
   useEffect(() => {
@@ -131,8 +133,9 @@ export function Shop({ children }: { children: ReactNode }) {
             ? "درخواست قطعه"
             : "علاقه‌مندی‌ها";
   const close = () => dialog.current?.close();
+  const cartCount = Object.values(cart).reduce((total, quantity) => total + quantity, 0);
   return (
-    <ShopContext.Provider value={{ favorites, toggleFavorite, open, notify }}>
+    <ShopContext.Provider value={{ favorites, toggleFavorite, open, notify, add, cartCount }}>
       {children}
       <div className={message ? "toast show" : "toast"}>{message}</div>
       <div className="demolabel">
@@ -207,7 +210,7 @@ export function Shop({ children }: { children: ReactNode }) {
               {panel.kind === "favorites" &&
                 (favorites.length ? (
                   <ProductRows
-                    items={products.filter((p) => favorites.includes(p.name))}
+                    items={[...products, ...additionalProducts].filter((p) => favorites.includes(p.name))}
                     mode="favorites"
                     favorites={favorites}
                     toggleFavorite={toggleFavorite}

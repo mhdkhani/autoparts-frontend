@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type Ref } from 'react';
 import { categories, products, vehicles } from '../home/catalog';
 import { useOptionalShop } from '../home/Shop';
 import { accountPath } from '../account/accountRoutes';
@@ -82,6 +82,10 @@ export type StoreNavigationProps = {
   homePage?: boolean;
   vehicleLabel?: string;
   vehicleCount?: number;
+  vehicleTrigger?: Ref<HTMLButtonElement>;
+  cartCount?: number;
+  mobileMenuTrigger?: Ref<HTMLButtonElement>;
+  onVehicleChange?: (value: { brand: string; model: string; trim: string } | null) => void;
 };
 
 export function StoreNavigation({
@@ -89,6 +93,10 @@ export function StoreNavigation({
   homePage = false,
   vehicleLabel = '',
   vehicleCount = 0,
+  vehicleTrigger,
+  cartCount = 0,
+  mobileMenuTrigger,
+  onVehicleChange,
 }: StoreNavigationProps) {
   const shop = useOptionalShop();
   const top = useRef<HTMLDivElement>(null);
@@ -101,7 +109,7 @@ export function StoreNavigation({
   const [model, setModel] = useState('');
   const [trim, setTrim] = useState('');
   const [vehicle, setVehicle] = useState('');
-  const activeVehicle = signedIn ? vehicleLabel : vehicle;
+  const activeVehicle = signedIn || onVehicleChange ? vehicleLabel : vehicle;
 
   useEffect(() => {
     const header = top.current?.closest('header');
@@ -139,6 +147,7 @@ export function StoreNavigation({
   const menu = (mobile = false) => (
     <button
       type="button"
+      ref={mobile ? mobileMenuTrigger : undefined}
       className={'ah-menu' + (mobile ? ' ah-mobile' : '')}
       aria-label={mobile ? 'منوی سایت' : 'باز کردن زیرمجموعه‌های قطعات'}
       aria-controls="ah-categories"
@@ -186,6 +195,7 @@ export function StoreNavigation({
         </Link>
         <div className="ah-search" data-vehicle-open={panel === 'vehicle'}>
           <button
+            ref={vehicleTrigger}
             className="ah-vehicle"
             data-active={!!activeVehicle}
             type="button"
@@ -241,9 +251,8 @@ export function StoreNavigation({
                   <button
                     type="button"
                     onClick={() => {
-                      if (signedIn) {
-                        garage.clear();
-                      }
+                      if (onVehicleChange) onVehicleChange(null);
+                      else if (signedIn) garage.clear();
                       setVehicle('');
                     }}
                   >
@@ -304,7 +313,8 @@ export function StoreNavigation({
                 className="ah-apply"
                 disabled={!trim}
                 onClick={() => {
-                  if (signedIn) garage.add({ brand, model, trim });
+                  if (onVehicleChange) onVehicleChange({ brand, model, trim });
+                  else if (signedIn) garage.add({ brand, model, trim });
                   setVehicle([brand, model, trim].join(' '));
                   setPanel('vehicleParts');
                   trigger.current?.focus();
@@ -358,7 +368,7 @@ export function StoreNavigation({
               data-header-action={name}
               className={'ah-' + name}
               type="button"
-              aria-label={label}
+              aria-label={name === 'cart' && cartCount ? label + ' (' + cartCount.toLocaleString('fa-IR') + ' کالا)' : label}
               aria-expanded={panel === name}
               onClick={(event) => {
                 if (shop) shop.open({ kind: name });
@@ -366,6 +376,7 @@ export function StoreNavigation({
               }}
             >
               {icons[name]}
+              {name === 'cart' && cartCount > 0 && <span className="ah-cart-count" aria-hidden="true">{cartCount > 99 ? '۹۹+' : cartCount.toLocaleString('fa-IR')}</span>}
             </button>
           ))}
           {(panel === 'cart' || panel === 'favorites') && (

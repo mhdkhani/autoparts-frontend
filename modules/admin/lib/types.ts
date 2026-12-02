@@ -214,3 +214,22 @@ export type ProductInventory = {
   rows: (InventoryBalance & { id: number; label: string; isOrderEnabled: boolean })[];
   history: { id: number; warehouse: string; previousOnHand: number; onHand: number; delta: number; comment: string; createdAt: string }[];
 };
+
+export const REVIEW_STATUSES = {
+  pending: { label: 'در انتظار بررسی', tone: 'warning' },
+  approved: { label: 'تأییدشده', tone: 'success' },
+  rejected: { label: 'ردشده', tone: 'danger' },
+} as const;
+export type ReviewStatus = keyof typeof REVIEW_STATUSES;
+export const reviewStatusOptions = Object.entries(REVIEW_STATUSES).map(([value, { label }]) => ({ value, label }));
+export type ProductReviewRow = {
+  id: number;
+  productId: number;
+  sku: string;
+  customerId: number | null;
+  customerName: string | null;
+  title: string;
+  status: ReviewStatus;
+  createdAt: string;
+};
+export type ProductReview = ProductReviewRow & { body: string; version: number };

@@ -15,7 +15,8 @@ export async function middleware(req: NextRequest) {
   if (pathname.startsWith('/product/')) {
     if (req.method !== 'GET' && req.method !== 'HEAD') return NextResponse.next();
     const urlKey = pathname.slice('/product/'.length).replace(/\/$/, '');
-    const product = await resolveProduct(urlKey);
+    // The sample product route is served entirely by the storefront.
+    const product = urlKey === 'test' ? null : await resolveProduct(urlKey);
     if (!product?.redirect) {
       return pathname.endsWith('/')
         ? NextResponse.redirect(new URL(productPath(urlKey) + search, req.url), 308)
