@@ -3,6 +3,7 @@ import { StoreHeader } from "@front/components/StoreHeader";
 import { Hero } from "@front/home/Hero";
 import { PartRequest } from "@front/home/PartRequest";
 import { Categories } from "@front/home/Categories";
+import { Offers } from "@front/home/Offers";
 import { Maintenance } from "@front/home/Maintenance";
 import { Teaser, Trust } from "@front/home/CinematicSection";
 import { TopProducts } from "@front/home/TopProducts";
@@ -20,8 +21,9 @@ export default function Home() {
         <Hero />
         <PartRequest />
         <Categories />
-        <Maintenance />
+        <Offers />
         <Teaser />
+        <Maintenance />
         <TopProducts />
         <Trust />
         <Essentials />

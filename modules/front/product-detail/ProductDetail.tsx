@@ -139,7 +139,6 @@ function ProductView({ pad }: { pad: BrakePad }) {
   const [vehicleCount, setVehicleCount] = useState(0);
   const zoom = useRef<HTMLDialogElement>(null);
   const chooser = useRef<HTMLButtonElement>(null);
-  const mobileMenu = useRef<HTMLButtonElement>(null);
   const fit = compatibility(car);
 
   useEffect(() => {
@@ -184,7 +183,7 @@ function ProductView({ pad }: { pad: BrakePad }) {
   ];
   return <>
     <StoreHeader signedIn={signedIn} vehicleLabel={car ? garage.label(car) : ''} vehicleCount={vehicleCount}
-      cartCount={cartCount} mobileMenuTrigger={mobileMenu} vehicleTrigger={chooser} onVehicleChange={selectVehicle} />
+      cartCount={cartCount} vehicleTrigger={chooser} onVehicleChange={selectVehicle} />
     <main className="cpa cps" data-view="product" aria-labelledby="cps-h1">
       <div className="cpa-top"><div className="wrap"><nav className="cpa-crumb" id="cps-crumb" aria-label="مسیر صفحه">
         <Link href="/">صفحه اصلی</Link><span className="sep" aria-hidden="true">‹</span>
@@ -274,12 +273,6 @@ function ProductView({ pad }: { pad: BrakePad }) {
       </dialog>
     </main>
     <StoreFooter />
-    <nav className="cps-dock" aria-label="ناوبری موبایل">
-      <button aria-controls="ah-categories" onClick={() => mobileMenu.current?.click()}><Icon name="menu" />دسته‌بندی قطعات</button>
-      <button onClick={showChooser}><Icon name="car" />انتخاب خودرو</button>
-      <Link href="/"><Icon name="home" />خانه</Link><Link href={signedIn ? '/account' : '/login'}><Icon name="user" />پروفایل</Link>
-      <Link href="/account/vehicles"><Icon name="car" />افزودن خودرو</Link>
-    </nav>
   </>;
 }
 

@@ -62,6 +62,15 @@ const catalog = {
   },
 } satisfies Record<string, ThemeProduct>;
 export const products: ThemeProduct[] = Object.values(catalog);
+export const vehicleFamilies = [
+  { code: "jac", name: "JAC", brand: "جک" },
+  { code: "hyundai", name: "HYUNDAI", brand: "هیوندای" },
+  { code: "chery", name: "CHERY", brand: "چری" },
+  { code: "suzuki", name: "SUZUKI", brand: "سوزوکی" },
+  { code: "kia", name: "KIA", brand: "کیا" },
+  { code: "mvm", name: "MVM", brand: "MVM" },
+  { code: "fownix", name: "FOWNIX", brand: "فونیکس" },
+];
 export const topProductTabs = [
   {
     label: "جدیدترین‌ها",

@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { cache } from 'react';
 import { productPath, resolveProduct } from '@front/product';
+import { StoreHeader } from '@front/components/StoreHeader';
+import { StoreFooter } from '@front/components/StoreFooter';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,9 +32,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProductPage({ params }: Props) {
   const product = await getProduct((await params).urlKey);
   return (
-    <main>
-      <h1>{product.title}</h1>
-      <p>شناسه فروش <bdi>{product.sku}</bdi></p>
-    </main>
+    <>
+      <StoreHeader />
+      <main className="store-product-summary">
+        <h1>{product.title}</h1>
+        <p>شناسه فروش <bdi>{product.sku}</bdi></p>
+      </main>
+      <StoreFooter />
+    </>
   );
 }

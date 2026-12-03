@@ -97,7 +97,7 @@ export type Attribute = {
   createdAt: string;
   updatedAt: string;
 };
-export type AttributeListItem = Attribute & { optionCount: number; setCount: number };
+export type AttributeListItem = Attribute & { optionCount: number; setCount: number; fixedRequired?: boolean };
 /** `code`: stable English key (fixed after creation) */
 export type AttributeOption = { id: number; code: string; labelFa: string; labelEn: string | null };
 export type AttributeDetail = Attribute & { options: AttributeOption[] };

@@ -55,7 +55,8 @@ export default function AttributeSetForm({
   const [groups, setGroups] = useState<Group[]>(() =>
     source
       ? source.groups.map((g) => ({ key: newKey(), name: g.name, items: g.attributes }))
-      : [{ key: newKey(), name: 'عمومی', items: [] }],
+      : [{ key: newKey(), name: 'عمومی', items: attributes.flatMap(a =>
+          a.fixedRequired === undefined ? [] : [{ attributeId: a.id, isRequired: a.fixedRequired }]) }],
   );
 
   const byId = new Map(attributes.map((a) => [a.id, a]));
@@ -66,6 +67,14 @@ export default function AttributeSetForm({
     setGroups((gs) => gs.map((g, i) => (i === gi ? { ...g, ...patch } : g)));
   const setItems = (gi: number, update: (items: Item[]) => Item[]) =>
     setGroups((gs) => gs.map((g, i) => (i === gi ? { ...g, items: update(g.items) } : g)));
+
+  function removeGroup(index: number) {
+    setGroups(gs => {
+      const installed = gs[index].items.filter(item => byId.get(item.attributeId)?.fixedRequired !== undefined);
+      return gs.filter((_, i) => i !== index).map((group, i) =>
+        i === 0 ? { ...group, items: [...group.items, ...installed] } : group);
+    });
+  }
 
   function moveToGroup(from: number, index: number, to: number) {
     setGroups((gs) => {
@@ -136,8 +145,8 @@ export default function AttributeSetForm({
               index={gi}
               count={groups.length}
               onMove={(d) => setGroups((gs) => moveItem(gs, gi, d))}
-              onRemove={() => setGroups((gs) => gs.filter((_, i) => i !== gi))}
-              removeLabel="حذف گروه (ویژگی‌هایش از مجموعه خارج می‌شوند)"
+              onRemove={groups.length > 1 ? () => removeGroup(gi) : undefined}
+              removeLabel="حذف گروه"
             />
           </div>
 
@@ -167,7 +176,8 @@ export default function AttributeSetForm({
                   <Checkbox
                     className={css.inlineCheck}
                     label="اجباری"
-                    checked={item.isRequired}
+                    checked={a?.fixedRequired ?? item.isRequired}
+                    disabled={a?.fixedRequired !== undefined}
                     onChange={(e) =>
                       setItems(gi, (items) => items.map((x, j) => (j === ii ? { ...x, isRequired: e.target.checked } : x)))
                     }
@@ -190,7 +200,7 @@ export default function AttributeSetForm({
                     index={ii}
                     count={g.items.length}
                     onMove={(d) => setItems(gi, (items) => moveItem(items, ii, d))}
-                    onRemove={() => setItems(gi, (items) => items.filter((_, j) => j !== ii))}
+                    onRemove={a?.fixedRequired === undefined ? () => setItems(gi, (items) => items.filter((_, j) => j !== ii)) : undefined}
                     removeLabel="برداشتن از مجموعه"
                   />
                 </div>
@@ -205,7 +215,7 @@ export default function AttributeSetForm({
             disabled={!free.length}
             onChange={(e) => {
               const id = Number(e.target.value);
-              if (id) setItems(gi, (items) => [...items, { attributeId: id, isRequired: false }]);
+              if (id) setItems(gi, (items) => [...items, { attributeId: id, isRequired: byId.get(id)?.fixedRequired ?? false }]);
             }}
           >
             <option value="">{free.length ? '+ افزودن ویژگی به این گروه…' : 'همه‌ی ویژگی‌ها در مجموعه هستند'}</option>

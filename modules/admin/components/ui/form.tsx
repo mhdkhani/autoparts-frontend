@@ -142,7 +142,7 @@ export function OrderButtons({
   index: number;
   count: number;
   onMove: (delta: number) => void;
-  onRemove: () => void;
+  onRemove?: () => void;
   removeLabel?: string;
 }) {
   return (
@@ -153,9 +153,11 @@ export function OrderButtons({
       <Button size="sm" variant="ghost" onClick={() => onMove(1)} disabled={index === count - 1} aria-label="انتقال به پایین" title="پایین">
         ▼
       </Button>
-      <Button size="sm" variant="ghost" onClick={onRemove} aria-label={removeLabel} title={removeLabel}>
-        ✕
-      </Button>
+      {onRemove && (
+        <Button size="sm" variant="ghost" onClick={onRemove} aria-label={removeLabel} title={removeLabel}>
+          ✕
+        </Button>
+      )}
     </span>
   );
 }

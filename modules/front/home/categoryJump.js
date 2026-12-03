@@ -3,7 +3,7 @@ export function categoryJump() {
   const { signal } = controller;
   const root = document.documentElement,
     target = document.getElementById("categories");
-  document.querySelectorAll("header .category-jump").forEach((link) =>
+  document.querySelectorAll(".category-jump").forEach((link) =>
     link.addEventListener(
       "click",
       (e) => {

@@ -11,6 +11,7 @@ export function brandCarousel() {
   originals.forEach((item) => {
     const copy = item.cloneNode(true);
     copy.setAttribute("aria-hidden", "true");
+    copy.tabIndex = -1;
     track.appendChild(copy);
   });
   track.style.scrollSnapType = "none";

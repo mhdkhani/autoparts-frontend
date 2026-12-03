@@ -1,0 +1,12 @@
+body:has(.part-inquiry) { margin: 0; background: #eceef1; }
+.part-inquiry { font: 15px/1.8 var(--store-font); color: #171a1f; }
+.part-inquiry main { box-sizing: border-box; max-width: 720px; margin: 0 auto; padding: 48px 20px; }
+.part-inquiry h1 { margin: 0; font-size: clamp(24px, 4vw, 36px); }
+.part-inquiry main > p { margin: 8px 0 24px; color: #545b65; }
+.part-inquiry-form label { display: grid; gap: 4px; }
+.part-inquiry .part-inquiry-form { display: grid; gap: 16px; padding: 24px; background: white; border: 1px solid #d8dce1; border-radius: 12px; }
+.part-inquiry-form :is(input, textarea) { box-sizing: border-box; width: 100%; }
+.part-inquiry main :is(input, textarea, button) { padding: 9px 12px; font: inherit; border: 1px solid #c3c8cf; border-radius: 6px; }
+.part-inquiry main button { justify-self: start; background: #c8293c; color: white; border-color: #c8293c; cursor: pointer; }
+.part-inquiry-form [role=status] { margin: 0; }
+.part-inquiry-form [role=status]:empty { display: none; }

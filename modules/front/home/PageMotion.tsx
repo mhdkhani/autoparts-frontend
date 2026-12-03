@@ -13,7 +13,13 @@ export function PageMotion() {
       sceneMotion(),
       brandCarousel(),
     ];
-    return () => dispose.forEach((stop) => stop());
+    const film = document.querySelector("#teaser .tz");
+    const observer = new IntersectionObserver(([entry]) => film?.classList.toggle("off", !entry.isIntersecting));
+    if (film) observer.observe(film);
+    return () => {
+      observer.disconnect();
+      dispose.forEach((stop) => stop());
+    };
   }, []);
   return (
     <button

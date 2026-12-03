@@ -1,8 +1,32 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
+
+const shots = [
+  { image: "body", caption: "خطوط بدنه و حضور خودرو" },
+  { image: "lights", caption: "چراغ و جلوپنجره" },
+  { image: "brakes", caption: "رینگ و سیستم ترمز" },
+  { image: "mirror", caption: "آینه و تزیینات بدنه" },
+];
+
+function TeaserFilm() {
+  return (
+    <div className="tz off" aria-hidden="true">
+      {shots.map(({ image }, i) => <div key={image} className={'tz-shot tz-' + image} style={{ '--i': i } as CSSProperties} />)}
+      <div className="tz-sweep" /><div className="tz-glow" /><div className="tz-bars" />
+      {shots.map(({ caption }, i) => (
+        <div key={caption} className="tz-cap" style={{ '--i': i } as CSSProperties}>
+          <i>{'0' + (i + 1)}</i><span>{caption}</span>
+        </div>
+      ))}
+      <div className="tz-prog">
+        {shots.map(({ image }, i) => <b key={image} style={{ '--i': i } as CSSProperties} />)}
+      </div>
+    </div>
+  );
+}
+
 function CinematicSection({
   id,
-  image,
-  alt,
+  backdrop,
   label,
   title,
   description,
@@ -10,8 +34,7 @@ function CinematicSection({
   children,
 }: {
   id: "trust" | "teaser";
-  image: string;
-  alt: string;
+  backdrop: ReactNode;
   label: string;
   title: ReactNode;
   description: string;
@@ -23,7 +46,7 @@ function CinematicSection({
       className={id === "trust" ? "cinematic trust snap" : "cinematic snap"}
       id={id}
     >
-      <img className="scene" src={image} alt={alt} />
+      {backdrop}
       <div className="wrap">
         <div className="copy reveal">
           <div className="label">{label}</div>
@@ -40,8 +63,7 @@ export function Teaser() {
   return (
     <CinematicSection
       id="teaser"
-      image="/home/b00260523741.webp"
-      alt="جزئیات موتور"
+      backdrop={<TeaserFilm />}
       label="03 / MOTION"
       title={
         <>
@@ -63,8 +85,7 @@ export function Trust() {
   return (
     <CinematicSection
       id="trust"
-      image="/home/9b27e3667adf.webp"
-      alt="خودرو در جاده"
+      backdrop={<img className="scene" src="/home/9b27e3667adf.webp" alt="خودرو در جاده" />}
       label="05 / CONFIDENCE"
       title={
         <>

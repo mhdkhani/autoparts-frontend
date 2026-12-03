@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { ThemeDialog } from "./ThemeDialog";
+import { PartRequestForm } from "../components/PartRequestForm";
 import { CartPanel, ProductRows } from "./ShopPanels";
 import { categories, products, type ThemeProduct } from "./catalog";
 
@@ -108,17 +109,9 @@ export function Shop({ children, additionalProducts = [] }: { children: ReactNod
         else notify(action + " — مسیر نمایشی");
       }
     }
-    function submit(e: SubmitEvent) {
-      if ((e.target as Element).matches(".newsletter")) {
-        e.preventDefault();
-        notify("خبرنامه آزمایشی — بدون ارسال اطلاعات");
-      }
-    }
     document.addEventListener("click", activate);
-    document.addEventListener("submit", submit);
     return () => {
       document.removeEventListener("click", activate);
-      document.removeEventListener("submit", submit);
       clearTimeout(timer.current);
     };
   }, []);
@@ -148,7 +141,12 @@ export function Shop({ children, additionalProducts = [] }: { children: ReactNod
           id={request ? "dialog" : "header-dialog"}
           title={title}
           titleId={request ? "dialogtitle" : "header-dialog-title"}
-          onClose={() => open(null)}
+          onClose={() => {
+            open(null);
+            if (/^#(?:cart$|favorites$|\/family\/)/.test(location.hash)) {
+              history.replaceState(history.state, '', location.pathname + location.search);
+            }
+          }}
         >
           {request ? (
             <>
@@ -158,22 +156,13 @@ export function Shop({ children, additionalProducts = [] }: { children: ReactNod
                   : "محل پخش ویدئوی واقعی برند در نسخه نهایی؛ فایل تیزر ارائه نشده است."}
               </p>
               {panel.kind === "request" && (
-                <form
-                  id="requestform"
-                  onSubmit={(e) => {
-                    e.preventDefault();
+                <PartRequestForm
+                  vehicle={panel.vehicle}
+                  onComplete={message => {
                     close();
-                    notify("درخواست آزمایشی ثبت شد؛ ارسال واقعی انجام نشد.");
+                    notify(message);
                   }}
-                >
-                  <input placeholder="نام یا شماره فنی قطعه" required />
-                  <input
-                    placeholder="برند و مدل خودرو"
-                    defaultValue={panel.vehicle}
-                  />
-                  <textarea placeholder="توضیحات" />
-                  <button className="btn">ثبت درخواست آزمایشی</button>
-                </form>
+                />
               )}
             </>
           ) : (
@@ -196,12 +185,12 @@ export function Shop({ children, additionalProducts = [] }: { children: ReactNod
                     </p>
                   )}
                   {panel.footer === "search" && (
-                    <a className="btn outline" href="#new" onClick={close}>
+                    <a className="btn outline" href="/#tops" onClick={close}>
                       مشاهده محصولات
                     </a>
                   )}
                   {panel.footer && (
-                    <a className="btn" href="#request" onClick={close}>
+                    <a className="btn" href="/estelam" onClick={close}>
                       درخواست قطعه
                     </a>
                   )}

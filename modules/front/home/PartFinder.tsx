@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
-import { products, categories, vehicles } from "./catalog";
+import { products, categories, vehicles, vehicleFamilies } from "./catalog";
 import { ThemeDialog } from "./ThemeDialog";
 import { useShop } from "./Shop";
 
@@ -69,7 +69,26 @@ export function PartFinder() {
   }
   useEffect(() => {
     function followSearchLink() {
+      const family = vehicleFamilies.find(item => location.hash === '#/family/' + item.code);
+      if (family) {
+        open({
+          kind: 'results', title: 'قطعات ' + family.brand,
+          items: products.filter(product => product.vehicleBrand === family.brand || product.brand === family.brand),
+          footer: 'category',
+        });
+        return;
+      }
+      if (location.hash === '#cart' || location.hash === '#favorites') {
+        open({ kind: location.hash === '#cart' ? 'cart' : 'favorites' });
+        return;
+      }
       if (location.hash === '#/vehicle') {
+        if (matchMedia('(min-width: 901px)').matches) {
+          const trigger = document.querySelector<HTMLButtonElement>('.ah-vehicle');
+          if (trigger?.getAttribute('aria-expanded') === 'false') trigger.click();
+          trigger?.focus();
+          return;
+        }
         tab(true);
         document.getElementById('cp-unified')?.scrollIntoView();
         return;
@@ -109,11 +128,14 @@ export function PartFinder() {
               id="vehicle-tab"
               aria-controls="finder"
               aria-expanded={vehicle}
-              onClick={() => tab(true)}
+              onClick={() => {
+                if (matchMedia('(max-width: 900px)').matches) setVehicle(value => !value);
+                else tab(true);
+              }}
             >
               جستجوی خودرو
             </button>
-            <a href="#categories">کشف قطعات ←</a>
+            <a className="category-jump" href="#categories">کشف قطعات ←</a>
           </div>
           <div className="cp-search-panels">
             <form

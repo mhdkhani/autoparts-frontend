@@ -1,13 +1,13 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, type Ref } from 'react';
 import { categories, products, vehicles } from '../home/catalog';
 import { useOptionalShop } from '../home/Shop';
 import { accountPath } from '../account/accountRoutes';
-import { garage } from '../account/previewStore';
+import { garage, readStore } from '../account/previewStore';
 
-// Header icons from the supplied account template.
 const icons = {
   car: (
     <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -30,29 +30,24 @@ const icons = {
   ),
   user: (
     <svg aria-hidden="true" viewBox="0 0 24 24">
-      <circle cx="12" cy="8" r="3.4" />
-      <path d="M4.8 20v-2a7.2 7.2 0 0 1 14.4 0v2Z" />
+      <circle cx="12" cy="8.2" r="3.7" />
+      <path d="M4.8 20.2c.9-3.6 3.7-5.7 7.2-5.7s6.3 2.1 7.2 5.7" />
     </svg>
   ),
   garage: (
     <svg aria-hidden="true" viewBox="0 0 24 24">
-      <path d="M3 19v-4.5l1.7-3.6c.2-.5.7-.8 1.3-.8h6.7c.4 0 .8.2 1.1.5l2.6 3.2c.9.2 1.6 1 1.6 2V19" />
-      <path d="M3 19h1.2M7.8 19h6.4M17.8 19H19" />
-      <circle cx="6" cy="19" r="1.8" />
-      <circle cx="16" cy="19" r="1.8" />
-      <path d="M18.5 3v6M15.5 6h6" />
+      <path d="M4.2 15.6v-2.9l1.8-4.5a2 2 0 0 1 1.9-1.3h8.2a2 2 0 0 1 1.9 1.3l1.8 4.5v2.9M4.2 12.7h15.6M3.6 15.6h16.8v2a1.2 1.2 0 0 1-1.2 1.2H4.8a1.2 1.2 0 0 1-1.2-1.2zM7.6 15.6h.01M16.4 15.6h.01" />
     </svg>
   ),
   cart: (
     <svg aria-hidden="true" viewBox="0 0 24 24">
-      <path d="M3 4h3l2.5 11h10L21 7H7" />
-      <circle cx="10" cy="19" r="1.2" />
-      <circle cx="18" cy="19" r="1.2" />
+      <path d="M3.2 4.6h2.2l2.2 10a1.6 1.6 0 0 0 1.6 1.3h8a1.6 1.6 0 0 0 1.5-1.1L20.6 8H6.3" />
+      <circle cx="9.6" cy="19.4" r="1.3" /><circle cx="17" cy="19.4" r="1.3" />
     </svg>
   ),
   favorites: (
     <svg aria-hidden="true" viewBox="0 0 24 24">
-      <path d="M20.8 8.8c0 4.4-8.8 10-8.8 10S3.2 13.2 3.2 8.8a4.7 4.7 0 0 1 8.8-2.3 4.7 4.7 0 0 1 8.8 2.3Z" />
+      <path d="M12 19.6s-7.6-4.5-7.6-10.1A4.3 4.3 0 0 1 12 6.8a4.3 4.3 0 0 1 7.6 2.7c0 5.6-7.6 10.1-7.6 10.1z" />
     </svg>
   ),
   menu: (
@@ -60,6 +55,13 @@ const icons = {
       <path d="M4 6h16M4 12h16M4 18h16" />
     </svg>
   ),
+  home: <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11.2 12 4.6l8 6.6M6.2 9.8v9.6h11.6V9.8M10 19.4v-5h4v5" /></svg>,
+  contact: <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4.6 13.6V12a7.4 7.4 0 0 1 14.8 0v1.6M18.6 18.8c0 1.3-1.5 2-3.4 2h-2.4" /><rect x="3.6" y="13.2" width="3.6" height="5.6" rx="1.4" /><rect x="16.8" y="13.2" width="3.6" height="5.6" rx="1.4" /></svg>,
+  dockMenu: <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></svg>,
+  dockCar: <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3.5 16.5v-3.2l2-5A2 2 0 0 1 7.4 7h9.2a2 2 0 0 1 1.9 1.3l2 5v3.2M3.5 13.5h17M5 16.5h14" /><circle cx="7.5" cy="16.8" r="1.7" /><circle cx="16.5" cy="16.8" r="1.7" /></svg>,
+  dockHome: <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5M6.5 10v9h11v-9M10 19v-5h4v5" /></svg>,
+  dockUser: <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6" /><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0" /></svg>,
+  dockCart: <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h3l2.5 11h10L21 7H7" /><circle cx="10" cy="19" r="1.2" /><circle cx="18" cy="19" r="1.2" /></svg>,
 };
 
 const makerFamilies: Record<string, Array<[string, string, number]>> = {
@@ -75,7 +77,7 @@ const makerFamilies: Record<string, Array<[string, string, number]>> = {
   ],
 };
 
-type Panel = 'vehicle' | 'vehicleParts' | 'menu' | 'search' | 'cart' | 'favorites';
+type Panel = 'vehicle' | 'vehicleParts' | 'menu' | 'search';
 
 export type StoreNavigationProps = {
   signedIn?: boolean;
@@ -84,21 +86,20 @@ export type StoreNavigationProps = {
   vehicleCount?: number;
   vehicleTrigger?: Ref<HTMLButtonElement>;
   cartCount?: number;
-  mobileMenuTrigger?: Ref<HTMLButtonElement>;
   onVehicleChange?: (value: { brand: string; model: string; trim: string } | null) => void;
 };
 
 export function StoreNavigation({
-  signedIn = false,
+  signedIn: suppliedSession,
   homePage = false,
-  vehicleLabel = '',
-  vehicleCount = 0,
+  vehicleLabel,
+  vehicleCount: suppliedVehicleCount,
   vehicleTrigger,
-  cartCount = 0,
-  mobileMenuTrigger,
+  cartCount: suppliedCartCount,
   onVehicleChange,
 }: StoreNavigationProps) {
   const shop = useOptionalShop();
+  const pathname = usePathname();
   const top = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLElement | null>(null);
   const [panel, setPanel] = useState<Panel | null>(null);
@@ -109,7 +110,29 @@ export function StoreNavigation({
   const [model, setModel] = useState('');
   const [trim, setTrim] = useState('');
   const [vehicle, setVehicle] = useState('');
-  const activeVehicle = signedIn || onVehicleChange ? vehicleLabel : vehicle;
+  const [storedCount, setStoredCount] = useState(0);
+  const [session, setSession] = useState(false);
+  const activeVehicle = vehicleLabel ?? vehicle;
+  const signedIn = suppliedSession ?? session;
+  const vehicleCount = suppliedVehicleCount ?? storedCount;
+  const cartCount = suppliedCartCount ?? shop?.cartCount ?? 0;
+  const profilePath = signedIn ? '/account' : '/login';
+
+  useEffect(() => {
+    function sync() {
+      const active = garage.active();
+      setVehicle(active ? garage.label(active) : '');
+      setStoredCount(garage.list().length);
+      setSession(Boolean(readStore<{ session?: string }>('account', {}).session));
+    }
+    sync();
+    window.addEventListener('cartopart:garage', sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener('cartopart:garage', sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
 
   useEffect(() => {
     const header = top.current?.closest('header');
@@ -140,6 +163,15 @@ export function StoreNavigation({
     if (next === 'menu' && panel !== 'menu') {
       setMenuTab('parts');
       setMaker('');
+      if (matchMedia('(max-width: 900px)').matches) {
+        requestAnimationFrame(() => top.current?.closest('header')?.querySelector<HTMLButtonElement>('.ah-menu-heading button')?.focus());
+      }
+    }
+    if (next === 'vehicle' && panel !== 'vehicle') {
+      const active = garage.active();
+      setBrand(active?.brand ?? '');
+      setModel(active?.model ?? '');
+      setTrim(active?.trim ?? '');
     }
     setPanel((current) => (current === next ? null : next));
   }
@@ -147,33 +179,22 @@ export function StoreNavigation({
   const menu = (mobile = false) => (
     <button
       type="button"
-      ref={mobile ? mobileMenuTrigger : undefined}
-      className={'ah-menu' + (mobile ? ' ah-mobile' : '')}
+      className={mobile ? undefined : 'ah-menu'}
       aria-label={mobile ? 'منوی سایت' : 'باز کردن زیرمجموعه‌های قطعات'}
       aria-controls="ah-categories"
       aria-expanded={panel === 'menu'}
       onClick={(event) => toggle('menu', event.currentTarget)}
     >
-      {icons.menu}
+      {mobile ? icons.dockMenu : icons.menu}
+      {mobile && <span>منو</span>}
     </button>
   );
   const links = (
     <>
-      <Link className="ah-active" href="/">
-        صفحه اصلی
+      <Link className={homePage ? 'ah-active' : undefined} aria-current={homePage ? 'page' : undefined} href={homePage ? '#hero' : '/'}>
+        {icons.home}صفحه اصلی
       </Link>
-      <Link href="/#contact">ارتباط با ما</Link>
-      {homePage && (
-        <>
-          <Link className="category-jump" href="/#categories">
-            دسته‌بندی قطعات
-          </Link>
-          <Link href="/#request">درخواست قطعه</Link>
-          <Link href="/#hero">برندهای خودرو</Link>
-          <Link href="/#request">راهنمای خرید</Link>
-          <Link href="/#articles">مقالات و آموزش</Link>
-        </>
-      )}
+      <Link href="/#contact">{icons.contact}ارتباط با ما</Link>
     </>
   );
   const matches = products
@@ -252,7 +273,7 @@ export function StoreNavigation({
                     type="button"
                     onClick={() => {
                       if (onVehicleChange) onVehicleChange(null);
-                      else if (signedIn) garage.clear();
+                      else garage.clear();
                       setVehicle('');
                     }}
                   >
@@ -314,7 +335,7 @@ export function StoreNavigation({
                 disabled={!trim}
                 onClick={() => {
                   if (onVehicleChange) onVehicleChange({ brand, model, trim });
-                  else if (signedIn) garage.add({ brand, model, trim });
+                  else garage.add({ brand, model, trim });
                   setVehicle([brand, model, trim].join(' '));
                   setPanel('vehicleParts');
                   trigger.current?.focus();
@@ -330,7 +351,7 @@ export function StoreNavigation({
               <strong>{panel === 'vehicleParts' ? 'قطعات نمونه برای ' + vehicle : 'نتایج نمونه'}</strong>
               {matches.length ? (
                 matches.map((product) => (
-                  <Link key={product.name} href="/#new">
+                  <Link key={product.name} href={'/#/search/' + encodeURIComponent(product.name)}>
                     {product.name}
                   </Link>
                 ))
@@ -344,7 +365,7 @@ export function StoreNavigation({
           <Link
             className={signedIn ? 'ah-signed' : undefined}
             data-header-action="profile"
-            href={signedIn ? '/account' : '/login'}
+            href={profilePath}
             aria-label={signedIn ? 'حساب کاربری' : 'ورود یا ثبت‌نام'}
           >
             {icons.user}
@@ -358,9 +379,10 @@ export function StoreNavigation({
               ['cart', 'سبد خرید'],
               ['favorites', 'علاقه‌مندی‌ها'],
             ] as const
-          ).map(([name, label]) => signedIn && !shop && name === 'favorites' ? (
-            <Link key={name} href={accountPath('wishlist')} className="ah-favorites" aria-label={label}>
-              {icons.favorites}
+          ).map(([name, label]) => !shop ? (
+            <Link key={name} href={name === 'favorites' && signedIn ? accountPath('wishlist') : '/#' + name}
+              className={'ah-' + name} aria-label={label}>
+              {icons[name]}
             </Link>
           ) : (
             <button
@@ -369,30 +391,28 @@ export function StoreNavigation({
               className={'ah-' + name}
               type="button"
               aria-label={name === 'cart' && cartCount ? label + ' (' + cartCount.toLocaleString('fa-IR') + ' کالا)' : label}
-              aria-expanded={panel === name}
-              onClick={(event) => {
-                if (shop) shop.open({ kind: name });
-                else toggle(name, event.currentTarget);
+              onClick={() => {
+                setPanel(null);
+                shop.open({ kind: name });
               }}
             >
               {icons[name]}
               {name === 'cart' && cartCount > 0 && <span className="ah-cart-count" aria-hidden="true">{cartCount > 99 ? '۹۹+' : cartCount.toLocaleString('fa-IR')}</span>}
             </button>
           ))}
-          {(panel === 'cart' || panel === 'favorites') && (
-            <div className="ah-popover">
-              <strong>{panel === 'cart' ? 'سبد خرید' : 'علاقه‌مندی‌ها'}</strong>
-              <Link href="/#new">مشاهده قطعات فروشگاه</Link>
-            </div>
-          )}
         </div>
-        {menu(true)}
       </div>
       <nav className="ah-wrap ah-nav" aria-label="منوی اصلی">
         {menu()}
         {links}
       </nav>
       <div className="ah-categories" id="ah-categories" data-section={menuTab} hidden={panel !== 'menu'}>
+        <div className="ah-menu-heading">
+          <strong>منوی کارتو پارت</strong>
+          <button type="button" aria-label="بستن منو" onClick={() => { setPanel(null); trigger.current?.focus(); }}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
         <div className="ah-menu-tabs" role="group" aria-label="نوع دسته‌بندی">
           <button type="button" aria-pressed={menuTab === 'parts'} onClick={() => setMenuTab('parts')}>
             انتخاب قطعات
@@ -467,7 +487,7 @@ export function StoreNavigation({
                       <Link
                         className="ah-family"
                         key={name}
-                        href="/#categories"
+                        href={'/#/search/' + encodeURIComponent(fa)}
                         onClick={() => setPanel(null)}
                       >
                         <span>
@@ -491,6 +511,25 @@ export function StoreNavigation({
           {links}
         </nav>
       </div>
+      <nav className="ah-dock" aria-label="دسترسی سریع">
+        {menu(true)}
+        <Link href={accountPath('vehicles')} aria-current={pathname === accountPath('vehicles') ? 'page' : undefined}>
+          {icons.dockCar}<span>خودروی من</span>
+          {vehicleCount > 0 && <b>{vehicleCount.toLocaleString('fa-IR')}</b>}
+        </Link>
+        <Link className="ah-dock-home" href={homePage ? '#hero' : '/'} aria-current={homePage ? 'page' : undefined}>
+          <i>{icons.dockHome}</i><span>خانه</span>
+        </Link>
+        <Link href={profilePath} aria-current={pathname === '/account' ? 'page' : undefined}>
+          {icons.dockUser}<span>حساب من</span>
+        </Link>
+        {shop ? (
+          <button type="button" onClick={() => { setPanel(null); shop.open({ kind: 'cart' }); }}>
+            {icons.dockCart}<span>سبد خرید</span>
+            {cartCount > 0 && <b>{cartCount.toLocaleString('fa-IR')}</b>}
+          </button>
+        ) : <Link href="/#cart">{icons.dockCart}<span>سبد خرید</span></Link>}
+      </nav>
     </>
   );
 }

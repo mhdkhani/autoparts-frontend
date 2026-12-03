@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { PartFinder } from "./PartFinder";
+import { vehicleFamilies } from "./catalog";
 export function Hero() {
   const [slide, setSlide] = useState(0);
   const start = useRef<[number, number] | null>(null);
@@ -103,12 +104,16 @@ export function Hero() {
           tabIndex={0}
           aria-label="فهرست برندها؛ برای حرکت از کلیدهای جهت استفاده کنید"
         >
-          <b>JAC</b>
-          <b>HYUNDAI</b>
-          <b>CHERY</b>
-          <b>SUZUKI</b>
-          <b>KIA</b>
-          <b>MVM</b>
+          {vehicleFamilies.map(({ code, name, brand }) => (
+            <a key={code} className="brand-family" href={'#/family/' + code} aria-label={'قطعات ' + brand} dir="ltr">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 1.8 20.8 6.9v10.2L12 22.2 3.2 17.1V6.9z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+                <path d="M12 4.6 18.4 8.3v7.4L12 19.4 5.6 15.7V8.3z" fill="currentColor" opacity=".14" />
+                <text x="12" y="16.6" textAnchor="middle" fill="currentColor" fontSize="10.5">{name[0]}</text>
+              </svg>
+              <span>{name}</span>
+            </a>
+          ))}
         </div>
         <button
           type="button"

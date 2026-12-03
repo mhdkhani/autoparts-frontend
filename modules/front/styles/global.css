@@ -3,3 +3,5 @@ body {
   margin: 2rem;
   font-family: system-ui, sans-serif;
 }
+body:has(.store-product-summary) { margin: 0; }
+.store-product-summary { width: min(90%, 1440px); margin-inline: auto; padding-block: 2rem; font-family: var(--store-font); }

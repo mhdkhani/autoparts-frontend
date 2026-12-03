@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { accountPath } from '../account/accountRoutes';
+import { useOptionalShop } from '../home/Shop';
 import './store-footer.css';
 
 const companyLinks = ['درباره ما', 'تماس با ما', 'فروشگاه‌ها و محل فروشگاه', 'سؤالات متداول'];
@@ -10,6 +11,12 @@ const quickLinks = ['قوانین و مقررات', 'حریم خصوصی', 'عل
 
 export function StoreFooter({ homePage = false, compact = false }: { homePage?: boolean; compact?: boolean }) {
   const [notice, setNotice] = useState('');
+  const shop = useOptionalShop();
+
+  function announce(message: string) {
+    if (shop) shop.notify(message);
+    else setNotice(message);
+  }
 
   function action(label: string, text = label, id?: string) {
     if (label === 'پیگیری سفارش' || (!homePage && label === 'علاقه‌مندی‌ها')) {
@@ -18,22 +25,21 @@ export function StoreFooter({ homePage = false, compact = false }: { homePage?: 
     }
 
     return (
-      <button key={label} id={id} type="button" className="footer-action" data-action={label}
-        onClick={homePage ? undefined : () => setNotice(label + ' — مسیر نمایشی')}>
+      <button key={label} id={id} type="button" className="footer-action"
+        onClick={() => label === 'علاقه‌مندی‌ها' && shop ? shop.open({ kind: 'favorites' }) : announce(label + ' — مسیر نمایشی')}>
         {text}
       </button>
     );
   }
 
   return (
-    <footer id="footer" className={compact ? 'rq-footer' : homePage ? 'footer' : 'store-footer'} dir="rtl">
+    <footer id="footer" className={compact ? 'rq-footer' : 'store-footer'} dir="rtl">
       <div className="wrap">
         {compact ? '© کارتو پارت — تأمین تخصصی قطعات خودروهای وارداتی' : <>
         <div className="footgrid">
           <div>
             <a className="brand" href={homePage ? '#hero' : '/'}>
-              <img src={homePage ? '/home/a6074c479f4c.webp' : '/account/header-logo.webp'}
-                width={homePage ? undefined : 559} height={homePage ? undefined : 120} alt="کارتو پارت" />
+              <img src="/account/header-logo.webp" width={559} height={120} alt="کارتو پارت" />
             </a>
             <p>تأمین تخصصی قطعات خودروهای وارداتی</p>
             {action('تماس با ما', '☎ تماس با ما', 'contact')}
@@ -51,9 +57,9 @@ export function StoreFooter({ homePage = false, compact = false }: { homePage?: 
           <div>
             <h3>ثبت‌نام در خبرنامه</h3>
             <p>تازه‌ترین محصولات و مقالات تخصصی</p>
-            <form className="newsletter" onSubmit={homePage ? undefined : event => {
+            <form className="newsletter" onSubmit={event => {
               event.preventDefault();
-              setNotice('خبرنامه آزمایشی — بدون ارسال اطلاعات');
+              announce('خبرنامه آزمایشی — بدون ارسال اطلاعات');
             }}>
               <input type="email" autoComplete="email" aria-label="ایمیل خبرنامه" placeholder="ایمیل خود را وارد کنید" required />
               <button type="submit" aria-label="ثبت‌نام در خبرنامه">←</button>
@@ -75,7 +81,7 @@ export function StoreFooter({ homePage = false, compact = false }: { homePage?: 
           <span>© کارتو پارت — تمامی حقوق محفوظ است.</span>
           <a href={homePage ? '#hero' : '#'}>بازگشت به بالا ↑</a>
         </div>
-        {!homePage && <div className="footer-notice" role="status">{notice}</div>}
+        {!shop && <div className="footer-notice" role="status">{notice}</div>}
         </>}
       </div>
     </footer>
