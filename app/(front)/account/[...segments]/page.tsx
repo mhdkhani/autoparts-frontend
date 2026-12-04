@@ -1,3 +1,4 @@
+import { requireCustomer } from '@front/account/session';
 import { notFound } from 'next/navigation';
 import { Dashboard } from '@front/account/Dashboard';
 import { accountNavigation, matchAccountRoute } from '@front/account/accountRoutes';
@@ -18,5 +19,6 @@ export async function generateMetadata(props: Props) {
 
 export default async function AccountSectionPage(props: Props) {
   const route = await getRoute(props);
-  return <Dashboard key={route.code ?? route.section} {...route} />;
+  const customer = await requireCustomer(route.section === 'profile' ? '/customer/profile' : '/customer/auth/me');
+  return <Dashboard customer={customer} key={route.code ?? route.section} {...route} />;
 }

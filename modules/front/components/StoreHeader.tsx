@@ -1,24 +1,14 @@
 import Link from 'next/link';
-import { AccountGlyph } from '../account/AccountGlyph';
 import { StoreNavigation, type StoreNavigationProps } from './StoreNavigation';
 import './store-header.css';
 
-type HeaderProps = StoreNavigationProps & { variant?: 'store' | 'login' | 'error' };
+type HeaderProps = StoreNavigationProps & { variant?: 'store' | 'error' };
 
 export function StoreHeader({ variant = 'store', ...navigation }: HeaderProps) {
-  const headerClass = { store: 'account-header', login: 'top', error: 'rq-header' }[variant];
+  const headerClass = variant === 'error' ? 'rq-header' : 'account-header';
   return (
     <header className={headerClass}>
-      {variant === 'login' ? (
-        <>
-          <Link className="mini" href="/" aria-label="کارتو پارت، صفحه اصلی">
-            <svg viewBox="0 0 289 120" aria-hidden="true">
-              <use href="#login-cpS" fill="#6e747c" /><use href="#login-cpR" fill="#c8293c" />
-            </svg>
-          </Link>
-          <Link href="/">بازگشت به فروشگاه <AccountGlyph name="chevL" /></Link>
-        </>
-      ) : variant === 'error' ? (
+      {variant === 'error' ? (
         <div className="wrap rq-header-in">
           <Link className="rq-logo" href="/" aria-label="کارتو پارت — صفحه اصلی">
             <img src="/account/header-logo.webp" alt="کارتو پارت" width={186} height={40} />

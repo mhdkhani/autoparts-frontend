@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { AccountGlyph as Icon, type Glyph } from '../account/AccountGlyph';
+import { useCustomerSession } from '../account/useCustomerSession';
+import { LoginButton } from '../account/AccountForm';
 import { garage, readStore, writeStore } from '../account/previewStore';
 import { StoreHeader } from '../components/StoreHeader';
 import { StoreFooter } from '../components/StoreFooter';
@@ -133,7 +135,7 @@ function ProductView({ pad }: { pad: BrakePad }) {
   const { open, notify, add, cartCount } = useShop();
   const [quantity, setQuantity] = useState(1);
   const [car, setCar] = useState<Vehicle | null>(vehicle);
-  const [signedIn, setSignedIn] = useState(false);
+  const signedIn = useCustomerSession();
   const [recent, setRecent] = useState<BrakePad[]>([]);
   const [eta, setEta] = useState('');
   const [vehicleCount, setVehicleCount] = useState(0);
@@ -143,8 +145,6 @@ function ProductView({ pad }: { pad: BrakePad }) {
 
   useEffect(() => {
     document.title = title + ' | کارتو پارت';
-    const db = readStore<{ session?: string }>('account', {});
-    setSignedIn(Boolean(db.session));
     function syncGarage() {
       const current = garage.active();
       setCar(current ?? (readStore('product-preview-default-vehicle', true) ? vehicle : null));
@@ -256,7 +256,8 @@ function ProductView({ pad }: { pad: BrakePad }) {
           <Box id="cps-reviews" title="نظرات خریداران"><div className="cpa-box-b"><div className="cpa-empty">
             <i><Icon name="star" /></i><b>هنوز نظری برای این کالا ثبت نشده است</b>
             <p>اگر این کالا را خریده‌اید، از بخش «نظرات من» در حساب کاربری تجربه‌تان را ثبت کنید.</p>
-            <Link className="cpa-btn ghost sm" href={signedIn ? '/account/reviews' : '/login'}>ثبت نظر</Link>
+            {signedIn ? <Link className="cpa-btn ghost sm" href="/account/reviews">ثبت نظر</Link>
+              : <LoginButton className="cpa-btn ghost sm">ثبت نظر</LoginButton>}
           </div></div></Box>
           <Box id="cps-faq" title="پرسش‌های رایج"><div className="cpa-box-b cps-faq">
             {questions.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}

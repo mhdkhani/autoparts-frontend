@@ -1,12 +1,12 @@
 import { products, vehicles as vehicleCatalog } from '../home/catalog';
 import { accountPath } from './accountRoutes';
-import { garage, readStore, writeStore } from './previewStore';
+import { garage, readStore, setGarageOwner, writeStore } from './previewStore';
 
 // A successful tracking lookup survives client navigation within this preview session.
 const verifiedTracking = new Set();
 
 // Detail forms keep their native dialog, focus and print behavior inside this component's refs.
-export function mountAccount(key, code, navigate, body, dlg, publish, say) {
+export function mountAccount(customer, key, code, navigate, body, dlg, publish, say) {
   const G = garage;
   const siteHref = (href) =>
     ({
@@ -245,32 +245,22 @@ export function mountAccount(key, code, navigate, body, dlg, publish, say) {
     return s;
   };
   const okMobile = (s) => /^09\d{9}$/.test(s);
-  const okEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
-  const okName = (s) => /^[\p{L}‌\s'-]{2,40}$/u.test(s.trim());
-  function okNid(v) {
-    const s = en(v).replace(/\D/g, '');
-    if (!/^\d{10}$/.test(s) || /^(\d)\1{9}$/.test(s)) return false;
-    const c = +s[9],
-      r = [...s.slice(0, 9)].reduce((a, d, i) => a + +d * (10 - i), 0) % 11;
-    return r < 2 ? c === r : c === 11 - r;
-  }
-
-  /* ---------- storage (demo backend) ---------- */
-  const KEY = 'cartopart-account';
+  setGarageOwner(customer.id);
+  // Only unfinished dashboard features (addresses, orders, preferences, etc.) use this local store.
+  const storeKey = 'dashboard-' + customer.id;
   function load() {
-    try {
-      const d = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (d && d.v === 1 && d.users) return d;
-    } catch {}
-    return { v: 1, users: {}, session: null };
+    return {
+      addresses: [], orders: [], reviews: [], vins: {}, notify: [],
+      ...readStore(storeKey, {}),
+      fname: customer.firstName ?? '', lname: customer.lastName ?? '', email: customer.email ?? '',
+      mobile: customer.mobile,
+      joined: customer.createdAt,
+      lastLogin: customer.lastLoginAt,
+    };
   }
-  let D = load();
-  const save = () => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(D));
-    } catch {}
-  };
-  const me = () => (D.session && D.users[D.session]) || null;
+  let profile = load();
+  const me = () => profile;
+  const save = () => writeStore(storeKey, profile);
   const fullName = (u) => ((u.fname || '') + ' ' + (u.lname || '')).trim() || 'کاربر کارتو پارت';
   const initial = (u) => (u.fname || 'ک').trim().charAt(0);
 
@@ -360,194 +350,7 @@ export function mountAccount(key, code, navigate, body, dlg, publish, say) {
     'همدان',
     'یزد',
   ];
-  const MONTHS = [
-    'فروردین',
-    'اردیبهشت',
-    'خرداد',
-    'تیر',
-    'مرداد',
-    'شهریور',
-    'مهر',
-    'آبان',
-    'آذر',
-    'دی',
-    'بهمن',
-    'اسفند',
-  ];
   const YEARS = Array.from({ length: 17 }, (_, i) => fa(2026 - i));
-
-  /* ---------- demo account: 0935 123 4567 ---------- */
-  const DEMO = '09351234567';
-  function seedDemo() {
-    if (D.users[DEMO]) return;
-    const n = Date.now();
-    const I = (name, q, fit) => ({ n: name, q, p: ITEMS[name].price, fit });
-    const A1 = {
-      id: 'a1',
-      title: 'خانه',
-      province: 'تهران',
-      city: 'تهران',
-      line: 'خیابان ولیعصر، بالاتر از میدان ونک، کوچه نگار، ساختمان آرین',
-      plaque: '12',
-      unit: '4',
-      postal: '1969833131',
-      rname: 'علی رضایی',
-      rmobile: DEMO,
-      def: true,
-    };
-    const A2 = {
-      id: 'a2',
-      title: 'تعمیرگاه',
-      province: 'تهران',
-      city: 'تهران',
-      line: 'بزرگراه فتح، خیابان هجدهم، مجتمع خودرویی پارس، طبقه همکف',
-      plaque: '45',
-      unit: '2',
-      postal: '1388714551',
-      rname: 'رضا کریمی',
-      rmobile: '09190001122',
-      def: false,
-    };
-    const pay = 'پرداخت اینترنتی (درگاه شاپرک)';
-    const orders = [
-      {
-        code: 'CP-1405-0930',
-        created: n - 12 * MIN,
-        status: 'pending',
-        items: [I('پمپ بنزین', 1, 'هیوندای توسان ix35')],
-        ship: { m: 'post' },
-        shipCost: 0,
-        disc: 0,
-        addr: { ...A1 },
-        pay: { m: pay },
-      },
-      {
-        code: 'CP-1405-0921',
-        created: n - 2 * DAY - 3 * HOUR,
-        status: 'shipped',
-        items: [I('دیسک ترمز جلو', 2, 'هیوندای توسان ix35'), I('سنسور اکسیژن', 1, 'هیوندای توسان ix35')],
-        ship: { m: 'post', track: '256840013957412603456102' },
-        shipCost: 0,
-        disc: 350000,
-        addr: { ...A1 },
-        pay: { m: pay, ref: '648219037' },
-      },
-      {
-        code: 'CP-1405-0877',
-        created: n - 5 * HOUR,
-        status: 'processing',
-        items: [I('رادیاتور', 1, 'کیا سراتو YD')],
-        ship: { m: 'courier' },
-        shipCost: 180000,
-        disc: 0,
-        addr: { ...A2 },
-        pay: { m: pay, ref: '731904266' },
-      },
-      {
-        code: 'CP-1405-0702',
-        created: n - 6 * DAY,
-        status: 'delivered',
-        items: [I('طبق جلو راست', 1, 'هیوندای توسان ix35'), I('پمپ بنزین', 1, 'هیوندای توسان ix35')],
-        ship: { m: 'tipax', track: 'TPX58204417' },
-        shipCost: 0,
-        disc: 500000,
-        addr: { ...A1 },
-        pay: { m: pay, ref: '590127734' },
-      },
-      {
-        code: 'CP-1405-0533',
-        created: n - 48 * DAY,
-        status: 'delivered',
-        items: [I('کمپرسور کولر', 1, 'هیوندای سانتافه DM')],
-        ship: { m: 'post', track: '256840013811920447771203' },
-        shipCost: 0,
-        disc: 0,
-        addr: { ...A2 },
-        pay: { m: pay, ref: '488102395' },
-      },
-      {
-        code: 'CP-1405-0418',
-        created: n - 70 * DAY,
-        status: 'returned',
-        items: [I('پمپ هیدرولیک', 1, 'هیوندای توسان ix35')],
-        ship: { m: 'tipax', track: 'TPX57110093' },
-        shipCost: 0,
-        disc: 0,
-        addr: { ...A1 },
-        pay: { m: pay, ref: '402883561' },
-        ret: { code: 'R-2210', reason: 'عدم تطابق با خودرو' },
-      },
-      {
-        code: 'CP-1405-0390',
-        created: n - 82 * DAY,
-        status: 'canceled',
-        items: [I('رینگ و لاستیک', 4, 'هیوندای النترا AD')],
-        ship: { m: 'courier' },
-        shipCost: 180000,
-        disc: 0,
-        addr: { ...A2 },
-        pay: { m: pay },
-        cancel: 'لغو به درخواست مشتری؛ مبلغی پرداخت نشده بود.',
-      },
-    ];
-    const reviews = [
-      {
-        id: 'r1',
-        n: 'طبق جلو راست',
-        rate: 4,
-        title: 'جنس خوب، نصب بی‌دردسر',
-        text: 'قطعه دقیقاً با توسان ix35 جور بود و تعمیرکار بدون هیچ تغییری نصبش کرد. بعد از دو هفته صدای قبلی جلوبندی کاملاً رفته است.',
-        pros: ['بوش‌ها جنس خوبی دارند', 'تطابق کامل با خودرو'],
-        cons: ['بسته‌بندی می‌توانست محکم‌تر باشد'],
-        rec: 'yes',
-        status: 'published',
-        at: n - 2 * DAY,
-        likes: 12,
-      },
-      {
-        id: 'r2',
-        n: 'کمپرسور کولر',
-        rate: 5,
-        title: 'خنک‌کنندگی عالی',
-        text: 'بعد از تعویض، کولر در ترافیک هم کاملاً خنک می‌کند و صدای اضافه ندارد. ارسال هم سریع بود.',
-        pros: ['بی‌صدا', 'خنک‌کنندگی سریع'],
-        cons: [],
-        rec: 'yes',
-        status: 'pending',
-        at: n - 20 * HOUR,
-        likes: 0,
-      },
-    ];
-    D.users[DEMO] = {
-      fname: 'علی',
-      lname: 'رضایی',
-      mobile: DEMO,
-      email: 'ali.rezaei@example.com',
-      nid: '',
-      birth: null,
-      gender: '',
-      role: 'owner',
-      joined: n - 205 * DAY,
-      lastLogin: n,
-      prefs: { smsOrder: true, smsOffer: true, emailNews: false, stock: true },
-      legal: null,
-      addresses: [A1, A2],
-      orders,
-      reviews,
-      vins: {},
-      notify: [],
-    };
-    try {
-      if (G && !G.list().length) {
-        G.add({ brand: 'کیا', model: 'سراتو', trim: 'YD', year: fa(2019) }, 'account');
-        G.add({ brand: 'هیوندای', model: 'توسان', trim: 'ix35', year: fa(2015) }, 'account');
-      }
-    } catch {}
-    try {
-      if (localStorage.getItem('cartopart-favorites') === null)
-        ['سرسیلندر', 'رادیاتور', 'کمپرسور کولر'].forEach((x) => toggleFavorite(x));
-    } catch {}
-  }
 
   /* ---------- dialog ---------- */
   function openDlg(title, content, foot) {
@@ -587,13 +390,7 @@ export function mountAccount(key, code, navigate, body, dlg, publish, say) {
     });
   }
 
-  let title = '',
-    crumbs = [],
-    timers = [];
-  const clearTimers = () => {
-    timers.forEach(clearInterval);
-    timers = [];
-  };
+  let title = '', crumbs = [];
   function crumb(items) {
     crumbs = items;
   }
@@ -633,191 +430,18 @@ export function mountAccount(key, code, navigate, body, dlg, publish, say) {
       ))
     )
       return;
+    try {
+      const response = await fetch('/account/auth/logout', { method: 'POST' });
+      if (!response.ok && response.status !== 401) throw new Error();
+    } catch {
+      say('خروج از حساب انجام نشد. دوباره تلاش کنید.');
+      return;
+    }
     verifiedTracking.clear();
-    D.session = null;
-    save();
-    location.assign('/login');
+    setGarageOwner(null);
+    writeStore('customer-signout', Date.now());
+    location.replace('/');
   }
-  /* ---------- OTP widget ---------- */
-  function otpWidget(o) {
-    const gen = () => {
-      const a = new Uint32Array(1);
-      crypto.getRandomValues(a);
-      return String(10000 + (a[0] % 90000));
-    };
-    const st = { code: gen(), until: Date.now() + 120e3, exp: Date.now() + 300e3, tries: 0 };
-    let tm = 0,
-      busy = false;
-    const sms = h('div', { class: 'cpa-sms', role: 'status' });
-    const showSms = () =>
-      sms.replaceChildren(
-        ico('sms'),
-        h(
-          'div',
-          null,
-          h('small', null, 'پیامک نمایشی · کارتو پارت'),
-          'کد ' + (o.purpose || 'ورود') + ' شما: ',
-          h('b', null, st.code),
-          h('small', null, 'این کد را در اختیار هیچ‌کس قرار ندهید.'),
-        ),
-      );
-    showSms();
-    const boxes = [0, 1, 2, 3, 4].map((i) =>
-      h('input', {
-        type: 'text',
-        inputmode: 'numeric',
-        maxlength: '1',
-        autocomplete: i ? 'off' : 'one-time-code',
-        'aria-label': 'رقم ' + fa(i + 1) + ' از ۵',
-      }),
-    );
-    const wrap = h('div', { class: 'cpa-otp', role: 'group', 'aria-label': 'کد تأیید ۵ رقمی' }, boxes);
-    const err = h('p', { class: 'cpa-err', role: 'alert' }),
-      timer = h('div', { class: 'cpa-otp-timer', 'aria-live': 'off' });
-    const submit = btn(o.ok || 'تأیید', 'block', () => verify(), null, { disabled: true });
-    const val = () => boxes.map((b) => b.value).join('');
-    const clear = () =>
-      boxes.forEach((b) => {
-        b.value = '';
-        b.classList.remove('filled');
-      });
-    function fill(d, from) {
-      for (let k = 0; k + from < 5 && k < d.length; k++) {
-        boxes[from + k].value = d[k];
-        boxes[from + k].classList.add('filled');
-      }
-      boxes[Math.min(4, from + d.length)].focus();
-      update();
-    }
-    function update() {
-      wrap.classList.remove('bad');
-      err.textContent = '';
-      submit.disabled = val().length !== 5;
-      if (val().length === 5) verify();
-    }
-    boxes.forEach((b, i) => {
-      b.addEventListener('input', () => {
-        const d = en(b.value).replace(/\D/g, '');
-        if (d.length > 1) return fill(d, i);
-        b.value = d;
-        b.classList.toggle('filled', !!d);
-        if (d && i < 4) boxes[i + 1].focus();
-        update();
-      });
-      b.addEventListener('keydown', (e) => {
-        if (e.key === 'Backspace' && !b.value && i > 0) {
-          e.preventDefault();
-          boxes[i - 1].value = '';
-          boxes[i - 1].classList.remove('filled');
-          boxes[i - 1].focus();
-          update();
-        } else if (e.key === 'ArrowLeft' && i > 0) {
-          e.preventDefault();
-          boxes[i - 1].focus();
-        } else if (e.key === 'ArrowRight' && i < 4) {
-          e.preventDefault();
-          boxes[i + 1].focus();
-        } else if (e.key === 'Enter') {
-          e.preventDefault();
-          verify();
-        }
-      });
-      b.addEventListener('paste', (e) => {
-        const t = en((e.clipboardData || window.clipboardData).getData('text')).replace(/\D/g, '');
-        if (t) {
-          e.preventDefault();
-          fill(t, 0);
-        }
-      });
-      b.addEventListener('focus', () => b.select());
-    });
-    function verify() {
-      if (busy) return;
-      const v = val();
-      if (v.length !== 5) {
-        err.textContent = 'کد ۵ رقمی را کامل وارد کنید.';
-        boxes[v.length].focus();
-        return;
-      }
-      if (st.tries >= 5) {
-        err.textContent = 'تعداد تلاش‌ها بیش از حد مجاز است؛ کد جدید دریافت کنید.';
-        return;
-      }
-      if (Date.now() > st.exp) {
-        err.textContent = 'اعتبار کد تمام شده است؛ کد جدید دریافت کنید.';
-        return;
-      }
-      if (v !== st.code) {
-        st.tries++;
-        clear();
-        wrap.classList.add('bad');
-        submit.disabled = true;
-        boxes[0].focus();
-        err.textContent =
-          'کد واردشده درست نیست.' +
-          (st.tries < 5
-            ? ' ' + fa(5 - st.tries) + ' بار دیگر می‌توانید تلاش کنید.'
-            : ' کد جدید دریافت کنید.');
-        return;
-      }
-      busy = true;
-      clearInterval(tm);
-      o.onOk();
-    }
-    function tick() {
-      const left = Math.max(0, Math.ceil((st.until - Date.now()) / 1000));
-      if (left > 0)
-        timer.replaceChildren(
-          ico('clock'),
-          'ارسال مجدد کد تا ',
-          h(
-            'b',
-            null,
-            L(
-              fa(
-                String(Math.floor(left / 60)).padStart(2, '0') +
-                  ':' +
-                  String(left % 60).padStart(2, '0'),
-              ),
-            ),
-          ),
-        );
-      else {
-        clearInterval(tm);
-        timer.replaceChildren(
-          h(
-            'button',
-            { type: 'button', class: 'cpa-link', onclick: resend },
-            ico('refresh'),
-            'ارسال مجدد کد',
-          ),
-        );
-      }
-    }
-    function resend() {
-      st.code = gen();
-      st.until = Date.now() + 120e3;
-      st.exp = Date.now() + 300e3;
-      st.tries = 0;
-      showSms();
-      clear();
-      wrap.classList.remove('bad');
-      err.textContent = '';
-      submit.disabled = true;
-      boxes[0].focus();
-      say('کد جدید پیامک شد');
-      start();
-    }
-    function start() {
-      tm = setInterval(tick, 1000);
-      timers.push(tm);
-      tick();
-    }
-    start();
-    requestAnimationFrame(() => boxes[0].focus({ preventScroll: true }));
-    return h('div', { class: 'cpa-otpw' }, sms, wrap, err, timer, submit);
-  }
-
   /* ---------- order helpers ---------- */
   function waiting(u) {
     const done = new Set(u.reviews.map((r) => r.n)),
@@ -953,11 +577,9 @@ export function mountAccount(key, code, navigate, body, dlg, publish, say) {
   }
   function findOrder(code) {
     const k = norm(code);
-    for (const m in D.users) {
-      const o = (D.users[m].orders || []).find((x) => norm(x.code) === k);
-      if (o) return { o, u: D.users[m] };
-    }
-    return null;
+    const u = me();
+    const o = u.orders.find((item) => norm(item.code) === k);
+    return o ? { o, u } : null;
   }
   const addrText = (a) =>
     [a.province, a.city, a.line, 'پلاک ' + fa(a.plaque), a.unit ? 'واحد ' + fa(a.unit) : '']
@@ -968,10 +590,9 @@ export function mountAccount(key, code, navigate, body, dlg, publish, say) {
   let oTab = ['cur', 'done', 'ret', 'can'].includes(requestedTab) ? requestedTab : 'cur',
     oQuery = '',
     rTab = null,
-    vEdit = null,
-    mobChange = null;
+    vEdit = null;
   function completeness(u) {
-    const f = [u.fname, u.lname, u.email, u.nid, u.birth, u.gender];
+    const f = [u.fname, u.lname, u.email, u.mobile];
     return Math.round((f.filter(Boolean).length / f.length) * 100);
   }
   /* ---------- orders ---------- */
@@ -1421,7 +1042,7 @@ export function mountAccount(key, code, navigate, body, dlg, publish, say) {
   }
 
   /* ---------- tracking ---------- */
-  const trackingKey = (orderCode) => D.session + ':' + norm(orderCode);
+  const trackingKey = (orderCode) => customer.id + ':' + norm(orderCode);
   function vTrack(r) {
     const u = me();
     crumb(u ? acc([{ t: 'پیگیری سفارش' }]) : [{ t: 'پیگیری سفارش' }]);
@@ -2581,466 +2202,6 @@ export function mountAccount(key, code, navigate, body, dlg, publish, say) {
     ]);
   }
 
-  /* ---------- profile ---------- */
-  function vProfile() {
-    const u = me();
-    crumb(acc([{ t: 'اطلاعات حساب' }]));
-    title = 'اطلاعات حساب';
-    /* personal */
-    const fn = h('input', {
-        type: 'text',
-        autocomplete: 'given-name',
-        maxlength: '40',
-        value: u.fname || '',
-      }),
-      ln = h('input', {
-        type: 'text',
-        autocomplete: 'family-name',
-        maxlength: '40',
-        value: u.lname || '',
-      });
-    const nid = h('input', {
-      type: 'text',
-      inputmode: 'numeric',
-      class: 'ltr',
-      dir: 'ltr',
-      maxlength: '10',
-      autocomplete: 'off',
-      placeholder: '۱۰ رقم',
-      value: u.nid ? fa(u.nid) : '',
-    });
-    const b = u.birth || {};
-    const bd = h(
-      'select',
-      { 'aria-label': 'روز تولد' },
-      h('option', { value: '' }, 'روز'),
-      Array.from({ length: 31 }, (_, i) =>
-        h('option', { value: String(i + 1), selected: String(b.d) === String(i + 1) }, fa(i + 1)),
-      ),
-    );
-    const bm = h(
-      'select',
-      { 'aria-label': 'ماه تولد' },
-      h('option', { value: '' }, 'ماه'),
-      MONTHS.map((m, i) =>
-        h('option', { value: String(i + 1), selected: String(b.m) === String(i + 1) }, m),
-      ),
-    );
-    const by = h(
-      'select',
-      { 'aria-label': 'سال تولد' },
-      h('option', { value: '' }, 'سال'),
-      Array.from({ length: 80 }, (_, i) => 1395 - i).map((y) =>
-        h('option', { value: String(y), selected: String(b.y) === String(y) }, fa(y)),
-      ),
-    );
-    const bErr = h('span', { class: 'cpa-err', id: 'cpa-birth-e' });
-    const gd = h(
-      'div',
-      { class: 'cpa-radios', role: 'radiogroup', 'aria-labelledby': 'cpa-g-l' },
-      [
-        ['m', 'آقا'],
-        ['f', 'خانم'],
-        ['x', 'ترجیح می‌دهم نگویم'],
-      ].map(([k, t]) =>
-        h(
-          'label',
-          null,
-          h('input', { type: 'radio', name: 'cpa-g', value: k, checked: u.gender === k }),
-          h('span', null, t),
-        ),
-      ),
-    );
-    const rl = h(
-      'select',
-      null,
-      h('option', { value: '' }, 'انتخاب کنید'),
-      [
-        ['owner', 'مالک خودروی شخصی'],
-        ['mechanic', 'تعمیرکار / صاحب تعمیرگاه'],
-        ['seller', 'فروشنده قطعه'],
-        ['fleet', 'مدیر ناوگان سازمانی'],
-      ].map(([k, t]) => h('option', { value: k, selected: u.role === k }, t)),
-    );
-    [fn, ln, nid].forEach((i) => i.addEventListener('input', () => setErr(i, '')));
-    [bd, bm, by].forEach((s) => s.addEventListener('change', () => (bErr.textContent = '')));
-    const pf = h(
-      'form',
-      { class: 'cpa-form', novalidate: '' },
-      h(
-        'div',
-        { class: 'cpa-grid2' },
-        field('نام', fn),
-        field('نام خانوادگی', ln),
-        field('کد ملی', nid, { opt: 1, help: 'برای صدور فاکتور رسمی و گارانتی' }),
-        field('نوع کاربری', rl, { opt: 1 }),
-      ),
-      h(
-        'div',
-        { class: 'cpa-field' },
-        h('div', { class: 'cpa-legend', id: 'cpa-b-l' }, 'تاریخ تولد', h('em', null, ' (اختیاری)')),
-        h('div', { class: 'cpa-grid3 keep', role: 'group', 'aria-labelledby': 'cpa-b-l' }, bd, bm, by),
-        bErr,
-      ),
-      h(
-        'div',
-        null,
-        h(
-          'div',
-          { class: 'cpa-legend', id: 'cpa-g-l', style: 'margin-bottom:8px' },
-          'جنسیت',
-          h('em', null, ' (اختیاری)'),
-        ),
-        gd,
-      ),
-      h(
-        'div',
-        { class: 'cpa-form-acts' },
-        h('button', { type: 'submit', class: 'cpa-btn' }, 'ذخیره اطلاعات شخصی'),
-      ),
-    );
-    [bd, bm, by].forEach((s) => {
-      s.className = 'cpa-in';
-    });
-    pf.onsubmit = (e) => {
-      e.preventDefault();
-      const mark = validator();
-      mark(fn, okName(fn.value) ? '' : 'نام باید حداقل ۲ حرف و فقط شامل حروف باشد.');
-      mark(ln, okName(ln.value) ? '' : 'نام خانوادگی باید حداقل ۲ حرف و فقط شامل حروف باشد.');
-      const nv = en(nid.value).replace(/\D/g, '');
-      mark(nid, !nv || okNid(nv) ? '' : 'کد ملی معتبر نیست.');
-      const parts = [bd.value, bm.value, by.value],
-        some = parts.some(Boolean),
-        all = parts.every(Boolean);
-      if (some && !all) {
-        bErr.textContent = 'روز، ماه و سال تولد را کامل انتخاب کنید.';
-        if (!mark.first()) return bd.focus();
-      }
-      if (mark.first()) return mark.first().focus();
-      Object.assign(u, {
-        fname: fn.value.trim(),
-        lname: ln.value.trim(),
-        nid: nv,
-        birth: all ? { d: bd.value, m: bm.value, y: by.value } : null,
-        gender: (pf.querySelector('input[name=cpa-g]:checked') || {}).value || '',
-        role: rl.value,
-      });
-      save();
-      say('اطلاعات شخصی ذخیره شد');
-      rerender();
-    };
-    /* contact */
-    const em = h('input', {
-      type: 'email',
-      autocomplete: 'email',
-      class: 'ltr',
-      dir: 'ltr',
-      placeholder: 'name@example.com',
-      value: u.email || '',
-    });
-    em.addEventListener('input', () => setErr(em, ''));
-    const ef = h(
-      'form',
-      { class: 'cpa-form', novalidate: '' },
-      field('ایمیل', em, { opt: 1, help: 'فاکتور و وضعیت سفارش به این ایمیل هم ارسال می‌شود.' }),
-      h(
-        'div',
-        { class: 'cpa-form-acts' },
-        h('button', { type: 'submit', class: 'cpa-btn ghost' }, 'ذخیره ایمیل'),
-      ),
-    );
-    ef.onsubmit = (e) => {
-      e.preventDefault();
-      const v = en(em.value.trim());
-      if (v && !okEmail(v)) {
-        setErr(em, 'ایمیل معتبر نیست؛ مثال: name@example.com');
-        return em.focus();
-      }
-      u.email = v;
-      save();
-      say(v ? 'ایمیل ذخیره شد' : 'ایمیل حذف شد');
-      rerender();
-    };
-    let mobPanel = null;
-    if (mobChange) {
-      if (mobChange.step === 'otp') {
-        mobPanel = h(
-          'div',
-          { class: 'cpa-sub' },
-          h(
-            'div',
-            { class: 'cpa-otp-to', style: 'margin:0 0 12px' },
-            'کد تأیید به ',
-            h('b', null, L(fmtM(mobChange.mobile))),
-            ' پیامک شد.',
-            h(
-              'button',
-              {
-                type: 'button',
-                class: 'cpa-link',
-                onclick: () => {
-                  mobChange.step = 'input';
-                  rerender();
-                },
-              },
-              ico('edit'),
-              'ویرایش',
-            ),
-          ),
-          otpWidget({
-            purpose: 'تغییر شماره',
-            ok: 'تأیید و ثبت شماره جدید',
-            onOk: () => {
-              const old = u.mobile,
-                nw = mobChange.mobile;
-              delete D.users[old];
-              u.mobile = nw;
-              D.users[nw] = u;
-              D.session = nw;
-              u.addresses.forEach((a) => {
-                if (a.rmobile === old) a.rmobile = nw;
-              });
-              u.orders.forEach((o) => {
-                if (o.addr && o.addr.rmobile === old) o.addr.rmobile = nw;
-              });
-              save();
-              mobChange = null;
-              say('شماره موبایل حساب تغییر کرد');
-              rerender();
-            },
-          }),
-          h(
-            'div',
-            { style: 'margin-top:8px' },
-            btn('انصراف', 'ghost sm', () => {
-              mobChange = null;
-              rerender();
-            }),
-          ),
-        );
-      } else {
-        const nm = mobileInput(mobChange.mobile ? fmtM(mobChange.mobile) : '');
-        nm.addEventListener('input', () => setErr(nm, ''));
-        const mf = h(
-          'form',
-          { class: 'cpa-form', novalidate: '' },
-          field('شماره موبایل جدید', nm, {
-            help: 'برای تأیید، کد یک‌بار مصرف به شماره جدید پیامک می‌شود.',
-          }),
-          h(
-            'div',
-            { class: 'cpa-form-acts' },
-            h('button', { type: 'submit', class: 'cpa-btn sm' }, 'دریافت کد تأیید'),
-            btn('انصراف', 'ghost sm', () => {
-              mobChange = null;
-              rerender();
-            }),
-          ),
-        );
-        mf.onsubmit = (e) => {
-          e.preventDefault();
-          const v = normMobile(nm.value);
-          const m = !okMobile(v)
-            ? 'شماره موبایل معتبر نیست.'
-            : v === u.mobile
-              ? 'این همان شماره فعلی شماست.'
-              : D.users[v]
-                ? 'این شماره به حساب دیگری متصل است.'
-                : '';
-          if (m) {
-            setErr(nm, m);
-            return nm.focus();
-          }
-          mobChange = { step: 'otp', mobile: v };
-          rerender();
-        };
-        mobPanel = h('div', { class: 'cpa-sub' }, mf);
-        requestAnimationFrame(() => nm.focus());
-      }
-    }
-    const contact = box(
-      'اطلاعات تماس',
-      h(
-        'div',
-        { class: 'cpa-box-b' },
-        h(
-          'div',
-          { class: 'cpa-prow' },
-          h(
-            'div',
-            { class: 'k' },
-            h('small', null, 'شماره موبایل (نام کاربری)'),
-            h('b', null, L(fmtM(u.mobile))),
-          ),
-          h('span', { class: 'cpa-chip ok' }, 'تأییدشده'),
-          mobChange
-            ? null
-            : btn(
-                'تغییر شماره',
-                'ghost sm',
-                () => {
-                  mobChange = { step: 'input' };
-                  rerender();
-                },
-                'edit',
-              ),
-        ),
-        mobPanel,
-        h('div', { style: 'margin-top:16px' }, ef),
-      ),
-    );
-    /* legal invoice */
-    const lg = u.legal || {};
-    const lon = h('input', { type: 'checkbox', id: 'cpa-legal' });
-    lon.checked = !!u.legal;
-    const co = h('input', { type: 'text', maxlength: '80', value: lg.company || '' }),
-      cid = h('input', {
-        type: 'text',
-        inputmode: 'numeric',
-        class: 'ltr',
-        dir: 'ltr',
-        maxlength: '11',
-        value: lg.nid ? fa(lg.nid) : '',
-      }),
-      eco = h('input', {
-        type: 'text',
-        inputmode: 'numeric',
-        class: 'ltr',
-        dir: 'ltr',
-        maxlength: '14',
-        value: lg.eco ? fa(lg.eco) : '',
-      }),
-      tel = h('input', {
-        type: 'tel',
-        inputmode: 'numeric',
-        class: 'ltr',
-        dir: 'ltr',
-        maxlength: '14',
-        placeholder: '021xxxxxxxx',
-        value: lg.tel ? fa(lg.tel) : '',
-      });
-    [co, cid, eco, tel].forEach((i) => i.addEventListener('input', () => setErr(i, '')));
-    const lf = h(
-      'div',
-      { class: 'cpa-grid2' },
-      field('نام شرکت / فروشگاه', co),
-      field('شناسه ملی', cid, { help: '۱۱ رقم' }),
-      field('کد اقتصادی', eco, { opt: 1 }),
-      field('تلفن ثابت', tel),
-    );
-    lf.hidden = !lon.checked;
-    lon.onchange = () => {
-      lf.hidden = !lon.checked;
-      if (lon.checked) co.focus();
-    };
-    const lform = h(
-      'form',
-      { class: 'cpa-form', novalidate: '' },
-      h(
-        'label',
-        { class: 'cpa-check', for: 'cpa-legal' },
-        lon,
-        h('span', null, 'برای سفارش‌هایم فاکتور رسمی به نام شرکت یا فروشگاه صادر شود'),
-      ),
-      lf,
-      h(
-        'div',
-        { class: 'cpa-form-acts' },
-        h('button', { type: 'submit', class: 'cpa-btn ghost' }, 'ذخیره اطلاعات فاکتور'),
-      ),
-    );
-    lform.onsubmit = (e) => {
-      e.preventDefault();
-      if (!lon.checked) {
-        u.legal = null;
-        save();
-        say('فاکتور رسمی غیرفعال شد');
-        return rerender();
-      }
-      const mark = validator();
-      mark(co, co.value.trim().length >= 2 ? '' : 'نام شرکت را وارد کنید.');
-      const c = en(cid.value).replace(/\D/g, '');
-      mark(cid, /^\d{11}$/.test(c) ? '' : 'شناسه ملی باید ۱۱ رقم باشد.');
-      const ec = en(eco.value).replace(/\D/g, '');
-      mark(eco, !ec || /^\d{10,14}$/.test(ec) ? '' : 'کد اقتصادی معتبر نیست.');
-      const tv = en(tel.value).replace(/\D/g, '');
-      mark(tel, /^0\d{10}$/.test(tv) ? '' : 'تلفن ثابت را با پیش‌شماره وارد کنید؛ مثال: ۰۲۱۱۲۳۴۵۶۷۸');
-      if (mark.first()) return mark.first().focus();
-      u.legal = { company: co.value.trim(), nid: c, eco: ec, tel: tv };
-      save();
-      say('اطلاعات فاکتور رسمی ذخیره شد');
-      rerender();
-    };
-    /* notifications */
-    const sw = (k, t, s) => {
-      const i = h('input', { type: 'checkbox', role: 'switch', checked: !!u.prefs[k] });
-      i.onchange = () => {
-        u.prefs[k] = i.checked;
-        save();
-        say('تنظیمات اطلاع‌رسانی ذخیره شد');
-      };
-      return h(
-        'label',
-        { class: 'cpa-switch' },
-        h('div', null, h('b', null, t), h('small', null, s)),
-        i,
-      );
-    };
-    const notif = box(
-      'اطلاع‌رسانی‌ها',
-      h(
-        'div',
-        { class: 'cpa-box-b', style: 'padding-block:6px' },
-        sw('smsOrder', 'پیامک وضعیت سفارش', 'تأیید، ارسال و تحویل سفارش'),
-        sw('stock', 'موجود شدن کالا', 'وقتی قطعه‌ای از علاقه‌مندی‌ها موجود شد'),
-        sw('smsOffer', 'پیامک تخفیف‌ها', 'پیشنهادهای ویژه برای خودروهای شما'),
-        sw('emailNews', 'خبرنامه ایمیلی', 'راهنمای نگهداری خودرو و کمپین‌های فروش'),
-      ),
-    );
-    const sec = box(
-      'امنیت و ورود',
-      h(
-        'div',
-        { class: 'cpa-box-b' },
-        h(
-          'div',
-          { class: 'cpa-prow' },
-          h('div', { class: 'k' }, h('small', null, 'روش ورود'), h('b', null, 'رمز یک‌بار مصرف پیامکی')),
-          ico('lock'),
-        ),
-        h(
-          'div',
-          { class: 'cpa-prow' },
-          h(
-            'div',
-            { class: 'k' },
-            h('small', null, 'آخرین ورود'),
-            h('b', null, jd(u.lastLogin) + ' ساعت ' + jt(u.lastLogin)),
-          ),
-        ),
-        h(
-          'div',
-          { class: 'cpa-prow' },
-          h(
-            'div',
-            { class: 'k' },
-            h('small', null, 'خروج از همه دستگاه‌ها'),
-            h('b', null, 'اگر به ورود ناشناس مشکوک هستید'),
-          ),
-          btn('خروج از حساب', 'danger sm', logout, 'logout'),
-        ),
-      ),
-    );
-    return shell('profile', [
-      head('اطلاعات حساب', 'اطلاعات شما فقط برای ارسال سفارش و صدور فاکتور استفاده می‌شود.'),
-      box('اطلاعات شخصی', h('div', { class: 'cpa-box-b' }, pf)),
-      contact,
-      box('فاکتور رسمی (اشخاص حقوقی)', h('div', { class: 'cpa-box-b' }, lform)),
-      notif,
-      sec,
-    ]);
-  }
-
   const views = {
     orders: vOrders,
     track: vTrack,
@@ -3048,18 +2209,20 @@ export function mountAccount(key, code, navigate, body, dlg, publish, say) {
     wishlist: vWish,
     vehicles: vVeh,
     reviews: vRev,
-    profile: vProfile,
   };
   function go(path) {
     if (path === location.pathname) rerender();
     else navigate(path);
   }
   function render(first) {
-    clearTimers();
     if (first && dlg.open) dlg.close();
     if (key === 'dashboard') {
       title = 'حساب کاربری';
       crumb([{ t: title }]);
+      body.replaceChildren();
+    } else if (key === 'profile') {
+      title = 'اطلاعات حساب';
+      crumb(acc([{ t: title }]));
       body.replaceChildren();
     } else body.replaceChildren(views[key]({ p: key, a: code }));
     const u = me(),
@@ -3084,8 +2247,8 @@ export function mountAccount(key, code, navigate, body, dlg, publish, say) {
       pct: completeness(u),
       counts,
       vehicle: active ? G.label(active) : '',
-      joined: jd(u.joined),
-      last: jd(u.lastLogin, { day: 'numeric', month: 'long' }) + ' ساعت ' + jt(u.lastLogin),
+      joined: u.joined ? jd(u.joined) : '—',
+      last: u.lastLogin ? jd(u.lastLogin, { day: 'numeric', month: 'long' }) + ' ساعت ' + jt(u.lastLogin) : '—',
       pending: u.orders.filter((o) => o.status === 'pending').map((o) => o.code),
       reviews: pending.slice(0, 2).map((x) => ({ name: x.n, date: jd(x.at) })),
       recent: u.orders
@@ -3117,22 +2280,12 @@ export function mountAccount(key, code, navigate, body, dlg, publish, say) {
     render(false);
   }
   function storage(e) {
-    if (e.key === KEY) {
-      D = load();
-      if (!me()) {
-        verifiedTracking.clear();
-        location.assign('/login');
-        return;
-      }
+    if (e.key === 'cartopart-customer-signout') {
+      location.reload();
+      return;
     }
+    if (e.key === 'cartopart-' + storeKey) profile = load();
     if (!dlg.open) rerender();
-  }
-  if (!me()) {
-    D.session = DEMO;
-    save();
-    seedDemo();
-    D.users[DEMO].lastLogin = Date.now();
-    save();
   }
   render(true);
   window.addEventListener('storage', storage);
@@ -3145,7 +2298,6 @@ export function mountAccount(key, code, navigate, body, dlg, publish, say) {
     review: reviewForm,
     logout,
     dispose() {
-      clearTimers();
       window.removeEventListener('storage', storage);
       window.removeEventListener('cartopart:garage', rerender);
     },

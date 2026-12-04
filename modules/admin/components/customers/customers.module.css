@@ -1,0 +1,51 @@
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1.5rem;
+}
+
+.dateActions, .monthControls {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+.dateTrigger { flex: 1; }
+
+.calendar {
+  width: min(20rem, calc(100vw - 2rem));
+  box-sizing: border-box;
+  padding: 1rem;
+  color: var(--c-text);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+}
+
+.calendar::backdrop { background: rgb(0 0 0 / 35%); }
+
+.monthControls > input, .monthControls > select { min-width: 0; }
+.monthControls > select { flex: 2; }
+.monthControls > input { flex: 1; }
+.days { width: 100%; margin: .75rem 0; text-align: center; table-layout: fixed; }
+.days caption { padding: .25rem; font-weight: 600; }
+.days th { color: var(--c-muted); font-weight: 500; }
+
+.day {
+  width: 100%;
+  min-height: 2rem;
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.day:hover { background: var(--c-primary-soft); }
+.day[aria-pressed='true'] { background: var(--c-primary); color: white; }
+.day:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 1px; }
+
+@media (max-width: 48rem) {
+  .fields { grid-template-columns: minmax(0, 1fr); }
+}

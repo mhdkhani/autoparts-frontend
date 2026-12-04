@@ -13,8 +13,14 @@ export function writeStore<T>(key: string, value: T) {
     localStorage.setItem('cartopart-' + key, JSON.stringify(value));
   } catch {}
 }
+let garageOwner: number | null = null;
+export function setGarageOwner(id: number | null) {
+  if (garageOwner === id) return;
+  garageOwner = id;
+  window.dispatchEvent(new Event('cartopart:garage'));
+}
 function garageKey() {
-  return 'garage-' + (readStore<{ session?: string }>('account', {}).session || 'guest');
+  return 'garage-' + (garageOwner === null ? 'guest' : 'customer-' + garageOwner);
 }
 function vehicles() {
   return readStore<Vehicle[]>(garageKey(), []);
@@ -60,46 +66,3 @@ export const garage = {
     return ['هیوندای', 'کیا'].includes(product.brand) ? 'no' : 'unknown';
   },
 };
-
-type PreviewUser = {
-  fname: string;
-  lname: string;
-  mobile: string;
-  email: string;
-  [key: string]: unknown;
-};
-type PreviewDatabase = { v: 1; session: string | null; users: Record<string, PreviewUser> };
-export function hasPreviewAccount(mobile: string) {
-  return !!readStore<PreviewDatabase>('account', { v: 1, session: null, users: {} }).users[mobile];
-}
-export function registerPreview(user: PreviewUser) {
-  const db = readStore<PreviewDatabase>('account', { v: 1, session: null, users: {} });
-  if (db.users[user.mobile]) return false;
-  const now = Date.now();
-  db.users[user.mobile] = {
-    ...user,
-    nid: '',
-    birth: null,
-    gender: '',
-    role: '',
-    joined: now,
-    lastLogin: now,
-    prefs: { smsOrder: true, smsOffer: true, emailNews: !!user.email, stock: true },
-    legal: null,
-    addresses: [],
-    orders: [],
-    reviews: [],
-    vins: {},
-    notify: [],
-  };
-  db.session = user.mobile;
-  writeStore('account', db);
-  return true;
-}
-
-export function signInPreview(mobile: string) {
-  const db = readStore<PreviewDatabase>('account', { v: 1, session: null, users: {} });
-  db.session = db.users[mobile] ? mobile : null;
-  if (db.session) db.users[db.session].lastLogin = Date.now();
-  writeStore('account', db);
-}

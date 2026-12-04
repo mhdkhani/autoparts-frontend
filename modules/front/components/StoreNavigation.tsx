@@ -6,7 +6,9 @@ import { useEffect, useRef, useState, type Ref } from 'react';
 import { categories, products, vehicles } from '../home/catalog';
 import { useOptionalShop } from '../home/Shop';
 import { accountPath } from '../account/accountRoutes';
-import { garage, readStore } from '../account/previewStore';
+import { LoginButton } from '../account/AccountForm';
+import { useCustomerSession } from '../account/useCustomerSession';
+import { garage } from '../account/previewStore';
 
 const icons = {
   car: (
@@ -111,19 +113,16 @@ export function StoreNavigation({
   const [trim, setTrim] = useState('');
   const [vehicle, setVehicle] = useState('');
   const [storedCount, setStoredCount] = useState(0);
-  const [session, setSession] = useState(false);
   const activeVehicle = vehicleLabel ?? vehicle;
-  const signedIn = suppliedSession ?? session;
+  const signedIn = useCustomerSession(suppliedSession);
   const vehicleCount = suppliedVehicleCount ?? storedCount;
   const cartCount = suppliedCartCount ?? shop?.cartCount ?? 0;
-  const profilePath = signedIn ? '/account' : '/login';
 
   useEffect(() => {
     function sync() {
       const active = garage.active();
       setVehicle(active ? garage.label(active) : '');
       setStoredCount(garage.list().length);
-      setSession(Boolean(readStore<{ session?: string }>('account', {}).session));
     }
     sync();
     window.addEventListener('cartopart:garage', sync);
@@ -174,6 +173,23 @@ export function StoreNavigation({
       setTrim(active?.trim ?? '');
     }
     setPanel((current) => (current === next ? null : next));
+  }
+
+  function profile(mobile = false) {
+    const content = mobile ? <>{icons.dockUser}<span>حساب من</span></> : icons.user;
+    const action = mobile ? undefined : 'profile';
+    return signedIn ? (
+      <Link href="/account" className={mobile ? undefined : 'ah-signed'} data-header-action={action}
+        aria-label={mobile ? undefined : 'حساب کاربری'} aria-current={pathname === '/account' ? 'page' : undefined}>
+        {content}
+      </Link>
+    ) : (
+      <LoginButton data-header-action={action}
+        aria-label={mobile ? 'حساب من، ورود یا ثبت‌نام' : 'ورود یا ثبت‌نام'}
+        onClick={() => setPanel(null)}>
+        {content}
+      </LoginButton>
+    );
   }
 
   const menu = (mobile = false) => (
@@ -362,14 +378,7 @@ export function StoreNavigation({
           )}
         </div>
         <div className="ah-tools" aria-label="ابزارهای کاربری">
-          <Link
-            className={signedIn ? 'ah-signed' : undefined}
-            data-header-action="profile"
-            href={profilePath}
-            aria-label={signedIn ? 'حساب کاربری' : 'ورود یا ثبت‌نام'}
-          >
-            {icons.user}
-          </Link>
+          {profile()}
           <Link href={accountPath('vehicles')} aria-label="خودروهای من" className="ah-garage">
             {icons.garage}
             {vehicleCount > 0 && <span>{vehicleCount.toLocaleString('fa-IR')}</span>}
@@ -520,9 +529,7 @@ export function StoreNavigation({
         <Link className="ah-dock-home" href={homePage ? '#hero' : '/'} aria-current={homePage ? 'page' : undefined}>
           <i>{icons.dockHome}</i><span>خانه</span>
         </Link>
-        <Link href={profilePath} aria-current={pathname === '/account' ? 'page' : undefined}>
-          {icons.dockUser}<span>حساب من</span>
-        </Link>
+        {profile(true)}
         {shop ? (
           <button type="button" onClick={() => { setPanel(null); shop.open({ kind: 'cart' }); }}>
             {icons.dockCart}<span>سبد خرید</span>

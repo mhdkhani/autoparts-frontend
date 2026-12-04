@@ -8,6 +8,8 @@ import { accountPath, matchAccountRoute, type AccountRoute } from './accountRout
 import { products } from '../home/catalog';
 import { AccountShell } from './AccountShell';
 import { AccountGlyph as Icon, type Glyph } from './AccountGlyph';
+import type { AccountCustomer } from './session';
+import { watchCustomerSession } from './useCustomerSession';
 import { mountAccount } from './accountDetails';
 import './account.css';
 import './account-theme.css';
@@ -58,6 +60,49 @@ function Box({ title, action, children }: { title: string; action?: ReactNode; c
     </section>
   );
 }
+function CustomerProfile({ customer }: { customer: AccountCustomer }) {
+  const unknown = 'ثبت نشده';
+  const date = (value: string | null | undefined, dateOnly = false) => {
+    if (!value) return unknown;
+    return new Intl.DateTimeFormat('fa-IR', {
+      dateStyle: 'long',
+      timeStyle: dateOnly ? undefined : 'short',
+      timeZone: dateOnly ? 'UTC' : 'Asia/Tehran',
+    }).format(new Date(value));
+  };
+  const method = { password: 'رمز عبور', otp: 'کد یک‌بارمصرف' };
+  const row = (label: string, value: string | null, dir?: 'ltr') => (
+    <div className="cpa-prow">
+      <div className="k"><small>{label}</small><b><bdi dir={value ? dir : undefined}>{value || unknown}</bdi></b></div>
+    </div>
+  );
+  return <>
+    <Link className="cpa-back" href={accountPath('dashboard')}><span aria-hidden="true">‹</span> حساب کاربری</Link>
+    <div className="cpa-head"><h1 tabIndex={-1}>اطلاعات حساب</h1></div>
+    <Box title="اطلاعات شخصی">
+      <div className="cpa-box-b">
+        {row('نام', customer.firstName)}
+        {row('نام خانوادگی', customer.lastName)}
+        {row('تاریخ تولد', date(customer.birthDate, true))}
+      </div>
+    </Box>
+    <Box title="اطلاعات تماس">
+      <div className="cpa-box-b">
+        {row('شماره موبایل', customer.mobile, 'ltr')}
+        {row('ایمیل', customer.email, 'ltr')}
+      </div>
+    </Box>
+    <Box title="امنیت و ورود">
+      <div className="cpa-box-b">
+        {row('روش ورود', customer.methodLogin ? method[customer.methodLogin] : null)}
+        {row('تأیید شماره موبایل', customer.mobileVerifiedAt ? date(customer.mobileVerifiedAt) : 'تأیید نشده')}
+        {row('تاریخ عضویت', date(customer.createdAt))}
+        {row('آخرین ورود', date(customer.lastLoginAt))}
+      </div>
+    </Box>
+  </>;
+}
+
 const stats: [keyof Counts, string, Glyph, string][] = [
   ['orders', 'cur', 'box', 'سفارش جاری'],
   ['done', 'done', 'check', 'تحویل‌شده'],
@@ -101,7 +146,7 @@ function Overview({ data, controls }: { data: Snapshot; controls: Controls }) {
               <i style={{ width: data.pct + '%' }} />
             </div>
             {data.pct < 100 ? (
-              <Link href={accountPath('profile')}>تکمیل اطلاعات برای فاکتور و ارسال سریع‌تر ←</Link>
+              <Link href={accountPath('profile')}>مشاهدهٔ اطلاعات حساب ←</Link>
             ) : (
               <span className="cpa-help">اطلاعات حساب شما کامل است.</span>
             )}
@@ -275,13 +320,18 @@ function Overview({ data, controls }: { data: Snapshot; controls: Controls }) {
   );
 }
 
-export function Dashboard({ section, code = '' }: AccountRoute) {
+export function Dashboard({ section, code = '', customer }: AccountRoute & { customer: AccountCustomer }) {
   const router = useRouter();
   const [data, setData] = useState<Snapshot | null>(null);
   const [notice, setNotice] = useState('');
   const panel = useRef<HTMLDivElement>(null),
     dialog = useRef<HTMLDialogElement>(null),
     controls = useRef<Controls | null>(null);
+  useEffect(() => watchCustomerSession(id => {
+    if (id === null) window.location.replace('/');
+    else if (id !== customer.id) window.location.reload();
+  }, false), [customer.id]);
+
   useEffect(() => {
     if (section === 'dashboard' && /^#account(?:\/|$)/.test(window.location.hash)) {
       const fragment = window.location.hash.slice('#account'.length).replace(/^\/|\/$/g, '');
@@ -299,7 +349,7 @@ export function Dashboard({ section, code = '' }: AccountRoute) {
       window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
     }
     let timer: number;
-    controls.current = mountAccount(section, code, router.push, panel.current, dialog.current, setData, (message: string) => {
+    controls.current = mountAccount(customer, section, code, router.push, panel.current, dialog.current, setData, (message: string) => {
       setNotice(message);
       window.clearTimeout(timer);
       timer = window.setTimeout(() => setNotice(''), 2600);
@@ -308,7 +358,7 @@ export function Dashboard({ section, code = '' }: AccountRoute) {
       controls.current?.dispose();
       window.clearTimeout(timer);
     };
-  }, [section, code, router]);
+  }, [customer, section, code, router]);
   const crumbs = data?.crumbs.slice(0, -1).map((item) => (
     <Fragment key={item.t}>
       {item.href ? <Link href={item.href}>{item.t}</Link> : item.t}
@@ -318,7 +368,7 @@ export function Dashboard({ section, code = '' }: AccountRoute) {
   return (
     <AccountShell
       signedIn
-      title={data?.crumbs.at(-1)?.t || 'حساب کاربری'}
+      title={data?.crumbs.at(-1)?.t || (section === 'profile' ? 'اطلاعات حساب' : 'حساب کاربری')}
       vehicleLabel={data?.vehicle}
       vehicleCount={data?.counts.vehicles}
       breadcrumbs={crumbs}
@@ -331,7 +381,8 @@ export function Dashboard({ section, code = '' }: AccountRoute) {
               {data?.key === 'dashboard' && controls.current && (
                 <Overview data={data} controls={controls.current} />
               )}
-              <div className="cpa-detail-view" ref={panel} hidden={!data || data.key === 'dashboard'} />
+              {section === 'profile' && <CustomerProfile customer={customer} />}
+              <div className="cpa-detail-view" ref={panel} hidden={!data || section === 'dashboard' || section === 'profile'} />
             </div>
           </div>
         </div>

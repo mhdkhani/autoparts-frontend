@@ -14,6 +14,22 @@ export type AdminUser = {
   role: { id: number; name: string };
 };
 
+export type CustomerListItem = {
+  id: number;
+  firstName: string | null;
+  lastName: string | null;
+  mobile: string;
+};
+
+export type CustomerDetail = CustomerListItem & {
+  methodLogin: 'password' | 'otp' | null;
+  hasPassword: boolean;
+  email: string | null;
+  birthDate: string | null;
+  nationalId: string | null;
+  gender: 'female' | 'male' | 'undisclosed' | null;
+};
+
 export type AdminRole = {
   id: number;
   name: string;

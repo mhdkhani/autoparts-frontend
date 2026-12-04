@@ -25,6 +25,7 @@ export const INVENTORY_LIST = '/admin/catalog/inventory';
 
 export const REVIEWS_HREF = '/admin/catalog/reviews';
 
+export const CUSTOMERS_HREF = '/admin/customers';
 export const TICKETS_HREF = '/admin/tickets';
 
 export const NAV = [
@@ -56,7 +57,19 @@ export const NAV = [
       { items: [{ href: REVIEWS_HREF, label: 'نظرات محصولات', acl: 'catalog.reviews' }] },
     ],
   },
-  { href: TICKETS_HREF, label: 'تیکت‌ها', icon: 'empty', acl: 'support.tickets' },
+  {
+    key: 'customers',
+    label: 'مشتریان',
+    icon: 'customers',
+    sections: [
+      {
+        items: [
+          { href: CUSTOMERS_HREF, label: 'لیست مشتریان', acl: 'customers.manage' },
+          { href: TICKETS_HREF, label: 'تیکت‌ها', acl: 'support.tickets' },
+        ],
+      },
+    ],
+  },
   {
     key: 'site',
     label: 'سایت',
