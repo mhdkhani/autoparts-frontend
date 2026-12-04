@@ -1,10 +1,10 @@
 'use client';
 
-import Link from 'next/link';
+import Link, { useLinkStatus } from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NAV, NAV_TOGGLE_ID, hasAccess, isNavGroup, type Access, type NavEntry } from '@admin/lib/nav';
-import { cx, Icon } from './ui';
+import { cx, Icon } from './ui/base';
 import styles from './AdminShell.module.css';
 
 // Sidebar. The menu and each item's acl live in lib/nav.ts; items this admin may not open are hidden
@@ -14,8 +14,24 @@ function isActive(href: string, pathname: string) {
   return href === '/admin' ? pathname === '/admin' : pathname === href || pathname.startsWith(href + '/');
 }
 
+function closeDrawer() {
+  const toggle = document.getElementById(NAV_TOGGLE_ID) as HTMLInputElement | null;
+  if (toggle) toggle.checked = false;
+}
+
+function LinkLabel({ children }: { children: string }) {
+  const { pending } = useLinkStatus();
+  return <>
+    <span className={styles.linkLabel}>{children}</span>
+    {pending && <span className={styles.pending} aria-hidden />}
+  </>;
+}
+
 export default function AdminNav({ access }: { access: Access }) {
   const pathname = usePathname();
+  const [initialPath] = useState(pathname);
+  const previousPath = useRef(pathname);
+  const nav = useRef<HTMLElement>(null);
 
   // what this admin may see (empty sections / groups disappear)
   const entries = (NAV as readonly NavEntry[]).flatMap<NavEntry>((e) => {
@@ -26,52 +42,49 @@ export default function AdminNav({ access }: { access: Access }) {
     return sections.length ? [{ ...e, sections }] : [];
   });
 
-  const groupHasActive = (key: string) =>
-    entries.some(
-      (e) => isNavGroup(e) && e.key === key && e.sections.some((s) => s.items.some((i) => isActive(i.href, pathname))),
-    );
-
-  // a group starts open when the current page is inside it
-  const [open, setOpen] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(entries.filter(isNavGroup).map((g) => [g.key, groupHasActive(g.key)])),
-  );
-
   useEffect(() => {
-    // small screens: close the slide-in sidebar after navigating, and open the new page's group
-    const toggle = document.getElementById(NAV_TOGGLE_ID) as HTMLInputElement | null;
-    if (toggle) toggle.checked = false;
-    const active = entries.find((e) => isNavGroup(e) && groupHasActive(e.key));
-    if (active && isNavGroup(active)) setOpen((o) => (o[active.key] ? o : { ...o, [active.key]: true }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Also cover back/forward and navigation from outside the sidebar.
+    // On hydration the user may already have opened the drawer or a native disclosure.
+    if (previousPath.current === pathname) return;
+    previousPath.current = pathname;
+    closeDrawer();
+    const activeGroup = nav.current?.querySelector('[aria-current="page"]')?.closest('details');
+    if (activeGroup) activeGroup.open = true;
   }, [pathname]);
 
   return (
-    <nav className={styles.nav}>
+    <nav ref={nav} className={styles.nav}>
       {entries.map((e) => {
         if (!isNavGroup(e)) {
           return (
-            <Link key={e.href} href={e.href} className={cx(styles.link, isActive(e.href, pathname) && styles.active)}>
+            <Link key={e.href} href={e.href} onNavigate={closeDrawer}
+              aria-current={isActive(e.href, pathname) ? 'page' : undefined}
+              className={cx(styles.link, isActive(e.href, pathname) && styles.active)}>
               <Icon name={e.icon} />
-              <span className={styles.linkLabel}>{e.label}</span>
+              <LinkLabel>{e.label}</LinkLabel>
             </Link>
           );
         }
-        const expanded = open[e.key] ?? false;
+        const hasActiveItem = (path: string) => e.sections.some(s => s.items.some(i => isActive(i.href, path)));
+        const activeClass = hasActiveItem(pathname) && styles.groupActive;
+        const landing = e.linkToFirstItem ? e.sections[0].items[0] : null;
         return (
-          <div key={e.key}>
-            <button
-              type="button"
-              className={cx(styles.link, styles.groupToggle, groupHasActive(e.key) && styles.groupActive)}
-              aria-expanded={expanded}
-              onClick={() => setOpen((o) => ({ ...o, [e.key]: !expanded }))}
-            >
-              <Icon name={e.icon} />
-              <span className={styles.linkLabel}>{e.label}</span>
-              <span className={cx(styles.chevron, expanded && styles.chevronOpen)} aria-hidden>
-                ‹
-              </span>
-            </button>
-            {expanded && (
+          <div key={e.key} className={landing ? styles.splitGroup : undefined}>
+            {landing && (
+              <Link href={landing.href} onNavigate={closeDrawer} className={cx(styles.link, styles.landing, activeClass)}>
+                <Icon name={e.icon} />
+                <LinkLabel>{e.label}</LinkLabel>
+              </Link>
+            )}
+            <details open={hasActiveItem(initialPath)} suppressHydrationWarning>
+              <summary className={cx(styles.link, styles.groupToggle, activeClass)}
+                aria-label={landing ? 'زیرمنوی ' + e.label : undefined}>
+                {!landing && <>
+                  <Icon name={e.icon} />
+                  <span className={styles.linkLabel}>{e.label}</span>
+                </>}
+                <span className={styles.chevron} aria-hidden>‹</span>
+              </summary>
               <div className={styles.groupBody}>
                 {e.sections.map((s, n) => (
                   <div key={s.title ?? n}>
@@ -80,15 +93,17 @@ export default function AdminNav({ access }: { access: Access }) {
                       <Link
                         key={i.href}
                         href={i.href}
+                        onNavigate={closeDrawer}
+                        aria-current={isActive(i.href, pathname) ? 'page' : undefined}
                         className={cx(styles.subLink, isActive(i.href, pathname) && styles.active)}
                       >
-                        <span className={styles.linkLabel}>{i.label}</span>
+                        <LinkLabel>{i.label}</LinkLabel>
                       </Link>
                     ))}
                   </div>
                 ))}
               </div>
-            )}
+            </details>
           </div>
         );
       })}

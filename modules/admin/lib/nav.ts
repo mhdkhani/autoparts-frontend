@@ -17,7 +17,13 @@ export type NavLink = {
   readonly acl: Acl;
 };
 export type NavSection = { readonly title?: string; readonly items: readonly NavLink[] };
-export type NavGroup = { readonly key: string; readonly label: string; readonly icon: IconName; readonly sections: readonly NavSection[] };
+export type NavGroup = {
+  readonly key: string;
+  readonly label: string;
+  readonly icon: IconName;
+  readonly linkToFirstItem?: boolean;
+  readonly sections: readonly NavSection[];
+};
 export type NavTop = NavLink & { readonly icon: IconName };
 export type NavEntry = NavTop | NavGroup;
 
@@ -61,6 +67,7 @@ export const NAV = [
     key: 'customers',
     label: 'مشتریان',
     icon: 'customers',
+    linkToFirstItem: true,
     sections: [
       {
         items: [

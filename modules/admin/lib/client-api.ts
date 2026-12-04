@@ -4,7 +4,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { useConfirm, useToast, type ConfirmOptions } from '@admin/components/ui';
+import { useConfirm, useToast, type ConfirmOptions } from '@admin/components/ui/UiProvider';
 
 /** Base path of the panel's API proxy. */
 export const ADMIN_API = '/admin/api';

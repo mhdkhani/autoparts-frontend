@@ -39,4 +39,11 @@ export async function middleware(req: NextRequest) {
   return NextResponse.redirect(login);
 }
 
-export const config = { runtime: 'nodejs', matcher: ['/admin', '/admin/:path*', '/product/:urlKey'] };
+export const config = {
+  runtime: 'nodejs',
+  matcher: [
+    // The panel layout and API verify the JWT. Only a missing cookie needs this redirect.
+    { source: '/admin/:path*', missing: [{ type: 'cookie', key: 'ap_admin' }] },
+    '/product/:urlKey',
+  ],
+};

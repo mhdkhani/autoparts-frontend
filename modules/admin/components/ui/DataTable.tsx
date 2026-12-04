@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Fragment, type ReactNode } from 'react';
 import { Button, cx, EmptyState, Icon } from './base';
-import { Input, Select } from './form';
+import { Input, Select } from './inputs';
 import css from './ui.module.css';
 
 // List-page table (server component). Search, sort and page live in the URL (?q=…&sort=name&dir=desc&page=2):
@@ -176,7 +176,7 @@ export function DataTable<T>({
                   return (
                     <td key={c.key} dir={c.ltr ? 'ltr' : undefined} className={c.wrap ? css.wrap : undefined}>
                       {c.link ? (
-                        <Link href={c.link(row)} className={css.rowLink}>
+                        <Link href={c.link(row)} prefetch={false} className={css.rowLink}>
                           {content}
                         </Link>
                       ) : (

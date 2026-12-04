@@ -6,10 +6,9 @@ import type {
   FieldsetHTMLAttributes,
   InputHTMLAttributes,
   ReactNode,
-  SelectHTMLAttributes,
-  TextareaHTMLAttributes,
 } from 'react';
 import { Button, cx } from './base';
+import { Input, Select, Textarea } from './inputs';
 import css from './ui.module.css';
 
 // Form building blocks. Plain elements styled by the kit — they take every normal prop (value, onChange, …).
@@ -44,20 +43,6 @@ export function Field({
       {error ? <span className={css.fieldError}>{error}</span> : hint && <span className={css.hint}>{hint}</span>}
     </div>
   );
-}
-
-type Ltr = { /** left-to-right input (emails, usernames, numbers, URLs) */ ltr?: boolean };
-
-export function Input({ ltr, className, ...props }: InputHTMLAttributes<HTMLInputElement> & Ltr) {
-  return <input dir={ltr ? 'ltr' : undefined} {...props} className={cx(css.input, className)} />;
-}
-
-export function Textarea({ ltr, className, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement> & Ltr) {
-  return <textarea dir={ltr ? 'ltr' : undefined} {...props} className={cx(css.input, className)} />;
-}
-
-export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select {...props} className={cx(css.input, className)} />;
 }
 
 /** Checkbox with its label (and an optional hint line under the label). */

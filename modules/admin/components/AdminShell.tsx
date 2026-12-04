@@ -2,7 +2,8 @@ import type { AdminSession } from '@admin/lib/auth';
 import { NAV_TOGGLE_ID } from '@admin/lib/nav';
 import AdminNav from './AdminNav';
 import LogoutButton from './LogoutButton';
-import { Icon, StatusBadge, UiProvider } from './ui';
+import { Icon, StatusBadge } from './ui/base';
+import { UiProvider } from './ui/UiProvider';
 import styles from './AdminShell.module.css';
 
 export default function AdminShell({
@@ -23,6 +24,7 @@ export default function AdminShell({
       </aside>
       <label htmlFor={NAV_TOGGLE_ID} className={styles.backdrop} aria-hidden />
       <div className={styles.main}>
+        <span className={styles.mobileLoading} role="status">در حال بارگذاری…</span>
         <header className={styles.header}>
           <div className={styles.headerStart}>
             <label htmlFor={NAV_TOGGLE_ID} className={styles.menuButton} title="منو">

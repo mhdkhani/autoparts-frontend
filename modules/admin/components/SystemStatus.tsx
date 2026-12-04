@@ -1,6 +1,6 @@
 import { backendFetch } from '@shared/backend';
 import { adminToken } from '@admin/lib/auth';
-import { Card } from './ui';
+import { Card } from './ui/base';
 import styles from './SystemStatus.module.css';
 
 type Check = { ok: boolean; detail?: unknown; error?: string; ms?: number };

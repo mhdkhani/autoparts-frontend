@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev -H \"$BIND_HOST\"",
+    "dev": "next dev --turbopack -H \"$BIND_HOST\"",
     "prebuild": "npm run check:boundaries",
     "build": "next build",
     "start": "next start",

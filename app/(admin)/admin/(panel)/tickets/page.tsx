@@ -1,6 +1,7 @@
 import Forbidden from '@admin/components/Forbidden';
 import { labelOptions, tones, type Ticket, type TicketOptions } from '@admin/components/tickets/tickets';
-import { Button, Card, DataTable, PageHeader, StatusBadge, filterTableValue, readTableState, type Column, type SearchParams } from '@admin/components/ui';
+import { Button, Card, PageHeader, StatusBadge } from '@admin/components/ui/base';
+import { DataTable, filterTableValue, readTableState, type Column, type SearchParams } from '@admin/components/ui/DataTable';
 import { adminGet } from '@admin/lib/api';
 import { adminPage } from '@admin/lib/auth';
 import { faDate } from '@admin/lib/format';

@@ -1,5 +1,6 @@
 import Forbidden from '@admin/components/Forbidden';
-import { Card, DataTable, PageHeader, readTableState, type Column, type SearchParams } from '@admin/components/ui';
+import { Card, PageHeader } from '@admin/components/ui/base';
+import { DataTable, readTableState, type Column, type SearchParams } from '@admin/components/ui/DataTable';
 import { adminGet } from '@admin/lib/api';
 import { adminPage } from '@admin/lib/auth';
 import { CUSTOMERS_HREF, navLabel } from '@admin/lib/nav';

@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import Forbidden from '@admin/components/Forbidden';
 import SystemStatus from '@admin/components/SystemStatus';
-import { PageHeader } from '@admin/components/ui';
+import { PageHeader } from '@admin/components/ui/base';
 import { adminPage } from '@admin/lib/auth';
 import { navLabel } from '@admin/lib/nav';
 
@@ -13,7 +14,9 @@ export default async function AdminDashboard() {
   return (
     <>
       <PageHeader title={page.title} />
-      <SystemStatus />
+      <Suspense fallback={<p role="status">در حال بررسی وضعیت سرویس‌ها…</p>}>
+        <SystemStatus />
+      </Suspense>
     </>
   );
 }

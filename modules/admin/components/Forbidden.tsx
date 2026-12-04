@@ -1,4 +1,4 @@
-import { Button, Card, EmptyState, PageHeader } from './ui';
+import { Button, Card, EmptyState, PageHeader } from './ui/base';
 
 /** Shown on a panel page the admin's role has no permission for. */
 export default function Forbidden() {

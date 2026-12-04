@@ -1,6 +1,7 @@
 // Server-side only (route handlers, server components / layouts): the admin's token and session.
 import { cache } from 'react';
 import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
 import { backendFetch } from '@shared/backend';
 import { hasAccess, navCrumbs, navItem, type NavHref, type Permission } from './nav';
 import type { AdminUser } from './types';
@@ -49,7 +50,8 @@ export function can(session: AdminSession | null, permission: Permission): boole
 export async function adminPage(href: NavHref) {
   const hit = navItem(href)!;
   const session = await getAdminSession();
-  if (!session || !hasAccess(hit.item.acl, session)) return null;
+  if (!session) redirect('/admin/login');
+  if (!hasAccess(hit.item.acl, session)) return null;
   return { session, title: hit.item.label, crumbs: navCrumbs(hit), subCrumbs: navCrumbs(hit, true) };
 }
 

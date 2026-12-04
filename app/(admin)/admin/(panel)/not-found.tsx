@@ -1,4 +1,4 @@
-import { Button, Card, EmptyState, PageHeader } from '@admin/components/ui';
+import { Button, Card, EmptyState, PageHeader } from '@admin/components/ui/base';
 
 export default function AdminNotFound() {
   return (
