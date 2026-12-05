@@ -6,12 +6,20 @@ import { useAdminForm } from '@admin/lib/client-api';
 import { CUSTOMERS_HREF } from '@admin/lib/nav';
 import type { CustomerDetail } from '@admin/lib/types';
 import BirthDatePicker from './BirthDatePicker';
+import CustomerAddresses from './CustomerAddresses';
 import styles from './customers.module.css';
-import { Button, Field, Form, FormActions, FormError, Input, Select } from '../ui';
+import { Button, Field, Form, FormActions, FormError, Input, Select, Tabs } from '../ui';
 
 const passwordHint = 'رمز عبور باید ۸ تا ۱۲۸ کاراکتر باشد. حروف انگلیسی، ارقام 0 تا 9 و نمادهای !@#$% مجازند.';
 
 export default function CustomerForm({ customer }: { customer: CustomerDetail }) {
+  return <Tabs tabs={[
+    { key: 'profile', label: 'اطلاعات مشتری', content: <ProfileForm customer={customer} /> },
+    { key: 'addresses', label: 'آدرس‌ها', content: <CustomerAddresses customer={customer} /> },
+  ]} />;
+}
+
+function ProfileForm({ customer }: { customer: CustomerDetail }) {
   const form = useAdminForm(CUSTOMERS_HREF);
   const [methodLogin, setMethodLogin] = useState<string>(customer.methodLogin ?? '');
   const passwordRequired = methodLogin === 'password' && !customer.hasPassword;

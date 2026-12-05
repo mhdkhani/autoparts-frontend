@@ -31,8 +31,16 @@ export const INVENTORY_LIST = '/admin/catalog/inventory';
 
 export const REVIEWS_HREF = '/admin/catalog/reviews';
 
+export const ORDERS_HREF = '/admin/orders';
 export const CUSTOMERS_HREF = '/admin/customers';
 export const TICKETS_HREF = '/admin/tickets';
+
+export const LOCATION_SECTIONS = {
+  regions: { href: '/admin/system/locations/regions', label: 'استان‌ها', singular: 'استان', acl: 'system.regions.view', editAcl: 'system.regions.edit' },
+  cities: { href: '/admin/system/locations/cities', label: 'شهرها', singular: 'شهر', acl: 'system.cities.view', editAcl: 'system.cities.edit' },
+} as const;
+
+export type LocationKind = keyof typeof LOCATION_SECTIONS;
 
 export const NAV = [
   { href: '/admin', label: 'داشبورد', icon: 'dashboard', acl: 'any' },
@@ -55,6 +63,7 @@ export const NAV = [
       },
     ],
   },
+  { href: ORDERS_HREF, label: 'سفارش‌ها', icon: 'empty', acl: 'sales.orders.view' },
   {
     key: 'marketing',
     label: 'مارکتینگ',
@@ -89,6 +98,10 @@ export const NAV = [
           { href: '/admin/system/locked-users', label: 'کاربران قفل‌شده', acl: 'system.users' },
           { href: '/admin/system/roles', label: 'نقش‌های کاربری', acl: 'system.roles' },
         ],
+      },
+      {
+        title: 'تقسیمات کشوری',
+        items: [LOCATION_SECTIONS.regions, LOCATION_SECTIONS.cities],
       },
       {
         title: 'تنظیمات',

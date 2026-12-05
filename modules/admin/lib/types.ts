@@ -21,7 +21,28 @@ export type CustomerListItem = {
   mobile: string;
 };
 
+export type Region = { id: number; name: string };
+export type City = Region & { regionId: number };
+export type AddressOptions = { regions: Region[]; cities: City[] };
+
+export type CustomerAddress = {
+  id: number;
+  customerId: number;
+  title: string;
+  cityId: number;
+  cityName: string | null;
+  cityLabel?: string;
+  regionId: number;
+  regionName: string | null;
+  regionLabel?: string;
+  postalCode: string;
+  street: string;
+  lat: string | null;
+  long: string | null;
+};
+
 export type CustomerDetail = CustomerListItem & {
+  addresses: CustomerAddress[];
   methodLogin: 'password' | 'otp' | null;
   hasPassword: boolean;
   email: string | null;
