@@ -3,7 +3,7 @@
 // and the API never receives a cookie (see app/(admin)/admin/api/[...path]/route.ts).
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { startTransition, useState } from 'react';
 import { useConfirm, useToast, type ConfirmOptions } from '@admin/components/ui/UiProvider';
 
 /** Base path of the panel's API proxy. */
@@ -59,13 +59,13 @@ export function adminUpload(path: string, file: File): Promise<SendResult<{ url:
 }
 
 /**
- * Save / delete flow of a panel form: busy state, the server's error, a success toast, then back to the list.
+ * Save / delete flow of a panel form. Omit listHref to refresh the current editor after saving.
  *   const form = useAdminForm('/admin/system/roles');
  *   form.send('PUT', `/roles/${id}`, body, 'تغییرات نقش ذخیره شد.');
  *   form.send('DELETE', `/roles/${id}`, undefined, 'نقش حذف شد.', { title: 'حذف نقش', message: '…' });  // asks first
  * Client components only (uses React hooks).
  */
-export function useAdminForm(listHref: string) {
+export function useAdminForm(listHref?: string) {
   const router = useRouter();
   const toast = useToast();
   const confirm = useConfirm();
@@ -89,8 +89,11 @@ export function useAdminForm(listHref: string) {
       return;
     }
     toast.success(success);
-    router.push(listHref);
-    router.refresh();
+    startTransition(() => {
+      if (listHref) router.push(listHref);
+      router.refresh();
+      if (!listHref) setBusy('');
+    });
   }
 
   return { busy, error, setError, send };

@@ -1,5 +1,6 @@
 import Forbidden from '@admin/components/Forbidden';
 import { InventoryForm, InventoryHistory } from '@admin/components/catalog/ProductInventory';
+import css from '@admin/components/catalog/catalog.module.css';
 import { PageHeader } from '@admin/components/ui';
 import { adminGet, idParam } from '@admin/lib/api';
 import { adminPage } from '@admin/lib/auth';
@@ -11,8 +12,8 @@ export default async function InventoryDetail({ params }: { params: Promise<{ id
   if (!page) return <Forbidden />;
   const id = idParam((await params).id);
   const inventory = await adminGet<ProductInventory>(`/catalog/inventory/${id}`);
-  return <><PageHeader title={`موجودی · ${inventory.sku}`} crumbs={page.subCrumbs} />
-    <InventoryForm id={id} inventory={inventory} />
+  return <><PageHeader title={<>موجودی · <bdi dir="ltr" className={css.inventorySku}>{inventory.sku}</bdi></>} crumbs={page.subCrumbs} />
+    <InventoryForm key={`${id}:${inventory.history[0]?.id ?? 0}:${inventory.forceOutOfStock}`} id={id} inventory={inventory} />
     <InventoryHistory inventory={inventory} />
   </>;
 }

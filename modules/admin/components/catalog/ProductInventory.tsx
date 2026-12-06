@@ -117,9 +117,9 @@ export function InventoryHistory({ inventory }: { inventory: ProductInventory })
       <DataTable rows={history} total={total} state={historyState} onPage={setHistoryPage} rowKey={r => r.id} empty="تغییری ثبت نشده است." columns={[
         { key: 'createdAt', title: 'زمان', render: r => dateFormat.format(new Date(r.createdAt)) },
         { key: 'warehouse', title: 'انبار' },
-        { key: 'previousOnHand', title: 'تعداد قبلی' },
-        { key: 'onHand', title: 'تعداد جدید' },
-        { key: 'delta', title: 'تغییر', ltr: true, render: r => r.delta > 0 ? `+${r.delta}` : r.delta },
+        { key: 'previousOnHand', title: 'تعداد قبلی', render: r => r.previousOnHand.toLocaleString('fa-IR') },
+        { key: 'onHand', title: 'تعداد جدید', render: r => r.onHand.toLocaleString('fa-IR') },
+        { key: 'delta', title: 'تغییر', render: r => <bdi dir="ltr">{r.delta.toLocaleString('fa-IR', { signDisplay: 'exceptZero' })}</bdi> },
         { key: 'comment', title: 'توضیح', wrap: true },
       ]} />
     </Card>
@@ -127,7 +127,7 @@ export function InventoryHistory({ inventory }: { inventory: ProductInventory })
 }
 
 export function InventoryForm({ id, inventory }: { id: number; inventory: ProductInventory }) {
-  const form = useAdminForm(INVENTORY_LIST);
+  const form = useAdminForm();
   const model = useInventoryAdjustments(inventory);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();

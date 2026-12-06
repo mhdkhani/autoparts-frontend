@@ -113,6 +113,18 @@
 }
 
 /* Inventory management */
+/* Vazirmatn's ss01 displays Persian digits even in editable text and SKU codes. */
+.inventorySku,
+.inventorySummary,
+.inventoryWarehouses,
+.inventoryHistory {
+  font-feature-settings: 'ss01';
+}
+
+.inventoryHistory :is(th, td):nth-child(n + 3):nth-child(-n + 5) {
+  text-align: center;
+}
+
 form.inventoryForm {
   padding: 0;
   border: 0;

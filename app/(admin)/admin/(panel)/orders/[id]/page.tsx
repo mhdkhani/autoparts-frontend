@@ -28,7 +28,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   if (!panel) return <Forbidden />;
   const order = await adminGet<OrderDetail>('/orders/' + idParam((await params).id));
   const { customer, shippingAddress } = order;
-  return <>
+  return <div className={css.orderDetail}>
     <PageHeader title={'سفارش ' + order.id.toLocaleString('fa-IR')} crumbs={panel.subCrumbs}
       subtitle={[orderStatus(order.status), faDate(order.createdAt)].join(' · ')} />
     <div className={css.parties}>
@@ -65,5 +65,5 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         <dt>بدهی باقی‌مانده</dt><dd>{rial(order.dueAmount)}</dd>
       </dl>
     </Card>
-  </>;
+  </div>;
 }

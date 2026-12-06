@@ -4,7 +4,6 @@ import { useState, type FormEvent } from 'react';
 import { useAdminForm } from '@admin/lib/client-api';
 import { categoryTree, type ProductFormDefinition, type ProductChoices, type SimpleProduct, type ProductInventory } from '@admin/lib/types';
 import { Button, Checkbox, Fieldset, Field, FieldTabs, Form, FormActions, FormError, Input, Select, useFieldTabs, type FieldTab } from '../ui';
-import FluidStandards, { useFluidStandards } from './FluidStandards';
 import ProductFitments, { useFitments } from './ProductFitments';
 import ProductNumbers, { useProductNumbers } from './ProductNumbers';
 import { formValue, tabsOf } from './eav-form';
@@ -19,7 +18,6 @@ export default function ProductForm({ choices, eav, product, inventory }: {
 }) {
   const form = useAdminForm(LIST);
   const numberForm = useProductNumbers(product?.partNumbers);
-  const fluids=useFluidStandards(product?.fluidClaims);
   const fitments = useFitments(product?.fitments);
   const [selectedBrand, setSelectedBrand] = useState(product?.brandId ?? 0);
   const stock = useInventoryAdjustments(inventory);
@@ -43,7 +41,6 @@ export default function ProductForm({ choices, eav, product, inventory }: {
     ...tabsOf(eav),
     { key: 'numbers', label: 'شماره‌های فنی', fields: [], content: <ProductNumbers model={numberForm} choices={choices} brandId={selectedBrand} /> },
     { key: 'fitments', label: 'خودروهای سازگار', fields: [], content: <ProductFitments model={fitments} vehicles={choices.vehicles} /> },
-    { key: 'fluids', label: 'استانداردهای سیال', fields: [], content: <FluidStandards mode="product" model={fluids} /> },
   ];
   if (inventory) {
     tabs.push({ key: STOCK_TAB, label: 'موجودی', fields: [], content: <>
@@ -79,7 +76,7 @@ export default function ProductForm({ choices, eav, product, inventory }: {
       return;
     }
     const body = { inventory: result.data,
-      fluidClaims:fluids.payload, fitments: fitments.payload, partNumbers: numberForm.payload(), sku, brandId, categoryIds, countryCode: data.get('country') || null, setId: eav.setId,
+      fitments: fitments.payload, partNumbers: numberForm.payload(), sku, brandId, categoryIds, countryCode: data.get('country') || null, setId: eav.setId,
       values: Object.fromEntries(fields.map(f => [f.code, f.dataType === 'multiselect'
         ? (values[f.code] ? values[f.code].split('\n') : []) : values[f.code]])) };
     await form.send(product ? 'PUT' : 'POST', product ? `/catalog/products/${product.id}` : '/catalog/products', body, 'محصول ذخیره شد.');

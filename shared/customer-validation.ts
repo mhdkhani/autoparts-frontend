@@ -8,6 +8,10 @@ export class CustomerValidation {
     return /^09[0-9]{9}$/.test(this.normalizeDigits(value));
   }
 
+  static isPostalCode(value: string): boolean {
+    return /^[0-9]{10}$/.test(this.normalizeDigits(value));
+  }
+
   static isEmail(value: string): boolean {
     const at = value.lastIndexOf('@');
     if (at < 1 || value.length > 254) return false;
