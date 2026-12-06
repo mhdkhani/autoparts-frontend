@@ -86,7 +86,7 @@ export default function TicketForm({ options, ticket, requestId }: TicketFormPro
     } finally { busy.current = false; setSending(false); }
   }
 
-  return <Form fullWidth onSubmit={submit}>
+  return <Form onSubmit={submit}>
     {ticket && <h2 className={css.formTitle}>{closed ? 'ادامهٔ پیگیری' : 'پاسخ و پیگیری'}</h2>}
     <FormError>{error}</FormError>
     {!ticket && <div className={css.fields}>

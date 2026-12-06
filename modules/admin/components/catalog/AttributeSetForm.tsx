@@ -116,7 +116,7 @@ export default function AttributeSetForm({
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className={css.editor}>
+    <form onSubmit={onSubmit} noValidate>
       <FormError>{form.error}</FormError>
 
       <Card>

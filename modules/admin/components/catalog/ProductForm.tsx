@@ -84,7 +84,7 @@ export default function ProductForm({ choices, eav, product, inventory }: {
         ? (values[f.code] ? values[f.code].split('\n') : []) : values[f.code]])) };
     await form.send(product ? 'PUT' : 'POST', product ? `/catalog/products/${product.id}` : '/catalog/products', body, 'محصول ذخیره شد.');
   }
-  return <Form fullWidth onSubmit={submit}>
+  return <Form onSubmit={submit}>
     <FormError>{form.error}</FormError>
     <FieldTabs collapsible tabs={tabs} active={tab.active} onSelect={tab.setActive} values={values}
       onChange={(code, value) => setValues(old => ({ ...old, [code]: value }))} />

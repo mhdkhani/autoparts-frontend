@@ -3,6 +3,8 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   // Keep the local Next badge from covering the storefront section-navigation control.
   devIndicators: false,
+  // Poll the Docker bind mount so Turbopack can start when host inotify watches run out.
+  watchOptions: { pollIntervalMs: 2000 },
   async headers() {
     // Let nginx deliver the panel shell before slower page data and health checks finish.
     return [{ source: '/admin/:path*', headers: [{ key: 'X-Accel-Buffering', value: 'no' }] }];

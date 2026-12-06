@@ -12,8 +12,6 @@ export const metadata = { title: navLabel(ORDERS_HREF) };
 const columns: Column<OrderRow>[] = [
   { key: 'id', title: 'شماره سفارش', render: row => row.id.toLocaleString('fa-IR'), link: row => ORDERS_HREF + '/' + row.id },
   { key: 'customer', title: 'مشتری', render: row => buyerName(row.customer) },
-  { key: 'items', title: 'اقلام نهایی سبد', wrap: true, render: row => row.items.map(item =>
-    <div key={item.id}>{item.title} × {item.quantity.toLocaleString('fa-IR')}</div>) },
   { key: 'totalAmount', title: 'مبلغ کل', render: row => rial(row.totalAmount) },
   { key: 'status', title: 'وضعیت', render: row => orderStatus(row.status) },
   { key: 'createdAt', title: 'زمان ثبت', render: row => faDate(row.createdAt) },

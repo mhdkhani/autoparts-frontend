@@ -11,14 +11,16 @@ import css from './order.module.css';
 export const metadata = { title: 'جزئیات سفارش' };
 
 const columns: Column<OrderItem>[] = [
-  { key: 'title', title: 'محصول', wrap: true },
-  { key: 'sku', title: 'SKU', ltr: true },
+  { key: 'name', title: 'محصول', wrap: true },
+  { key: 'sku', title: 'SKU', render: item => <bdi dir="ltr">{item.sku}</bdi> },
   { key: 'brand', title: 'برند' },
   { key: 'vehicle', title: 'خودروی انتخابی', wrap: true, render: ({ vehicle }) => vehicle
     ? [vehicle.make, vehicle.model, vehicle.generation, vehicle.trim, vehicle.engine, vehicle.transmission].filter(Boolean).join(' · ') : '—' },
   { key: 'quantity', title: 'تعداد', render: item => item.quantity.toLocaleString('fa-IR') },
-  { key: 'unitPrice', title: 'قیمت واحد', render: item => rial(item.unitPrice) },
-  { key: 'lineTotal', title: 'مبلغ ردیف', render: item => rial(item.lineTotal) },
+  { key: 'listPrice', title: 'قیمت واحد قبل از تخفیف', render: item => rial(item.listPrice) },
+  { key: 'discountAmount', title: 'تخفیف ردیف', render: item => rial(item.discountAmount) },
+  { key: 'taxAmount', title: 'مالیات ردیف', render: item => rial(item.taxAmount) },
+  { key: 'lineTotal', title: 'مبلغ نهایی ردیف', render: item => rial(item.lineTotal) },
 ];
 
 export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
@@ -52,7 +54,16 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
     </div>
     <Card flush title={'اقلام نهایی سبد ' + order.cartId.toLocaleString('fa-IR')}>
       <DataTable columns={columns} rows={order.items} rowKey={item => item.id} empty="این سفارش کالایی ندارد." />
-      <p className={css.total}>مبلغ کل سفارش <strong>{rial(order.totalAmount)}</strong></p>
+    </Card>
+    <Card title="خلاصهٔ مالی سفارش">
+      <dl className={css.amounts}>
+        <dt>هزینهٔ ارسال</dt><dd>{rial(order.shippingAmount)}</dd>
+        <dt>مجموع تخفیف</dt><dd>{rial(order.discountAmount)}</dd>
+        <dt>مبلغ مالیات</dt><dd>{rial(order.taxAmount)}</dd>
+        <dt><strong>مبلغ نهایی سفارش</strong></dt><dd><strong>{rial(order.totalAmount)}</strong></dd>
+        <dt>مبلغ پرداختی</dt><dd>{rial(order.paidAmount)}</dd>
+        <dt>بدهی باقی‌مانده</dt><dd>{rial(order.dueAmount)}</dd>
+      </dl>
     </Card>
   </>;
 }

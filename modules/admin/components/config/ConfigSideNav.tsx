@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { ConfigSectionInfo } from '@admin/lib/types';
 import css from './config.module.css';
 
-/** Side list of the settings page: sections under their category heading (عمومی، سئو، …). */
+/** Settings sections grouped by category (عمومی، سئو، …). */
 export default function ConfigSideNav({ sections, active }: { sections: ConfigSectionInfo[]; active: string }) {
   const categories = [...new Set(sections.map((s) => s.category))];
   return (

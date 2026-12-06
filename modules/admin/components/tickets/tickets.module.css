@@ -1,4 +1,4 @@
-.detail { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(18rem, 1fr); gap: 1rem; align-items: start; }
+.detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: start; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .75rem; }
 .formTitle { margin: 0; font-size: 1rem; }
 .summary, .byline { display: flex; flex-wrap: wrap; align-items: baseline; gap: .45rem 1rem; }
@@ -15,4 +15,3 @@
 .byline time, .change { color: var(--c-muted); font-size: .82rem; }
 .message { margin: .5rem 0; white-space: pre-wrap; line-height: 1.8; }
 .change { margin-block-start: .35rem; }
-@media (max-width: 860px) { .detail { grid-template-columns: minmax(0, 1fr); } }

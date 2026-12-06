@@ -1,19 +1,18 @@
-/* «تنظیمات سایت»: side list of sections + the label | control rows (group cards are ui/Card). */
+/* «تنظیمات سایت»: section navigation and label/control rows. */
 
 .layout {
-  display: flex;
-  gap: 1.5rem;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
 }
 
 .side {
   composes: card from '../ui/ui.module.css';
-  width: 220px;
-  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
   margin-bottom: 0;
-  padding: 0.5rem 0;
-  position: sticky;
-  top: 1rem;
+  padding: 0.5rem;
 }
 
 .category {
@@ -24,7 +23,7 @@
 }
 
 .sectionLink {
-  display: block;
+  display: inline-block;
   padding: 0.5rem 1rem;
   font-size: 0.92rem;
   border-inline-start: 3px solid transparent;
@@ -42,11 +41,6 @@
   font-weight: 600;
 }
 
-.body {
-  flex: 1;
-  min-width: 0;
-}
-
 .fields {
   padding: 0.5rem 1.25rem;
 }
@@ -54,7 +48,7 @@
 /* label column + control column, like a settings sheet */
 .row {
   display: grid;
-  grid-template-columns: 220px minmax(0, 480px);
+  grid-template-columns: 220px minmax(0, 1fr);
   gap: 0.5rem 1.5rem;
   padding: 0.85rem 0;
   border-bottom: 1px dashed var(--c-row);
@@ -89,13 +83,6 @@
 }
 
 @media (max-width: 900px) {
-  .layout {
-    flex-direction: column;
-  }
-  .side {
-    width: 100%;
-    position: static;
-  }
   .row {
     grid-template-columns: 1fr;
   }

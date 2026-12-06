@@ -364,15 +364,11 @@ button.pageLink {
 
 /* ---------- forms ---------- */
 .form {
-  max-width: 560px;
+  width: 100%;
   background: var(--c-surface);
   border: 1px solid var(--c-border);
   border-radius: var(--radius);
   padding: 1.5rem;
-}
-
-.formFullWidth {
-  max-width: none;
 }
 
 .field {

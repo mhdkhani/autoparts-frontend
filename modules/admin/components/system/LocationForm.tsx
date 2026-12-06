@@ -18,7 +18,7 @@ export default function LocationForm({ kind, item, regions }: { kind: LocationKi
     await form.send(item ? 'PUT' : 'POST', '/locations/' + kind + (item ? '/' + item.id : ''),
       { name, ...(city && { regionId: Number(data.get('regionId')) }) }, section.singular + ' ذخیره شد.');
   }
-  return <Form fullWidth onSubmit={submit} noValidate={false}>
+  return <Form onSubmit={submit} noValidate={false}>
     <FormError>{form.error}</FormError>
     <Field label={'نام ' + section.singular} htmlFor="location-name" required>
       <Input id="location-name" name="name" required defaultValue={item?.name ?? ''} />

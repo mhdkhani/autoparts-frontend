@@ -26,10 +26,8 @@ export default async function ConfigSectionPage({ params }: { params: Promise<{ 
       <PageHeader title={page.title} crumbs={page.crumbs} subtitle={`${section.category} › ${section.label}`} />
       <div className={css.layout}>
         <ConfigSideNav sections={sections} active={section.key} />
-        <div className={css.body}>
-          {/* key: a fresh form (and fresh values) for every section */}
-          <ConfigSectionForm key={section.key} section={section} initial={values} />
-        </div>
+        {/* key: a fresh form (and fresh values) for every section */}
+        <ConfigSectionForm key={section.key} section={section} initial={values} />
       </div>
     </>
   );

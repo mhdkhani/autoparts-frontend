@@ -73,7 +73,7 @@ export default function CustomerAddresses({ customer }: { customer: CustomerDeta
     </Card>)}
   </div>;
 
-  return <Form key={editing.id} fullWidth noValidate={false} onSubmit={save}>
+  return <Form key={editing.id} noValidate={false} onSubmit={save}>
     <h2>ویرایش آدرس «{editing.title}»</h2>
     <FormError>{error}</FormError>
     <div className={styles.fields}>

@@ -53,7 +53,7 @@ function ProfileForm({ customer }: { customer: CustomerDetail }) {
   }
 
   return (
-    <Form fullWidth method="post" onSubmit={submit}>
+    <Form method="post" onSubmit={submit}>
       <FormError>{form.error}</FormError>
       <div className={styles.fields}>
         <Field label="شماره موبایل" htmlFor="mobile" required>
