@@ -211,6 +211,17 @@ export type Brand = {
 /** A row of GET /admin/catalog/brands. */
 export type BrandListItem = Pick<Brand, 'id' | 'nameFa' | 'nameEn' | 'aliases' | 'urlKey' | 'originCountryCode' | 'logo'>;
 
+/** A shipping method offered at checkout (GET /admin/shipping/methods). `amount` is an IRR decimal string (rial()). */
+export type ShippingMethod = {
+  id: number;
+  code: string;
+  name: string;
+  amount: `${number}`;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type ProductChoices = {
   vehicles: Vehicle[];
   makes: { name: string }[];

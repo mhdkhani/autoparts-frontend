@@ -32,6 +32,7 @@ export const INVENTORY_LIST = '/admin/catalog/inventory';
 export const REVIEWS_HREF = '/admin/catalog/reviews';
 
 export const ORDERS_HREF = '/admin/orders';
+export const SHIPPING_METHODS_HREF = '/admin/shipping/methods';
 export const CUSTOMERS_HREF = '/admin/customers';
 export const TICKETS_HREF = '/admin/tickets';
 
@@ -64,6 +65,7 @@ export const NAV = [
     ],
   },
   { href: ORDERS_HREF, label: 'سفارش‌ها', icon: 'empty', acl: 'sales.orders.view' },
+  { href: SHIPPING_METHODS_HREF, label: 'روش‌های ارسال', icon: 'shipping', acl: 'sales.shipping.methods' },
   {
     key: 'marketing',
     label: 'مارکتینگ',

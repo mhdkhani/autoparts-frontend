@@ -64,6 +64,14 @@ const ICONS = {
       <path d="M8 11V7a4 4 0 0 1 8 0v4" />
     </>
   ),
+  shipping: (
+    <>
+      <path d="M2.5 7h11v9.5h-11z" />
+      <path d="M13.5 10.5h4.2l3.8 3.8v2.2h-8z" />
+      <circle cx="6.8" cy="18.5" r="1.7" />
+      <circle cx="17.2" cy="18.5" r="1.7" />
+    </>
+  ),
 };
 
 export type IconName = keyof typeof ICONS;
