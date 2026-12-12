@@ -231,6 +231,7 @@ export type ProductChoices = {
   categories: Category[];
 };
 export type SimpleProduct = {
+  gallery: string[];
   fluidClaims: Standard[];
   fitments: Fitment[];
   numberHistory: { raw: string; kind: 'primary' | 'equivalent' | 'reference' | 'supersession' }[];

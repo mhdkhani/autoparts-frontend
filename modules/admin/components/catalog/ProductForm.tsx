@@ -1,9 +1,11 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { useAdminForm } from '@admin/lib/client-api';
+import { useRouter } from 'next/navigation';
+import { adminSend, adminUpload, useAdminForm } from '@admin/lib/client-api';
 import { categoryTree, type ProductFormDefinition, type ProductChoices, type SimpleProduct, type ProductInventory } from '@admin/lib/types';
 import { Button, Checkbox, Fieldset, Field, FieldTabs, Form, FormActions, FormError, Input, Select, useFieldTabs, type FieldTab } from '../ui';
+import { useConfirm } from '../ui/UiProvider';
 import ProductFitments, { useFitments } from './ProductFitments';
 import ProductNumbers from './ProductNumbers';
 import { formValue, tabsOf } from './eav-form';
@@ -17,6 +19,83 @@ export default function ProductForm({ choices, eav, product, inventory }: {
   choices: ProductChoices; eav: ProductFormDefinition; product?: SimpleProduct; inventory?: ProductInventory;
 }) {
   const form = useAdminForm(LIST);
+  const router = useRouter();
+  const confirm = useConfirm();
+  const [gallery, setGallery] = useState(product?.gallery ?? []);
+  const [pendingImages, setPendingImages] = useState<File[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const [createdId, setCreatedId] = useState<number>();
+  const [galleryError, setGalleryError] = useState('');
+  async function uploadImages(id: number, files: File[]) {
+    for (const [index, file] of files.entries()) {
+      const result = await adminUpload(`/catalog/products/${id}/gallery`, file);
+      if (!result.ok) {
+        setGalleryError(`${file.name} — ${result.error}`);
+        setPendingImages(files.slice(index));
+        return false;
+      }
+      setGallery(previous => [...previous, result.data.url]);
+    }
+    setPendingImages([]);
+    return true;
+  }
+  async function sendImages(id: number, files: File[]) {
+    setUploading(true);
+    setGalleryError('');
+    try {
+      if (await uploadImages(id, files) && !product) {
+        router.replace(`${LIST}/${id}`);
+        router.refresh();
+      }
+    } finally {
+      setUploading(false);
+    }
+  }
+  async function deleteImage(path: string) {
+    const id = product?.id ?? createdId;
+    if (!id || !await confirm({ title: 'حذف تصویر', message: 'این تصویر از گالری و سرور حذف شود؟', danger: true })) return;
+    setUploading(true);
+    setGalleryError('');
+    try {
+      const result = await adminSend('DELETE', `/catalog/products/${id}/gallery?path=${encodeURIComponent(path)}`);
+      if (result.ok) setGallery(images => images.filter(image => image !== path));
+      else setGalleryError(result.error);
+    } finally {
+      setUploading(false);
+    }
+  }
+  const galleryFields = <>
+    <Field label="افزودن تصاویر" htmlFor="gallery-files" hint="JPG، JPEG یا PNG، حداکثر ۲ مگابایت برای هر تصویر">
+      <input id="gallery-files" type="file" multiple accept=".jpg,.jpeg,.png" disabled={uploading || !!form.busy || (!!pendingImages.length && !!product)}
+        onChange={async event => {
+          const files = Array.from(event.currentTarget.files ?? []);
+          event.currentTarget.value = '';
+          if (!files.length) return;
+          setGalleryError('');
+          if (files.some(file => !/\.(?:jpe?g|png)$/i.test(file.name) || file.size > 2 * 1024 * 1024)) {
+            setGalleryError('تصویر JPG، JPEG یا PNG با حجم حداکثر ۲ مگابایت انتخاب کنید.');
+            return;
+          }
+          if (product || createdId) await sendImages(product?.id ?? createdId!, [...pendingImages, ...files]);
+          else setPendingImages(previous => [...previous, ...files]);
+        }} />
+    </Field>
+    <FormError>{galleryError}</FormError>
+    {!!pendingImages.length && <div>
+      <p>{product || createdId ? 'در انتظار آپلود' : 'همراه با ذخیرهٔ محصول آپلود می‌شوند'}</p>
+      <ul>{pendingImages.map((file, i) => <li key={i}>{file.name}</li>)}</ul>
+      {(product || createdId) && <Button type="button" disabled={uploading}
+        onClick={() => sendImages(product?.id ?? createdId!, pendingImages)}>تلاش دوباره</Button>}
+      <Button type="button" disabled={uploading} onClick={() => { setPendingImages([]); setGalleryError(''); }}>لغو انتخاب</Button>
+    </div>}
+    {uploading && <p role="status">در حال ذخیرهٔ تصاویر…</p>}
+    {gallery.map((path, i) => <div key={path} style={{ display: 'inline-flex', flexDirection: 'column', marginInlineEnd: 8 }}>
+      <a href={path} target="_blank" rel="noreferrer">
+      <img src={path} alt={`تصویر ${i + 1} محصول`} width={128} height={128} style={{ objectFit: 'contain' }} />
+      </a>
+      <Button type="button" variant="danger" disabled={uploading || !!form.busy} onClick={() => deleteImage(path)}>حذف تصویر {i + 1}</Button>
+    </div>)}
+  </>;
   const [equivalents, setEquivalents] = useState<string[]>([]);
   const fitments = useFitments(product?.fitments);
   const [selectedBrand, setSelectedBrand] = useState(product?.brandId ?? 0);
@@ -39,6 +118,7 @@ export default function ProductForm({ choices, eav, product, inventory }: {
         </Select></Field>
     </> },
     ...tabsOf(eav),
+    { key: 'gallery', label: 'گالری تصاویر', fields: [], content: galleryFields },
     { key: 'numbers', label: 'معادل‌ها و تاریخچهٔ شماره فنی', fields: [], content: <ProductNumbers history={product?.numberHistory ?? []} current={String(product?.values.product_part_number ?? '')} pending={equivalents} onChange={setEquivalents} /> },
     { key: 'fitments', label: 'خودروهای سازگار', fields: [], content: <ProductFitments model={fitments} vehicles={choices.vehicles} /> },
   ];
@@ -54,6 +134,7 @@ export default function ProductForm({ choices, eav, product, inventory }: {
     [f.code, product ? formValue(f, product.values[f.code]) : f.defaultValue ?? ''])));
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (uploading || createdId || form.busy || (product && pendingImages.length)) return;
     const data = new FormData(e.currentTarget);
     const sku = String(data.get('sku') ?? '').trim();
     const brandId = Number(data.get('brand'));
@@ -80,12 +161,30 @@ export default function ProductForm({ choices, eav, product, inventory }: {
       values: Object.fromEntries(fields.filter(f => f.code !== 'product_part_number' || !product ||
         values[f.code] !== formValue(f, product.values[f.code])).map(f => [f.code, f.dataType === 'multiselect'
         ? (values[f.code] ? values[f.code].split('\n') : []) : values[f.code]])) };
+    if (!product && pendingImages.length) {
+      setUploading(true);
+      form.setError('');
+      try {
+        const result = await adminSend<{ product: SimpleProduct }>('POST', '/catalog/products', body);
+        if (!result.ok) { form.setError(result.error); return; }
+        setCreatedId(result.data.product.id);
+        await sendImages(result.data.product.id, pendingImages);
+      } finally {
+        setUploading(false);
+      }
+      return;
+    }
     await form.send(product ? 'PUT' : 'POST', product ? `/catalog/products/${product.id}` : '/catalog/products', body, 'محصول ذخیره شد.');
   }
+  if (createdId) return <section>
+    <p>محصول ذخیره شد.</p>
+    {galleryFields}
+    <Button href={`${LIST}/${createdId}`}>ویرایش محصول</Button>
+  </section>;
   return <Form onSubmit={submit}>
     <FormError>{form.error}</FormError>
     <FieldTabs collapsible tabs={tabs} active={tab.active} onSelect={tab.setActive} values={values}
       onChange={(code, value) => setValues(old => ({ ...old, [code]: value }))} />
-    <FormActions><Button type="submit" variant="primary" disabled={Boolean(form.busy)}>ذخیره محصول</Button><Button href={LIST}>انصراف</Button></FormActions>
+    <FormActions><Button type="submit" variant="primary" disabled={Boolean(form.busy) || uploading || (!!product && !!pendingImages.length)}>ذخیره محصول</Button><Button href={LIST}>انصراف</Button></FormActions>
   </Form>;
 }
