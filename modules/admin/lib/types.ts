@@ -233,6 +233,7 @@ export type ProductChoices = {
 export type SimpleProduct = {
   fluidClaims: Standard[];
   fitments: Fitment[];
+  numberHistory: { raw: string; kind: 'primary' | 'equivalent' | 'reference' | 'supersession' }[];
   partNumbers: ProductNumbers;
   id: number; sku: string; setId: number; brandId: number; categoryIds: number[];
   countryCode: string | null; values: EavValues;

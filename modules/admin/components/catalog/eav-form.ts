@@ -12,7 +12,7 @@ function fieldOf(f: EavField): FieldSpec {
       return { type: 'textarea', maxLength: f.validation.maxLength };
     case 'text':
     case 'image':
-      return { type: f.dataType, maxLength: f.validation.maxLength, ltr: Boolean(f.validation.pattern) };
+      return { type: f.dataType, maxLength: f.validation.maxLength, ltr: f.code === 'product_part_number' || Boolean(f.validation.pattern) };
     case 'boolean':
       if (f.code === 'is_active' && f.isRequired) return { type: 'boolean' };
       return { type: 'select', placeholder: '— انتخاب نشده —', options: [{ value: '1', label: 'بله' }, { value: '0', label: 'خیر' }] };

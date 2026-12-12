@@ -5,7 +5,7 @@ import { useAdminForm } from '@admin/lib/client-api';
 import { categoryTree, type ProductFormDefinition, type ProductChoices, type SimpleProduct, type ProductInventory } from '@admin/lib/types';
 import { Button, Checkbox, Fieldset, Field, FieldTabs, Form, FormActions, FormError, Input, Select, useFieldTabs, type FieldTab } from '../ui';
 import ProductFitments, { useFitments } from './ProductFitments';
-import ProductNumbers, { useProductNumbers } from './ProductNumbers';
+import ProductNumbers from './ProductNumbers';
 import { formValue, tabsOf } from './eav-form';
 import { InventoryFields, InventoryHistory, useInventoryAdjustments } from './ProductInventory';
 
@@ -17,7 +17,7 @@ export default function ProductForm({ choices, eav, product, inventory }: {
   choices: ProductChoices; eav: ProductFormDefinition; product?: SimpleProduct; inventory?: ProductInventory;
 }) {
   const form = useAdminForm(LIST);
-  const numberForm = useProductNumbers(product?.partNumbers);
+  const [equivalents, setEquivalents] = useState<string[]>([]);
   const fitments = useFitments(product?.fitments);
   const [selectedBrand, setSelectedBrand] = useState(product?.brandId ?? 0);
   const stock = useInventoryAdjustments(inventory);
@@ -39,7 +39,7 @@ export default function ProductForm({ choices, eav, product, inventory }: {
         </Select></Field>
     </> },
     ...tabsOf(eav),
-    { key: 'numbers', label: 'شماره‌های فنی', fields: [], content: <ProductNumbers model={numberForm} choices={choices} brandId={selectedBrand} /> },
+    { key: 'numbers', label: 'معادل‌ها و تاریخچهٔ شماره فنی', fields: [], content: <ProductNumbers history={product?.numberHistory ?? []} current={String(product?.values.product_part_number ?? '')} pending={equivalents} onChange={setEquivalents} /> },
     { key: 'fitments', label: 'خودروهای سازگار', fields: [], content: <ProductFitments model={fitments} vehicles={choices.vehicles} /> },
   ];
   if (inventory) {
@@ -76,8 +76,9 @@ export default function ProductForm({ choices, eav, product, inventory }: {
       return;
     }
     const body = { inventory: result.data,
-      fitments: fitments.payload, partNumbers: numberForm.payload(), sku, brandId, categoryIds, countryCode: data.get('country') || null, setId: eav.setId,
-      values: Object.fromEntries(fields.map(f => [f.code, f.dataType === 'multiselect'
+      fitments: fitments.payload, equivalentNumbers: equivalents, sku, brandId, categoryIds, countryCode: data.get('country') || null, setId: eav.setId,
+      values: Object.fromEntries(fields.filter(f => f.code !== 'product_part_number' || !product ||
+        values[f.code] !== formValue(f, product.values[f.code])).map(f => [f.code, f.dataType === 'multiselect'
         ? (values[f.code] ? values[f.code].split('\n') : []) : values[f.code]])) };
     await form.send(product ? 'PUT' : 'POST', product ? `/catalog/products/${product.id}` : '/catalog/products', body, 'محصول ذخیره شد.');
   }
