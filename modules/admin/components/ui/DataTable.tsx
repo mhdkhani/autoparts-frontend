@@ -8,7 +8,6 @@ import css from './ui.module.css';
 // they survive reloads and shared links, and server pages read them from `searchParams`.
 //
 //   const state = readTableState(await searchParams, { sortable: Object.keys(SORT), sort: 'id' });
-//   const { rows, total } = sortAndPage(list, state, SORT, (r) => [r.name, r.code]);  // or rows + total from a paged API
 //   <DataTable columns={...} rows={rows} rowKey={...} state={state} total={total} params={params} search="جستجو…" />
 
 export type SortDir = 'asc' | 'desc';
@@ -65,52 +64,9 @@ export function readTableState(
   };
 }
 
-type SortValue = string | number | null | undefined;
-
-/**
- * Searches, sorts and slices a full list in memory — for API endpoints that return everything at once.
- * `searchIn` gives the texts of a row that `state.q` is matched against (every word of q must appear in one
- * of them); without it the search box has no effect. When an endpoint gets server-side paging / search,
- * pass its rows and total to DataTable instead.
- */
-export function sortAndPage<T>(
-  rows: T[],
-  state: TableState,
-  sortBy: Record<string, (row: T) => SortValue>,
-  searchIn?: (row: T) => (string | null | undefined)[],
-): { rows: T[]; total: number } {
-  const words = normalizeSearch(state.q).split(' ').filter(Boolean);
-  const found =
-    searchIn && words.length
-      ? rows.filter((row) => {
-          const text = normalizeSearch(searchIn(row).filter(Boolean).join(' '));
-          return words.every((w) => text.includes(w));
-        })
-      : rows;
-  const get = state.sort ? sortBy[state.sort] : undefined;
-  const sorted = get ? [...found].sort((a, b) => compare(get(a), get(b)) * (state.dir === 'desc' ? -1 : 1)) : found;
-  const start = (clampPage(state.page, state.pageSize, found.length) - 1) * state.pageSize;
-  return { rows: sorted.slice(start, start + state.pageSize), total: found.length };
-}
-
-/**
- * Text as compared by the search: lower-case, Arabic «ي / ك» typed on some keyboards → Persian «ی / ک»,
- * half-space (ZWNJ) and runs of spaces → one space. So «نيمه‌سنتتيک» finds «نیمه سنتتیک».
- */
-function normalizeSearch(s: string): string {
-  return s.toLowerCase().replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[\u200c\s]+/g, ' ').trim();
-}
-
 /** a page past the end (old link, rows deleted) → the last page */
 const clampPage = (page: number, pageSize: number, total: number) =>
   Math.min(page, Math.max(1, Math.ceil(total / pageSize)));
-
-function compare(a: SortValue, b: SortValue): number {
-  if (a == null || a === '') return b == null || b === '' ? 0 : 1; // empty values last
-  if (b == null || b === '') return -1;
-  if (typeof a === 'number' && typeof b === 'number') return a - b;
-  return String(a).localeCompare(String(b), 'fa', { numeric: true });
-}
 
 /** "?a=1&page=2" from the current params with some keys changed (undefined removes a key). */
 export function queryHref(params: SearchParams, patch: Record<string, string | number | undefined>): string {
@@ -145,7 +101,7 @@ export function DataTable<T>({
   /** number of rows across all pages (shows pagination) */
   total?: number;
   params?: SearchParams;
-  /** placeholder of a search box above the table (needs `state`; filter the rows with sortAndPage's `searchIn`) */
+  /** placeholder of a search box above the table (needs `state`) */
   search?: string;
   filters?: Record<string, TableFilter>;
   onPage?: (page: number) => void;
@@ -280,7 +236,7 @@ export function Pagination({
     const ariaCurrent = selected ? 'page' : undefined;
     if (disabled) return <span className={className} aria-disabled="true">{label}</span>;
     if (onPage) return <button type="button" className={className} onClick={() => onPage(p)} aria-current={ariaCurrent}>{label}</button>;
-    return <Link href={queryHref(params, { page: p === 1 ? undefined : p })} className={className} aria-current={ariaCurrent}>{label}</Link>;
+    return <Link prefetch={false} href={queryHref(params, { page: p === 1 ? undefined : p })} className={className} aria-current={ariaCurrent}>{label}</Link>;
   }
   const from = (current - 1) * pageSize + 1;
   const to = Math.min(current * pageSize, total);

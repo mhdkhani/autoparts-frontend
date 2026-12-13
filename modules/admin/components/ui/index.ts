@@ -9,7 +9,6 @@ export {
   readTableState,
   tableFilterValue,
   filterTableValue,
-  sortAndPage,
   type Column,
   type SearchParams,
   type TableState,

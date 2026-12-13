@@ -262,6 +262,9 @@ export type ProductInventory = {
   isInStock: boolean;
   forceOutOfStock: boolean;
   rows: (InventoryBalance & { id: number; label: string; isOrderEnabled: boolean })[];
+  productId?: number;
+  historyPage: number;
+  historyTotal: number;
   history: { id: number; warehouse: string; previousOnHand: number; onHand: number; delta: number; comment: string; createdAt: string }[];
 };
 

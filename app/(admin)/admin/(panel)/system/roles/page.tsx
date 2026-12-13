@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Forbidden from '@admin/components/Forbidden';
-import { Button, Card, DataTable, PageHeader, readTableState, sortAndPage, type SearchParams, StatusBadge, type Column } from '@admin/components/ui';
+import { Button, Card, DataTable, PageHeader, readTableState, type SearchParams, StatusBadge, type Column } from '@admin/components/ui';
 import css from '@admin/components/ui/ui.module.css';
-import { adminGet } from '@admin/lib/api';
+import { adminList, adminGet } from '@admin/lib/api';
 import { adminPage } from '@admin/lib/auth';
 import { navLabel } from '@admin/lib/nav';
 import type { AdminRole, PermissionInfo } from '@admin/lib/types';
@@ -13,13 +13,11 @@ export const metadata: Metadata = { title: navLabel(HREF) };
 export default async function AdminRolesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const page = await adminPage(HREF);
   if (!page) return <Forbidden />;
-  const [{ roles }, { permissions }] = await Promise.all([
-    adminGet<{ roles: AdminRole[] }>('/roles'),
-    adminGet<{ permissions: PermissionInfo[] }>('/permissions'),
-  ]);
   const params = await searchParams;
   const state = readTableState(params);
-  const { rows, total } = sortAndPage(roles, state, {}, r => [r.name]);
+  const [{ rows, total }, { permissions }] = await Promise.all([
+    adminList<AdminRole>('/roles', state), adminGet<{ permissions: PermissionInfo[] }>('/permissions'),
+  ]);
 
   const label = (key: string) => permissions.find((p) => p.key === key)?.label ?? key;
   const myRole = page.session.user.role.id;

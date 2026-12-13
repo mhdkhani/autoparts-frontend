@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Forbidden from '@admin/components/Forbidden';
-import { Card, DataTable, PageHeader, StatusBadge, filterTableValue, readTableState, sortAndPage, type Column, type SearchParams } from '@admin/components/ui';
-import { adminGet } from '@admin/lib/api';
+import { Card, DataTable, PageHeader, StatusBadge, filterTableValue, readTableState, type Column, type SearchParams } from '@admin/components/ui';
+import { adminList } from '@admin/lib/api';
 import { adminPage } from '@admin/lib/auth';
 import { SHIPPING_METHODS_HREF, navLabel } from '@admin/lib/nav';
 import { rial } from '@admin/lib/orders';
@@ -19,19 +19,9 @@ export default async function ShippingMethodsPage({ searchParams }: { searchPara
   const page = await adminPage(SHIPPING_METHODS_HREF);
   if (!page) return <Forbidden />;
   const params = await searchParams;
-  const { methods } = await adminGet<{ methods: ShippingMethod[] }>('/shipping/methods');
-
-  const sort = {
-    id: (m: ShippingMethod) => m.id,
-    code: (m: ShippingMethod) => m.code,
-    name: (m: ShippingMethod) => m.name,
-    amount: (m: ShippingMethod) => Number(m.amount),
-    isActive: (m: ShippingMethod) => Number(m.isActive),
-  };
-  const state = readTableState(params, { sortable: Object.keys(sort), sort: 'id' });
+  const state = readTableState(params, { sortable: ['id', 'code', 'name', 'amount', 'isActive'], sort: 'id' });
   const status = filterTableValue(params, 'status', STATUS_OPTIONS);
-  const matches = status ? methods.filter((m) => (status === 'active') === m.isActive) : methods;
-  const { rows, total } = sortAndPage(matches, state, sort, (m) => [m.code, m.name]);
+  const { rows, total } = await adminList<ShippingMethod>('/shipping/methods', state, { status });
 
   const columns: Column<ShippingMethod>[] = [
     { key: 'code', title: 'کد', sortable: true, ltr: true },

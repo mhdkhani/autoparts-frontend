@@ -1,6 +1,6 @@
 import Forbidden from '@admin/components/Forbidden';
-import { Button, Card, DataTable, PageHeader, readTableState, sortAndPage, tableFilterValue, type SearchParams } from '@admin/components/ui';
-import { adminGet } from '@admin/lib/api';
+import { Button, Card, DataTable, PageHeader, readTableState, tableFilterValue, type SearchParams } from '@admin/components/ui';
+import { adminList } from '@admin/lib/api';
 import { adminPage } from '@admin/lib/auth';
 
 const LIST = '/admin/catalog/products';
@@ -11,12 +11,8 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   if (!page) return <Forbidden />;
   const params = await searchParams;
   const partNumber = tableFilterValue(params, 'partNumber');
-  const query = partNumber ? '?' + new URLSearchParams({ partNumber }) : '';
-  const products = await adminGet<ProductListItem[]>('/catalog/products' + query);
-  const sku = tableFilterValue(params, 'sku').toLowerCase();
-  const matches = sku ? products.filter(product => product.sku.toLowerCase().includes(sku)) : products;
   const state = readTableState(params);
-  const { rows, total } = sortAndPage(matches, state, {}, product => [product.title]);
+  const { rows, total } = await adminList<ProductListItem>('/catalog/products', state, { partNumber, sku: tableFilterValue(params, 'sku') });
 
   return (
     <>

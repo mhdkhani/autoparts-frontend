@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Forbidden from '@admin/components/Forbidden';
 import UnlockButton from '@admin/components/system/UnlockButton';
-import { Card, DataTable, PageHeader, readTableState, sortAndPage, type SearchParams, type Column } from '@admin/components/ui';
-import { adminGet } from '@admin/lib/api';
+import { Card, DataTable, PageHeader, readTableState, type SearchParams, type Column } from '@admin/components/ui';
+import { adminList } from '@admin/lib/api';
 import { adminPage } from '@admin/lib/auth';
 import { faDate } from '@admin/lib/format';
 import { navLabel } from '@admin/lib/nav';
@@ -23,11 +23,9 @@ const columns: Column<AdminUser>[] = [
 export default async function LockedAdminUsersPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const page = await adminPage(HREF);
   if (!page) return <Forbidden />;
-  const { users } = await adminGet<{ users: AdminUser[] }>('/users/locked');
-
   const params = await searchParams;
   const state = readTableState(params);
-  const { rows, total } = sortAndPage(users, state, {}, u => [u.fullName, u.username, u.email]);
+  const { rows, total } = await adminList<AdminUser>('/users/locked', state);
 
   return (
     <>

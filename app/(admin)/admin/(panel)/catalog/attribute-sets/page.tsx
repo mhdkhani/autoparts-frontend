@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Forbidden from '@admin/components/Forbidden';
-import { Button, Card, DataTable, PageHeader, readTableState, sortAndPage, type SearchParams, type Column } from '@admin/components/ui';
-import { adminGet } from '@admin/lib/api';
+import { Button, Card, DataTable, PageHeader, readTableState, type SearchParams, type Column } from '@admin/components/ui';
+import { adminList } from '@admin/lib/api';
 import { adminPage } from '@admin/lib/auth';
 import { navLabel } from '@admin/lib/nav';
 import type { AttributeSetListItem } from '@admin/lib/types';
@@ -12,11 +12,9 @@ export const metadata: Metadata = { title: navLabel(HREF) };
 export default async function AttributeSetsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const page = await adminPage(HREF);
   if (!page) return <Forbidden />;
-  const { sets } = await adminGet<{ sets: AttributeSetListItem[] }>('/catalog/attribute-sets');
-
   const params = await searchParams;
   const state = readTableState(params);
-  const { rows, total } = sortAndPage(sets, state, {}, s => [s.name]);
+  const { rows, total } = await adminList<AttributeSetListItem>('/catalog/attribute-sets', state);
 
   const columns: Column<AttributeSetListItem>[] = [
     { key: 'id', title: 'شناسه', width: 80 },

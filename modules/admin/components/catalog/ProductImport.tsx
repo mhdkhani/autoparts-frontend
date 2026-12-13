@@ -18,6 +18,7 @@ type ChoiceOption = { code: string; label: string };
 type Issue = { sheet: string; row: number; column?: string; message: string };
 type Change = { code: string; label: string; before: unknown; after: unknown; protected: boolean };
 type Report = {
+  pageSize: number; rowCount: number; errorCount: number;
   rows: {
     row: number; sku: string; setId: number; action: 'create' | 'update' | 'unchanged'; changes: Change[];
     numbers: { row: number; type: string; number: string; issuer: string; relation: string; other: string; direction: string }[];
@@ -29,7 +30,6 @@ type Report = {
 
 type JobStatus = { state: 'running'; done: number; total: number } |
   { state: 'failed'; message: string } | { state: 'finished'; report: Report };
-const pageSize = 50;
 const base = '/catalog/product-import';
 const actionLabels = { create: 'محصول جدید', update: 'به‌روزرسانی', unchanged: 'بدون تغییر' };
 const sameSelection = (left: string[], right: string[]) =>
@@ -54,7 +54,10 @@ export default function ProductImport() {
   const [rowPage, setRowPage] = useState(1);
   const [errorPage, setErrorPage] = useState(1);
 
+  const [jobId, setJobId] = useState('');
+
   function reset() {
+    setJobId('');
     setInspection(undefined);
     setMapping([]);
     setReport(undefined);
@@ -126,6 +129,7 @@ export default function ProductImport() {
         const job = result.data;
         if (job.state === 'failed') { setError(job.message); setReport(undefined); return; }
         if (job.state === 'finished') {
+          setJobId(started.data.id);
           setReport(job.report);
           setReviewedOverwrite(overwrite);
           setRowPage(1);
@@ -135,6 +139,20 @@ export default function ProductImport() {
         if (job.total) setProgress(`${job.done.toLocaleString('fa-IR')} از ${job.total.toLocaleString('fa-IR')} ردیف پردازش شد…`);
       }
     } finally { setBusy(''); setProgress(''); }
+  }
+
+  async function reportPage(row: number, error: number) {
+    setBusy('report');
+    setError('');
+    try {
+      const result = await adminSend<JobStatus>('GET', `${base}/jobs/${jobId}?rowPage=${row}&errorPage=${error}`);
+      if (!result.ok) { setError(result.error); return; }
+      if (result.data.state === 'finished') {
+        setReport(result.data.report);
+        setRowPage(row);
+        setErrorPage(error);
+      }
+    } finally { setBusy(''); }
   }
 
   const selected = mapping.filter(Boolean);
@@ -196,16 +214,16 @@ export default function ProductImport() {
     <FormError>{error}</FormError>
     {report && <Fieldset legend={report.committed ? 'نتیجهٔ ثبت' : 'نتیجهٔ پیش‌نمایش'} disabled={!!busy}>
       <p role="status">{report.committed
-        ? `${report.rows.length.toLocaleString('fa-IR')} ردیف پردازش شد.`
-        : `${report.rows.length.toLocaleString('fa-IR')} ردیف معتبر، ${report.errors.length.toLocaleString('fa-IR')} خطا. هنوز چیزی ثبت نشده است.`}</p>
-      {!!report.errors.length && <ul>
-        {report.errors.slice((errorPage - 1) * pageSize, errorPage * pageSize).map((issue, index) => <li key={index}>
+        ? `${report.rowCount.toLocaleString('fa-IR')} ردیف پردازش شد.`
+        : `${report.rowCount.toLocaleString('fa-IR')} ردیف معتبر، ${report.errorCount.toLocaleString('fa-IR')} خطا. هنوز چیزی ثبت نشده است.`}</p>
+      {!!report.errorCount && <ul>
+        {report.errors.map((issue, index) => <li key={index}>
           <strong>{issue.sheet}، ردیف {issue.row.toLocaleString('fa-IR')}{issue.column && `، ستون ${issue.column}`}</strong>
           {' — '}{issue.message}
         </li>)}
       </ul>}
-      {report.errors.length > pageSize && <Pagination page={errorPage} total={report.errors.length} pageSize={pageSize} params={{}} onPage={setErrorPage} />}
-      {report.rows.slice((rowPage - 1) * pageSize, rowPage * pageSize).map(row => <details key={row.row} open={row.changes.some(change => change.protected) || undefined}>
+      {report.errorCount > report.pageSize && <Pagination page={errorPage} total={report.errorCount} pageSize={report.pageSize} params={{}} onPage={p => reportPage(rowPage, p)} />}
+      {report.rows.map(row => <details key={row.row} open={row.changes.some(change => change.protected) || undefined}>
         <summary>ردیف {row.row.toLocaleString('fa-IR')} · <bdi>{row.sku}</bdi> · {actionLabels[row.action]} · {inspection?.sets.find(set => set.id === row.setId)?.name}
           {row.numbers.length > 0 && ` · ${row.numbers.length.toLocaleString('fa-IR')} ردیف شماره فنی`}</summary>
         {row.changes.length ? <ul>
@@ -230,7 +248,7 @@ export default function ProductImport() {
           </li>)}
         </ul>}
       </details>)}
-      {report.rows.length > pageSize && <Pagination page={rowPage} total={report.rows.length} pageSize={pageSize} params={{}} onPage={setRowPage} />}
+      {report.rowCount > report.pageSize && <Pagination page={rowPage} total={report.rowCount} pageSize={report.pageSize} params={{}} onPage={p => reportPage(p, errorPage)} />}
       {!report.committed && <>
         {!sameSelection(overwrite, reviewedOverwrite) && <Hint>برای اعمال انتخاب‌های جدید، دوباره پیش‌نمایش بگیرید.</Hint>}
         <FormActions><Button type="button" variant="primary" disabled={!canCommit || !!busy} loading={busy === 'commit'}

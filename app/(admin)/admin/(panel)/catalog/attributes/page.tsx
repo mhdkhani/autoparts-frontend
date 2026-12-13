@@ -7,13 +7,12 @@ import {
   PageHeader,
   filterTableValue,
   readTableState,
-  sortAndPage,
   StatusBadge,
   type Column,
   type SearchParams,
 } from '@admin/components/ui';
 import css from '@admin/components/ui/ui.module.css';
-import { adminGet } from '@admin/lib/api';
+import { adminList } from '@admin/lib/api';
 import { adminPage } from '@admin/lib/auth';
 import { navLabel } from '@admin/lib/nav';
 import { ADMIN_ATTRIBUTE_TYPES, attributeTypeLabel, OPTION_TYPES, type AttributeListItem } from '@admin/lib/types';
@@ -21,23 +20,13 @@ import { ADMIN_ATTRIBUTE_TYPES, attributeTypeLabel, OPTION_TYPES, type Attribute
 const HREF = '/admin/catalog/attributes';
 export const metadata: Metadata = { title: navLabel(HREF) };
 
-const SORT = {
-  id: (a: AttributeListItem) => a.id,
-  labelFa: (a: AttributeListItem) => a.labelFa,
-  code: (a: AttributeListItem) => a.code,
-  dataType: (a: AttributeListItem) => attributeTypeLabel(a.dataType),
-  setCount: (a: AttributeListItem) => a.setCount,
-};
-
 export default async function AttributesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const page = await adminPage(HREF);
   if (!page) return <Forbidden />;
   const params = await searchParams;
-  const { attributes } = await adminGet<{ attributes: AttributeListItem[] }>('/catalog/attributes');
-  const state = readTableState(params, { sortable: Object.keys(SORT), sort: 'labelFa' });
+  const state = readTableState(params, { sortable: ['id', 'labelFa', 'code', 'dataType', 'setCount'], sort: 'labelFa' });
   const type = filterTableValue(params, 'type', ADMIN_ATTRIBUTE_TYPES);
-  const matches = type ? attributes.filter(a => a.dataType === type) : attributes;
-  const { rows, total } = sortAndPage(matches, state, SORT, (a) => [a.labelFa, a.labelEn, a.code]);
+  const { rows, total } = await adminList<AttributeListItem>('/catalog/attributes', state, { type });
 
   const columns: Column<AttributeListItem>[] = [
     { key: 'id', title: 'شناسه', sortable: true, width: 80 },

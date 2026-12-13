@@ -1,10 +1,10 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
-import { useAdminForm } from '@admin/lib/client-api';
+import { useEffect, useState, type FormEvent } from 'react';
+import { adminSend, useAdminForm } from '@admin/lib/client-api';
 import { INVENTORY_LIST } from '@admin/lib/nav';
 import type { ProductInventory } from '@admin/lib/types';
-import { Button, Card, Checkbox, DataTable, Field, Fieldset, Form, FormActions, FormError, Input, StatusBadge, Textarea, readTableState, sortAndPage } from '../ui';
+import { Button, Card, Checkbox, DataTable, Field, Fieldset, Form, FormActions, FormError, Input, StatusBadge, Textarea, readTableState } from '../ui';
 import ui from '../ui/ui.module.css';
 import css from './catalog.module.css';
 
@@ -95,7 +95,24 @@ export function InventoryHistory({ inventory }: { inventory: ProductInventory })
   const [historyQuery, setHistoryQuery] = useState('');
   const [historyPage, setHistoryPage] = useState(1);
   const historyState = readTableState({ q: historyQuery, page: String(historyPage) });
-  const { rows: history, total } = sortAndPage(inventory.history, historyState, {}, row => [row.warehouse, row.comment]);
+  const [result, setResult] = useState(inventory);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    setError('');
+    if (!inventory.productId || (!historyQuery && historyPage === 1)) {
+      setResult(inventory);
+      return;
+    }
+    let current = true;
+    const timer = setTimeout(async () => {
+      const params = new URLSearchParams({ page: String(historyPage), q: historyQuery });
+      const response = await adminSend<ProductInventory>('GET', `/catalog/inventory/${inventory.productId}?${params}`);
+      if (!current) return;
+      if (response.ok) setResult(response.data);
+      else setError(response.error);
+    }, 150);
+    return () => { current = false; clearTimeout(timer); };
+  }, [inventory, historyPage, historyQuery]);
 
   return (
     <Card title="تاریخچه تغییر تعداد" className={css.inventoryHistory} flush>
@@ -114,7 +131,8 @@ export function InventoryHistory({ inventory }: { inventory: ProductInventory })
           }}
         />
       </div>
-      <DataTable rows={history} total={total} state={historyState} onPage={setHistoryPage} rowKey={r => r.id} empty="تغییری ثبت نشده است." columns={[
+      <FormError>{error}</FormError>
+      <DataTable rows={result.history} total={result.historyTotal} state={{ ...historyState, page: result.historyPage }} onPage={setHistoryPage} rowKey={r => r.id} empty="تغییری ثبت نشده است." columns={[
         { key: 'createdAt', title: 'زمان', render: r => dateFormat.format(new Date(r.createdAt)) },
         { key: 'warehouse', title: 'انبار' },
         { key: 'previousOnHand', title: 'تعداد قبلی', render: r => r.previousOnHand.toLocaleString('fa-IR') },

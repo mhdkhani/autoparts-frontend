@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Forbidden from '@admin/components/Forbidden';
 import UserStatusBadge from '@admin/components/system/UserStatusBadge';
-import { Button, Card, DataTable, PageHeader, filterTableValue, readTableState, sortAndPage, type Column, type SearchParams } from '@admin/components/ui';
-import { adminGet } from '@admin/lib/api';
+import { Button, Card, DataTable, PageHeader, filterTableValue, readTableState, type Column, type SearchParams } from '@admin/components/ui';
+import { adminList, adminGet } from '@admin/lib/api';
 import { adminPage } from '@admin/lib/auth';
 import { faDate } from '@admin/lib/format';
 import { navLabel } from '@admin/lib/nav';
@@ -11,25 +11,15 @@ import type { AdminUser } from '@admin/lib/types';
 const HREF = '/admin/system/users';
 export const metadata: Metadata = { title: navLabel(HREF) };
 
-const SORT = {
-  id: (u: AdminUser) => u.id,
-  fullName: (u: AdminUser) => u.fullName,
-  username: (u: AdminUser) => u.username,
-  role: (u: AdminUser) => u.role.name,
-  lastLoginAt: (u: AdminUser) => u.lastLoginAt,
-};
-
 export default async function AdminUsersPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const page = await adminPage(HREF);
   if (!page) return <Forbidden />;
   const params = await searchParams;
-  const { users } = await adminGet<{ users: AdminUser[] }>('/users');
-  const state = readTableState(params, { sortable: Object.keys(SORT), sort: 'id' });
-  const roles = [...new Map(users.map(({ role }) => [String(role.id), role.name]))]
-    .map(([value, label]) => ({ value, label }));
-  const role = filterTableValue(params, 'role', roles);
-  const matches = role ? users.filter(u => String(u.role.id) === role) : users;
-  const { rows, total } = sortAndPage(matches, state, SORT, u => [u.fullName, u.username, u.email]);
+  const state = readTableState(params, { sortable: ['id', 'fullName', 'username', 'role', 'lastLoginAt'], sort: 'id' });
+  const roleOptions = await adminGet<{ id: number; name: string }[]>('/users/role-options');
+  const roles = roleOptions.map(r => ({ value: String(r.id), label: r.name }));
+  const { rows, total } = await adminList<AdminUser>('/users', state, { role: filterTableValue(params, 'role', roles) });
+
   const meId = page.session.user.id;
 
   const columns: Column<AdminUser>[] = [

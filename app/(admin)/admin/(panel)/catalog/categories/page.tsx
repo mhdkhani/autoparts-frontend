@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import Forbidden from '@admin/components/Forbidden';
-import { Button, Card, DataTable, PageHeader, filterTableValue, readTableState, sortAndPage, type SearchParams, StatusBadge, type Column } from '@admin/components/ui';
+import { Button, Card, DataTable, PageHeader, filterTableValue, readTableState, type SearchParams, StatusBadge, type Column } from '@admin/components/ui';
 import ui from '@admin/components/ui/ui.module.css';
 import css from '@admin/components/catalog/catalog.module.css';
-import { adminGet } from '@admin/lib/api';
+import { adminList } from '@admin/lib/api';
 import { adminPage } from '@admin/lib/auth';
 import { navLabel } from '@admin/lib/nav';
-import { categoryTree, type CategoriesResponse } from '@admin/lib/types';
+import type { Category } from '@admin/lib/types';
 
 const HREF = '/admin/catalog/categories';
 export const metadata: Metadata = { title: navLabel(HREF) };
@@ -16,23 +16,16 @@ const statuses = [
   { value: 'inactive', label: 'غیرفعال' },
 ];
 
-type Row = ReturnType<typeof categoryTree>[number];
+type Row = { category: Category; depth: number; childCount: number };
 
 /** The category tree as an indented table (parents first, children under them by position). */
 export default async function CategoriesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const page = await adminPage(HREF);
   if (!page) return <Forbidden />;
-  const { categories } = await adminGet<CategoriesResponse>('/catalog/categories');
   const params = await searchParams;
   const state = readTableState(params);
   const status = filterTableValue(params, 'status', statuses);
-  const tree = categoryTree(categories);
-  const matches = status ? tree.filter(({ category }) => Boolean(category.values.is_active) === (status === 'active')) : tree;
-  const { rows, total } = sortAndPage(matches, state, {}, ({ category: { values } }) => [
-    String(values.name ?? ''), String(values.url_key ?? ''),
-  ]);
-
-  const childCount = (id: number) => categories.filter((c) => c.parentId === id).length;
+  const { rows, total } = await adminList<Row>('/catalog/categories', state, { status });
 
   const columns: Column<Row>[] = [
     {
@@ -64,7 +57,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
       render: (r) =>
         r.category.values.is_active ? <StatusBadge tone="success">فعال</StatusBadge> : <StatusBadge>غیرفعال</StatusBadge>,
     },
-    { key: 'children', title: 'زیرشاخه‌ها', render: (r) => childCount(r.category.id) || <span className={ui.muted}>—</span> },
+    { key: 'children', title: 'زیرشاخه‌ها', render: (r) => r.childCount || <span className={ui.muted}>—</span> },
     {
       key: 'actions',
       title: '',

@@ -1,7 +1,7 @@
 'use client';
 
-import { type FormEvent } from 'react';
-import { useAdminForm } from '@admin/lib/client-api';
+import { useState, useEffect, type FormEvent } from 'react';
+import { adminSend, useAdminForm } from '@admin/lib/client-api';
 import FluidStandards, { useFluidStandards } from './FluidStandards';
 import { vehicleStates, type Vehicle } from '@admin/lib/vehicles';
 import { Button, Field, Fieldset, Form, FormActions, FormError, Input, Select } from '../ui';
@@ -62,15 +62,25 @@ const groups: { name: string; fields: Spec[] }[] = [
 const LIST = '/admin/catalog/vehicles';
 export default function VehicleForm({
   vehicle,
-  known,
   makes = [],
 }: {
   vehicle?: Vehicle;
-  known: Vehicle[];
   makes?: string[];
 }) {
   const fluids = useFluidStandards(vehicle?.fluidRequirements);
   const form = useAdminForm(LIST);
+  const [lookup, setLookup] = useState<{ key: Key; text: string }>();
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  useEffect(() => {
+    setSuggestions([]);
+    if (!lookup || lookup.key === 'make') return;
+    let active = true;
+    const timer = setTimeout(async () => {
+      const result = await adminSend<string[]>('GET', '/catalog/vehicles/suggestions/' + lookup.key + '?' + new URLSearchParams({ q: lookup.text }));
+      if (active && result.ok) setSuggestions(result.data);
+    }, 150);
+    return () => { active = false; clearTimeout(timer); };
+  }, [lookup]);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
@@ -98,17 +108,7 @@ export default function VehicleForm({
         <Fieldset key={g.name} legend={g.name}>
           <div className={css.twoCols}>
             {g.fields.map(([key, label, type]) => {
-              const list =
-                key === 'make'
-                  ? makes
-                  : [
-                      ...new Set(
-                        known
-                          .map((v) => v[key])
-                          .filter((v) => v !== null)
-                          .map(String),
-                      ),
-                    ];
+              const list = key === 'make' ? makes : lookup?.key === key ? suggestions : [];
               return (
                 <Field
                   key={key}
@@ -128,6 +128,8 @@ export default function VehicleForm({
                     <Input
                       id={key}
                       name={key}
+                      onFocus={event => setLookup({ key, text: event.currentTarget.value })}
+                      onChange={event => setLookup({ key, text: event.currentTarget.value })}
                       list={list.length ? 'list-' + key : undefined}
                       type={type === 'number' ? 'number' : 'text'}
                       step={key === 'powerHp' ? '0.1' : undefined}

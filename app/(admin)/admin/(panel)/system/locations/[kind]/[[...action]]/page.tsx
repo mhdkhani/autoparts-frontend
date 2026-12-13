@@ -1,8 +1,8 @@
 import { notFound } from 'next/navigation';
 import Forbidden from '@admin/components/Forbidden';
 import LocationForm from '@admin/components/system/LocationForm';
-import { Button, Card, DataTable, PageHeader, readTableState, sortAndPage, type Column, type SearchParams } from '@admin/components/ui';
-import { adminGet, idParam } from '@admin/lib/api';
+import { Button, Card, DataTable, PageHeader, readTableState, type Column, type SearchParams } from '@admin/components/ui';
+import { adminList, adminGet, idParam } from '@admin/lib/api';
 import { adminPage } from '@admin/lib/auth';
 import { hasAccess, LOCATION_SECTIONS } from '@admin/lib/nav';
 import type { City, Region } from '@admin/lib/types';
@@ -33,7 +33,7 @@ export default async function LocationsPage({ params, searchParams }: Props) {
     </>;
   }
 
-  const [list, query] = await Promise.all([adminGet<LocationRow[]>(api), searchParams]);
+  const query = await searchParams;
   const columns: Column<LocationRow>[] = [
     { key: 'id', title: 'شناسه', sortable: true },
     { key: 'name', title: 'نام ' + section.singular, sortable: true },
@@ -41,9 +41,8 @@ export default async function LocationsPage({ params, searchParams }: Props) {
   if (kind === 'cities') columns.push({ key: 'regionName', title: 'استان', sortable: true });
   if (editable) columns.push({ key: 'edit', title: 'عملیات', render: () => 'ویرایش', link: row => section.href + '/' + row.id });
   const state = readTableState(query, { sortable: columns.filter(c => c.sortable).map(c => c.key), sort: 'name' });
-  const { rows, total } = sortAndPage(list, state, {
-    id: row => row.id, name: row => row.name, regionName: row => row.regionName,
-  }, row => [row.name, row.regionName, String(row.id)]);
+  const { rows, total } = await adminList<LocationRow>(api, state);
+
   return <>
     <PageHeader title={page.title} crumbs={page.crumbs}
       actions={editable && <Button href={section.href + '/new'} variant="primary">افزودن {section.singular}</Button>} />
