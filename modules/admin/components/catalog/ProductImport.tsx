@@ -14,7 +14,7 @@ type Inspection = {
   mapping: string[];
   numberRows: number;
 };
-type ChoiceOption = { code: string; label: string };
+type ChoiceOption = { code: string; label: string; labelEn?: string | null };
 type Issue = { sheet: string; row: number; column?: string; message: string };
 type Change = { code: string; label: string; before: unknown; after: unknown; protected: boolean };
 type Report = {
@@ -177,7 +177,7 @@ export default function ProductImport() {
         columns={[
           { key: 'name', title: 'سرستون فایل', wrap: true, render: col => <bdi>{col.name || `ستون ${col.index + 1}`}</bdi> },
           { key: 'samples', title: 'نمونهٔ داده', wrap: true, render: col => <bdi>{col.samples.join('، ') || '—'}</bdi> },
-          { key: 'target', title: 'ویژگی سیستمی', width: '45%', render: col => {
+          { key: 'target', title: 'فیلد یا ویژگی محصول', width: '45%', render: col => {
             const target = inspection.targets.find(item => item.code === mapping[col.index]);
             return <>
               <Select id={`column-${col.index}`} aria-label={`مقصد ${col.name || col.index + 1}`}
@@ -197,8 +197,8 @@ export default function ProductImport() {
                 </option>)}
               </Select>
               {target && <Hint>{target.format}</Hint>}
-              {!!target?.options?.length && <details><summary>گزینه‌های معتبر</summary>
-                {target.options.map(option => <div key={option.code}><bdi>{option.code}</bdi> · {option.label}</div>)}
+              {!!target?.options?.length && <details><summary>عنوان‌های قابل ورود در اکسل</summary>
+                {target.options.map(option => <div key={option.code}>{option.label}{option.labelEn && <> · <bdi>{option.labelEn}</bdi></>}</div>)}
               </details>}
               {target?.code === 'attribute_set' && <Hint>{inspection.sets.map(set => `${set.name} (${set.id})`).join('، ')}</Hint>}
             </>;

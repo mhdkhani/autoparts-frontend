@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack -H \"$BIND_HOST\"",
+    "typecheck": "node -e \"require('node:fs').rmSync('.next/types/app', { recursive: true, force: true })\" && next typegen && tsc --noEmit --incremental false",
     "prebuild": "npm run check:boundaries",
     "build": "next build",
     "start": "next start",

@@ -1,15 +1,11 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
-import { adminSend, adminUpload } from '@admin/lib/client-api';
+import { adminSend } from '@admin/lib/client-api';
 import type { ConfigSection, ConfigValues } from '@admin/lib/types';
-import { Button, Card, FieldControl, FormError, Spacer, useToast, type UploadImage } from '../ui';
+import { Button, Card, FieldControl, FormError, Spacer, useToast } from '../ui';
 import ui from '../ui/ui.module.css';
 import css from './config.module.css';
-
-/** Image fields of the settings (logo, …) are uploaded here; the returned URL is saved with the section. */
-const uploadImage: UploadImage = (file) => adminUpload('/config/upload', file);
 
 /** One settings section: its groups as cards, every field in a label | control row, one Save button. */
 export default function ConfigSectionForm({
@@ -19,7 +15,6 @@ export default function ConfigSectionForm({
   section: ConfigSection;
   initial: ConfigValues;
 }) {
-  const router = useRouter();
   const toast = useToast();
   const [saved, setSaved] = useState<ConfigValues>(initial);
   const [values, setValues] = useState<ConfigValues>(initial);
@@ -37,6 +32,16 @@ export default function ConfigSectionForm({
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
 
+  const [preview, setPreview] = useState<{ file: File; url: string; path: string }>();
+  useEffect(() => {
+    if (preview) return () => URL.revokeObjectURL(preview.url);
+  }, [preview]);
+
+  function cancel() {
+    setPreview(undefined);
+    setValues(saved);
+  }
+
   function set(path: string, value: string) {
     setValues((v) => ({ ...v, [path]: value }));
   }
@@ -45,17 +50,26 @@ export default function ConfigSectionForm({
     e.preventDefault();
     setError('');
     setSaving(true);
-    const body = { values: Object.fromEntries(changed.map((p) => [p, values[p]])) };
-    const res = await adminSend<{ values: ConfigValues }>('PUT', `/config/${section.key}`, body);
+    const payload = Object.fromEntries(changed.map(path => [path, values[path]]));
+    let body: FormData | { values: ConfigValues } = { values: payload };
+    let endpoint = `/config/${section.key}`;
+    if (preview && payload[preview.path] === preview.url) {
+      delete payload[preview.path];
+      body = new FormData();
+      body.append('values', JSON.stringify(payload));
+      body.append('file', preview.file);
+      endpoint += `?imagePath=${encodeURIComponent(preview.path)}`;
+    }
+    const res = await adminSend<{ values: ConfigValues }>('PUT', endpoint, body);
     setSaving(false);
     if (!res.ok) {
       setError(res.error);
       return;
     }
+    setPreview(undefined);
     setSaved(res.data.values);
     setValues(res.data.values);
     toast.success('تنظیمات ذخیره شد.');
-    router.refresh();
   }
 
   return (
@@ -77,8 +91,16 @@ export default function ConfigSectionForm({
                       id={path}
                       field={f}
                       value={values[path] ?? ''}
-                      onChange={(v) => set(path, v)}
-                      uploadImage={uploadImage}
+                      onChange={(v) => {
+                        if (!v && path === preview?.path) setPreview(undefined);
+                        set(path, v);
+                      }}
+                      uploadImage={async file => {
+                        if (file.size > 2 * 1024 * 1024) return { ok: false, status: 413, error: 'حجم تصویر باید حداکثر ۲ مگابایت باشد' };
+                        const url = URL.createObjectURL(file);
+                        setPreview({ file, url, path });
+                        return { ok: true, data: { url } };
+                      }}
                     />
                     {f.comment && <div className={ui.hint}>{f.comment}</div>}
                   </div>
@@ -97,7 +119,7 @@ export default function ConfigSectionForm({
         {dirty && (
           <>
             <Spacer />
-            <Button onClick={() => setValues(saved)} disabled={saving}>
+            <Button onClick={cancel} disabled={saving}>
               لغو تغییرات
             </Button>
           </>
