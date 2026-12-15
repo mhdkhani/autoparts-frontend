@@ -21,7 +21,9 @@ export default function ConfigSectionForm({
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
-  const changed = Object.keys(values).filter((p) => values[p] !== saved[p]);
+  const changed = section.groups.flatMap(group => group.fields
+    .map(field => `${section.key}/${group.key}/${field.key}`)
+    .filter(path => values[path] !== saved[path]));
   const dirty = changed.length > 0;
 
   // warn before leaving the page with unsaved changes
