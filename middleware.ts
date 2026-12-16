@@ -12,7 +12,18 @@ const ADMIN_COOKIE = 'ap_admin';
  */
 export async function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
-  if (pathname.startsWith('/product/')) {
+  const isAdmin = pathname === '/admin' || pathname.startsWith('/admin/');
+  if (!isAdmin && process.env.FRONTEND_ADMIN_ONLY === 'true') {
+    return new NextResponse(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
+  }
+
+  const isProduct = /^\/product\/[^/]+\/?$/.test(pathname);
+  if (!isProduct && pathname !== '/' && pathname.endsWith('/')) {
+    const destination = req.nextUrl.clone();
+    destination.pathname = pathname.slice(0, -1);
+    return NextResponse.redirect(destination, 308);
+  }
+  if (isProduct) {
     if (req.method !== 'GET' && req.method !== 'HEAD') return NextResponse.next();
     const urlKey = pathname.slice('/product/'.length).replace(/\/$/, '');
     // The sample product route is served entirely by the storefront.
@@ -29,6 +40,7 @@ export async function middleware(req: NextRequest) {
     return response;
   }
 
+  if (!isAdmin) return NextResponse.next();
   if (pathname === '/admin/login' || pathname.startsWith('/admin/login/')) return NextResponse.next();
   if (pathname === '/admin/api' || pathname.startsWith('/admin/api/')) return NextResponse.next();
   if (req.cookies.has(ADMIN_COOKIE)) return NextResponse.next();
@@ -41,9 +53,5 @@ export async function middleware(req: NextRequest) {
 
 export const config = {
   runtime: 'nodejs',
-  matcher: [
-    // The panel layout and API verify the JWT. Only a missing cookie needs this redirect.
-    { source: '/admin/:path*', missing: [{ type: 'cookie', key: 'ap_admin' }] },
-    '/product/:urlKey',
-  ],
+  matcher: ['/((?!_next(?:/|$)).*)'],
 };
