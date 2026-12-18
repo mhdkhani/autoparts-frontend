@@ -15,3 +15,12 @@
 .byline time, .change { color: var(--c-muted); font-size: .82rem; }
 .message { margin: .5rem 0; white-space: pre-wrap; line-height: 1.8; }
 .change { margin-block-start: .35rem; }
+.customer { display: grid; gap: .5rem; font-size: .92rem; }
+.customer strong { margin-inline-start: .25rem; }
+.customerLink { color: var(--c-primary); text-decoration: none; font-weight: 600; }
+.customerLink:hover { text-decoration: underline; }
+.attachments { display: grid; gap: .75rem; }
+.attachmentEmpty { margin: 0; color: var(--c-muted); font-size: .88rem; }
+.attachmentGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); gap: .5rem; }
+.attachmentLink { display: block; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--c-border); }
+.attachmentLink img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }

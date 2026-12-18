@@ -17,7 +17,7 @@ export default async function TicketListPage({ searchParams }: { searchParams: P
   const filters = {
     status: { label: 'همهٔ وضعیت‌ها', options: labelOptions(options.statuses) },
     priority: { label: 'همهٔ اولویت‌ها', options: labelOptions(options.priorities) },
-    assigned: { label: 'همهٔ مسئول‌ها', options: [{ value: 'mine', label: 'ارجاع‌شده به من' }, { value: 'unassigned', label: 'بدون مسئول' }] },
+    assigned: { label: 'همهٔ مسئول‌ها', options: [{ value: 'mine', label: 'ارجاع‌شده به نقش من' }, { value: 'unassigned', label: 'بدون مسئول' }] },
   };
   const state = readTableState(params, {});
   const query = new URLSearchParams({ page: String(Math.min(state.page, 2147483647)), q: state.q.slice(0, 180) });
@@ -27,7 +27,7 @@ export default async function TicketListPage({ searchParams }: { searchParams: P
   }
   const { rows, total, page, pageSize } = await adminGet<{ rows: Ticket[]; total: number; page: number; pageSize: number }>(`/tickets?${query}`);
   const columns: Column<Ticket>[] = [
-    { key: 'id', title: 'شماره', render: t => t.id.toLocaleString('fa-IR', { useGrouping: false }) },
+    { key: 'trackingNo', title: 'شماره پیگیری', ltr: true },
     { key: 'subject', title: 'موضوع', wrap: true, link: t => `${TICKETS_HREF}/${t.id}` },
     { key: 'status', title: 'وضعیت', render: t => <StatusBadge tone={tones[t.status]}>{options.statuses[t.status]}</StatusBadge> },
     { key: 'priority', title: 'اولویت', render: t => <StatusBadge tone={tones[t.priority]}>{options.priorities[t.priority]}</StatusBadge> },

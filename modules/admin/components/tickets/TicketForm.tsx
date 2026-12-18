@@ -104,7 +104,12 @@ export default function TicketForm({ options, ticket, requestId }: TicketFormPro
       </Field>
     </div>}
     {!ticket && <Field label="موضوع" htmlFor="subject" required>
-      <Input disabled={disabled} id="subject" name="subject" required maxLength={180} />
+      {options.subjects.length
+        ? <Select disabled={disabled} id="subject" name="subject" required>
+          <option value="" disabled>انتخاب موضوع</option>
+          {options.subjects.map(subject => <option key={subject} value={subject}>{subject}</option>)}
+        </Select>
+        : <Input disabled={disabled} id="subject" name="subject" required maxLength={180} />}
     </Field>}
     {!closed && <>
       <Field label={ticket ? 'متن پیام' : 'متن تیکت'} htmlFor="message" required={!ticket}>
@@ -123,10 +128,10 @@ export default function TicketForm({ options, ticket, requestId }: TicketFormPro
           {labelOptions(options.priorities).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
         </Select></Field>
         <Field label="مسئول پیگیری" htmlFor="assignee"><Select disabled={disabled} id="assignee" name="assignee" defaultValue={ticket?.assigneeId ?? ''}>
-          <option value="">بدون مسئول</option>
-          {ticket?.assigneeId && !options.agents.some(a => a.id === ticket.assigneeId) &&
+          <option value="">{!ticket && options.defaultRole ? `پیش‌فرض: ${options.defaultRole.name}` : 'بدون مسئول'}</option>
+          {ticket?.assigneeId && !options.roles.some(r => r.id === ticket.assigneeId) &&
             <option value={ticket.assigneeId}>{ticket.assigneeName} (مسئول قبلی)</option>}
-          {options.agents.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+          {options.roles.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
         </Select></Field>
       </div>
     </>}
