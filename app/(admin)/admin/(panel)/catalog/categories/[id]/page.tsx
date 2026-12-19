@@ -20,7 +20,7 @@ export default async function EditCategoryPage({ params }: { params: Promise<{ i
 
   return (
     <>
-      <PageHeader title={`ویرایش دسته: ${String(category.values.name ?? '')}`} crumbs={page.subCrumbs} />
+      <PageHeader title={`ویرایش دسته: ${String(category.values.name ?? '')}`} {...page.detailHeader} />
       <CategoryForm categories={categories} form={form} category={category} />
     </>
   );

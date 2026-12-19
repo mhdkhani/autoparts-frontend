@@ -18,7 +18,7 @@ export default async function EditAttributePage({ params }: { params: Promise<{ 
 
   return (
     <>
-      <PageHeader title={`ویرایش ویژگی: ${attribute.labelFa}`} crumbs={page.subCrumbs} />
+      <PageHeader title={`ویرایش ویژگی: ${attribute.labelFa}`} {...page.detailHeader} />
       <AttributeForm attribute={attribute} sets={sets} />
     </>
   );

@@ -25,7 +25,7 @@ export default async function TicketPage({ params, searchParams }: { params: Pro
   const fields = { status: 'وضعیت', priority: 'اولویت', assignee: 'مسئول' };
   const customerName = [customer?.firstName?.trim(), customer?.lastName?.trim()].filter(Boolean).join(' ') || '—';
   return <>
-    <PageHeader title={ticket.subject} crumbs={panel.subCrumbs}
+    <PageHeader title={ticket.subject} {...panel.detailHeader}
       subtitle={<span>تیکت <bdi dir="ltr">{ticket.trackingNo}</bdi> · ثبت‌شده توسط {ticket.creatorName} · {faDate(ticket.createdAt)}</span>} />
     <div className={css.detail}>
       <section>

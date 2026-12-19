@@ -1,6 +1,8 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useState, type ReactNode, type FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
+import { faDate } from '@admin/lib/format';
 import { CustomerValidation } from '@shared/customer-validation';
 import { useAdminForm } from '@admin/lib/client-api';
 import { CUSTOMERS_HREF } from '@admin/lib/nav';
@@ -8,15 +10,47 @@ import type { CustomerDetail } from '@admin/lib/types';
 import BirthDatePicker from './BirthDatePicker';
 import CustomerAddresses from './CustomerAddresses';
 import styles from './customers.module.css';
-import { Button, Field, Form, FormActions, FormError, Input, Select, Tabs } from '../ui';
+import { Button, Field, Form, FormActions, FormError, Input, Select, Tabs, Textarea } from '../ui';
 
 const passwordHint = 'رمز عبور باید ۸ تا ۱۲۸ کاراکتر باشد. حروف انگلیسی، ارقام 0 تا 9 و نمادهای !@#$% مجازند.';
 
-export default function CustomerForm({ customer }: { customer: CustomerDetail }) {
-  return <Tabs tabs={[
+export default function CustomerForm({ customer, active, showOrders, showTickets, children }: {
+  customer: CustomerDetail; active: string; showOrders: boolean; showTickets: boolean; children: ReactNode;
+}) {
+  const router = useRouter();
+  return <Tabs active={active} onSelect={key => {
+    if (key !== active) router.push(`${CUSTOMERS_HREF}/${customer.id}?tab=${key}`, { scroll: false });
+  }} tabs={[
     { key: 'profile', label: 'اطلاعات مشتری', content: <ProfileForm customer={customer} /> },
     { key: 'addresses', label: 'آدرس‌ها', content: <CustomerAddresses customer={customer} /> },
+    { key: 'operations', label: 'عملیات مشتری', content: <OperationsForm customer={customer} /> },
+    ...(showOrders ? [{ key: 'orders', label: 'سفارش‌ها', content: active === 'orders' && children }] : []),
+    ...(showTickets ? [{ key: 'tickets', label: 'تیکت‌ها', content: active === 'tickets' && children }] : []),
   ]} />;
+}
+
+function OperationsForm({ customer }: { customer: CustomerDetail }) {
+  const form = useAdminForm();
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    await form.send('PUT', '/customers/' + customer.id + '/operations', {
+      isActive: data.get('isActive') === 'true',
+      adminNote: String(data.get('adminNote') ?? ''),
+    }, 'عملیات مشتری ذخیره شد.');
+  }
+  return <Form onSubmit={submit} method="post">
+    <FormError>{form.error}</FormError>
+    <Field label="وضعیت حساب" htmlFor="isActive">
+      <Select id="isActive" name="isActive" defaultValue={String(customer.isActive)}>
+        <option value="true">فعال</option><option value="false">غیرفعال</option>
+      </Select>
+    </Field>
+    <Field label="یادداشت داخلی ادمین" htmlFor="adminNote">
+      <Textarea id="adminNote" name="adminNote" defaultValue={customer.adminNote ?? ''} />
+    </Field>
+    <FormActions><Button type="submit" variant="primary" loading={form.busy === 'save'}>ذخیرهٔ تغییرات</Button></FormActions>
+  </Form>;
 }
 
 function ProfileForm({ customer }: { customer: CustomerDetail }) {
@@ -56,6 +90,9 @@ function ProfileForm({ customer }: { customer: CustomerDetail }) {
     <Form method="post" onSubmit={submit}>
       <FormError>{form.error}</FormError>
       <div className={styles.fields}>
+        <Field label="زمان ثبت‌نام" htmlFor="registeredAt">
+          <Input id="registeredAt" readOnly value={faDate(customer.createdAt)} />
+        </Field>
         <Field label="شماره موبایل" htmlFor="mobile" required>
           <Input id="mobile" name="mobile" type="tel" inputMode="numeric" ltr required defaultValue={customer.mobile} />
         </Field>

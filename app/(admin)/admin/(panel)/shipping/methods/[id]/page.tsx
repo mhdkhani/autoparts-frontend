@@ -17,7 +17,7 @@ export default async function EditShippingMethodPage({ params }: { params: Promi
 
   return (
     <>
-      <PageHeader title={`ویرایش روش ارسال: ${method.name}`} crumbs={page.subCrumbs} />
+      <PageHeader title={`ویرایش روش ارسال: ${method.name}`} {...page.detailHeader} />
       <ShippingMethodForm method={method} />
     </>
   );

@@ -20,7 +20,7 @@ export default async function EditVehicle({ params, searchParams }: { params: Pr
 
   return (
     <>
-      <PageHeader title={vehicleName(vehicle)} crumbs={page.subCrumbs} />
+      <PageHeader title={vehicleName(vehicle)} {...page.detailHeader} />
       <VehicleForm vehicle={vehicle} makes={makes} />
       <Card title="تطابق‌های ثبت‌شده برای این نسخه">
         <DataTable

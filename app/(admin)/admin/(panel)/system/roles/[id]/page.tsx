@@ -19,7 +19,7 @@ export default async function EditAdminRolePage({ params }: { params: Promise<{ 
 
   return (
     <>
-      <PageHeader title={`ویرایش نقش: ${role.name}`} crumbs={page.subCrumbs} />
+      <PageHeader title={`ویرایش نقش: ${role.name}`} {...page.detailHeader} />
       <AdminRoleForm permissions={permissions} role={role} />
     </>
   );

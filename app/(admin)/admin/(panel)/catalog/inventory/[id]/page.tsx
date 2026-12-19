@@ -12,7 +12,7 @@ export default async function InventoryDetail({ params }: { params: Promise<{ id
   if (!page) return <Forbidden />;
   const id = idParam((await params).id);
   const inventory = await adminGet<ProductInventory>(`/catalog/inventory/${id}`);
-  return <><PageHeader title={<>موجودی · <bdi dir="ltr" className={css.inventorySku}>{inventory.sku}</bdi></>} crumbs={page.subCrumbs} />
+  return <><PageHeader title={<>موجودی · <bdi dir="ltr" className={css.inventorySku}>{inventory.sku}</bdi></>} {...page.detailHeader} />
     <InventoryForm key={`${id}:${inventory.history[0]?.id ?? 0}:${inventory.forceOutOfStock}`} id={id} inventory={inventory} />
     <InventoryHistory inventory={inventory} />
   </>;

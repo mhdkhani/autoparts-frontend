@@ -14,6 +14,6 @@ export default async function EditProduct({ params }: { params: Promise<{id: str
     adminGet<ProductChoices>('/catalog/products/choices'),
     can(page.session, 'catalog.inventory') ? adminGet<ProductInventory>(`/catalog/inventory/${id}`) : undefined,
   ]);
-  return <><PageHeader title={`ویرایش محصول · ${product.sku}`} crumbs={page.subCrumbs} />
+  return <><PageHeader title={`ویرایش محصول · ${product.sku}`} {...page.detailHeader} />
     <ProductForm product={product} choices={choices} inventory={inventory} eav={form} /></>;
 }

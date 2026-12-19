@@ -21,7 +21,7 @@ export default async function EditAttributeSetPage({ params }: { params: Promise
     <>
       <PageHeader
         title={`ویرایش مجموعه: ${set.name}`}
-        crumbs={page.subCrumbs}
+        {...page.detailHeader}
         actions={<Button href={`/admin/catalog/attribute-sets/new?from=${set.id}`}>کپی از این مجموعه</Button>}
       />
       <AttributeSetForm attributes={attributes} set={set} canManageAttributes={can(page.session, 'catalog.attributes')} />

@@ -88,6 +88,17 @@
   pointer-events: none;
 }
 
+.backButton {
+  background: color-mix(in srgb, var(--c-primary) 16%, var(--c-surface));
+  border-color: color-mix(in srgb, var(--c-primary) 48%, var(--c-surface));
+  color: var(--c-primary-hover);
+}
+
+.backButton:hover {
+  background: color-mix(in srgb, var(--c-primary) 24%, var(--c-surface));
+  border-color: var(--c-primary);
+}
+
 .primary {
   background: var(--c-primary);
   border-color: var(--c-primary);

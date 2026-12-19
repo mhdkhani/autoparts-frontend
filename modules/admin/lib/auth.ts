@@ -52,7 +52,9 @@ export async function adminPage(href: NavHref) {
   const session = await getAdminSession();
   if (!session) redirect('/admin/login');
   if (!hasAccess(hit.item.acl, session)) return null;
-  return { session, title: hit.item.label, crumbs: navCrumbs(hit), subCrumbs: navCrumbs(hit, true) };
+  const subCrumbs = navCrumbs(hit, true);
+  return { session, title: hit.item.label, crumbs: navCrumbs(hit), subCrumbs,
+    detailHeader: { crumbs: subCrumbs, backHref: hit.item.href } };
 }
 
 /**

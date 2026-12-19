@@ -147,11 +147,13 @@ export function PageHeader({
   crumbs,
   subtitle,
   actions,
+  backHref,
 }: {
   title: ReactNode;
   crumbs?: Crumb[];
   subtitle?: ReactNode;
   actions?: ReactNode;
+  backHref?: string;
 }) {
   return (
     <div className={css.pageHead}>
@@ -169,7 +171,12 @@ export function PageHeader({
         <h1 className={css.pageTitle}>{title}</h1>
         {subtitle && <p className={css.subtitle}>{subtitle}</p>}
       </div>
-      {actions && <div className={css.pageActions}>{actions}</div>}
+      {(actions || backHref) && (
+        <div className={css.pageActions}>
+          {actions}
+          {backHref && <Button href={backHref} className={css.backButton}>بازگشت</Button>}
+        </div>
+      )}
     </div>
   );
 }

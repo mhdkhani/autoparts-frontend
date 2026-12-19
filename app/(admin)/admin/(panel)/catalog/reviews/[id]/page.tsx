@@ -14,7 +14,7 @@ export default async function EditReviewPage({ params }: { params: Promise<{ id:
   const id = idParam((await params).id);
   const review = await adminGet<ProductReview>(`/catalog/reviews/${id}`);
   return <>
-    <PageHeader title="ویرایش نظر محصول" crumbs={panel.subCrumbs}
+    <PageHeader title="ویرایش نظر محصول" {...panel.detailHeader}
       subtitle={<>محصول <bdi>{review.sku}</bdi> · {review.customerName ?? 'مهمان'}</>} />
     <ReviewForm key={review.id + '-' + review.version} review={review} />
   </>;

@@ -27,7 +27,7 @@ export default async function EditAdminUserPage({ params }: { params: Promise<{ 
             ویرایش کاربر: {user.fullName} <UserStatusBadge user={user} />
           </>
         }
-        crumbs={page.subCrumbs}
+        {...page.detailHeader}
         subtitle={`ساخته‌شده در ${faDate(user.createdAt)} · آخرین ورود ${faDate(user.lastLoginAt)}`}
       />
       <AdminUserForm

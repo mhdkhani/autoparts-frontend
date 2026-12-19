@@ -29,7 +29,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const order = await adminGet<OrderDetail>('/orders/' + idParam((await params).id));
   const { customer, shippingAddress } = order;
   return <div className={css.orderDetail}>
-    <PageHeader title={'سفارش ' + order.id.toLocaleString('fa-IR')} crumbs={panel.subCrumbs}
+    <PageHeader title={'سفارش ' + order.id.toLocaleString('fa-IR')} {...panel.detailHeader}
       subtitle={[orderStatus(order.status), faDate(order.createdAt)].join(' · ')} />
     <div className={css.parties}>
       <Card title="مشخصات مشتری">

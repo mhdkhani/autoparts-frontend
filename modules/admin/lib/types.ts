@@ -42,6 +42,9 @@ export type CustomerAddress = {
 };
 
 export type CustomerDetail = CustomerListItem & {
+  createdAt: string;
+  isActive: boolean;
+  adminNote: string | null;
   addresses: CustomerAddress[];
   methodLogin: 'password' | 'otp' | null;
   hasPassword: boolean;

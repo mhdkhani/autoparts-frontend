@@ -19,7 +19,7 @@ export default async function EditBrandPage({ params }: { params: Promise<{ id: 
 
   return (
     <>
-      <PageHeader title={`ویرایش برند: ${brand.nameFa}`} crumbs={page.subCrumbs} />
+      <PageHeader title={`ویرایش برند: ${brand.nameFa}`} {...page.detailHeader} />
       <BrandForm countries={countries} brand={brand} />
     </>
   );
