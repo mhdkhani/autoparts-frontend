@@ -22,7 +22,7 @@ export default async function NewAttributeSetPage({ searchParams }: { searchPara
     <>
       <PageHeader
         title={copy ? `مجموعه‌ی جدید بر پایه‌ی «${copy.set.name}»` : 'افزودن مجموعه‌ی جدید'}
-        crumbs={page.subCrumbs}
+        {...page.detailHeader}
       />
       <AttributeSetForm
         attributes={attributes}

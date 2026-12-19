@@ -20,7 +20,7 @@ export default async function NewCategoryPage({ searchParams }: { searchParams: 
     <>
       <PageHeader
         title={parent ? `افزودن زیرشاخه به «${String(parent.values.name ?? '')}»` : 'افزودن دسته‌ی جدید'}
-        crumbs={page.subCrumbs}
+        {...page.detailHeader}
       />
       <CategoryForm categories={categories} form={form} defaultParentId={parent?.id} />
     </>

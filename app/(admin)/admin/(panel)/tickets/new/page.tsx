@@ -13,6 +13,6 @@ export default async function NewTicketPage() {
   const panel = await adminPage(TICKETS_HREF);
   if (!panel) return <Forbidden />;
   const options = await adminGet<NewTicketOptions>('/tickets/new');
-  return <><PageHeader title="ثبت تیکت" crumbs={panel.subCrumbs} />
+  return <><PageHeader title="ثبت تیکت" {...panel.detailHeader} />
     <TicketForm options={options} requestId={randomUUID()} /></>;
 }

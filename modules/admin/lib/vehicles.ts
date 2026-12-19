@@ -1,3 +1,4 @@
+import { vehicleSummary } from '@shared/vehicle-summary';
 export type Vehicle = {
   groupEn: string | null;
   makeEn: string | null;
@@ -6,7 +7,6 @@ export type Vehicle = {
   faceliftFrom: string | null;
   faceliftTo: string | null;
   faceliftMarket: string | null;
-  fluidRequirements?: Standard[];
   id: number;
   group: string | null;
   makeId: number;
@@ -19,6 +19,9 @@ export type Vehicle = {
   fromYear: number | null;
   toYear: number | null;
   facelift: string | null;
+  trimEn: string | null;
+  variant: string | null;
+  imageUrl: string | null;
   trim: string | null;
   engineCode: string | null;
   displacementCc: number | null;
@@ -66,32 +69,7 @@ export type Fitment = {
   rules: FitmentRule[];
 };
 export function vehicleName(v: Vehicle) {
-  return [
-    v.make,
-    v.model,
-    v.generation,
-    v.chassis,
-    v.facelift,
-    v.trim,
-    v.engineCode,
-    v.displacementCc && v.displacementCc + ' cc',
-    v.fuel,
-    v.aspiration,
-    v.powerHp && v.powerHp + ' hp',
-    v.gearboxType,
-    v.gearboxCode,
-    v.gears && v.gears + ' دنده',
-    v.drive,
-    v.doors && v.doors + ' در',
-    v.market,
-    v.productionFrom && 'از ' + v.productionFrom,
-    v.productionTo && 'تا ' + v.productionTo,
-    v.modification,
-    v.framePrefix,
-    '#' + v.id,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  return vehicleSummary(v) + ' · #' + v.id;
 }
 
 export type Standard = {

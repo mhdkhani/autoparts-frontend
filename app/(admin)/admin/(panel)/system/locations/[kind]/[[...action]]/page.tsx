@@ -28,7 +28,7 @@ export default async function LocationsPage({ params, searchParams }: Props) {
       kind === 'cities' ? adminGet<Region[]>('/locations/region-options') : [],
     ]);
     return <>
-      <PageHeader title={(id === null ? 'افزودن ' : 'ویرایش ') + section.singular} {...(id === null ? { crumbs: page.subCrumbs } : page.detailHeader)} />
+      <PageHeader title={(id === null ? 'افزودن ' : 'ویرایش ') + section.singular} {...page.detailHeader} />
       <LocationForm key={kind + '/' + action[0]} kind={kind} item={item} regions={regions} />
     </>;
   }

@@ -15,7 +15,7 @@ export default async function NewBrandPage() {
 
   return (
     <>
-      <PageHeader title="افزودن برند قطعه" crumbs={page.subCrumbs} />
+      <PageHeader title="افزودن برند قطعه" {...page.detailHeader} />
       <BrandForm countries={countries} />
     </>
   );

@@ -9,7 +9,7 @@ export default async function NewVehicle() {
   const makes = await adminGet<string[]>('/catalog/vehicles/makes');
   return (
     <>
-      <PageHeader title="افزودن نسخه خودرو" crumbs={page.subCrumbs} />
+      <PageHeader title="افزودن مشخصات خودرو" {...page.detailHeader} />
       <VehicleForm makes={makes} />
     </>
   );

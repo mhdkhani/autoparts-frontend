@@ -1,5 +1,7 @@
-type Vehicle = { id: string; brand: string; model: string; trim: string; year?: string; usedAt: number };
-type VehicleInput = Pick<Vehicle, 'brand' | 'model' | 'trim' | 'year'>;
+import { vehicleSummary, type VehicleDetails } from '@shared/vehicle-summary';
+
+export type VehicleInput = { brand: string; model: string; trim: string; year?: string; configId?: number; details?: VehicleDetails };
+type Vehicle = VehicleInput & { id: string; usedAt: number };
 export function readStore<T>(key: string, fallback: T): T {
   try {
     const raw = localStorage.getItem('cartopart-' + key);
@@ -31,6 +33,7 @@ function saveVehicles(list: Vehicle[], selected = readStore(garageKey() + '-sele
   window.dispatchEvent(new Event('cartopart:garage'));
 }
 function same(a: VehicleInput, b: VehicleInput) {
+  if (a.configId || b.configId) return a.configId === b.configId && a.year === b.year;
   return (
     a.brand === b.brand && a.model === b.model && a.trim === b.trim && (a.year || '') === (b.year || '')
   );
@@ -39,7 +42,7 @@ export const garage = {
   list: vehicles,
   active: () => (readStore(garageKey() + '-selected', true) ? vehicles()[0] : undefined),
   clear: () => saveVehicles(vehicles(), false),
-  label: (v: VehicleInput) => [v.brand, v.model, v.trim, v.year].filter(Boolean).join(' '),
+  label: (v: VehicleInput) => vehicleSummary({ make: v.brand, model: v.model, trim: v.trim, ...v.details, year: v.year }),
   add(data: VehicleInput) {
     const list = vehicles(),
       match = list.find((v) => same(v, data));

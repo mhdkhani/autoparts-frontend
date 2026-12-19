@@ -8,7 +8,8 @@ import { useOptionalShop } from '../home/Shop';
 import { accountPath } from '../account/accountRoutes';
 import { LoginButton } from '../account/AccountForm';
 import { useCustomerSession } from '../account/useCustomerSession';
-import { garage } from '../account/previewStore';
+import { VehiclePicker } from './VehiclePicker';
+import { garage, type VehicleInput } from '../account/previewStore';
 
 const icons = {
   car: (
@@ -88,7 +89,7 @@ export type StoreNavigationProps = {
   vehicleCount?: number;
   vehicleTrigger?: Ref<HTMLButtonElement>;
   cartCount?: number;
-  onVehicleChange?: (value: { brand: string; model: string; trim: string } | null) => void;
+  onVehicleChange?: (value: VehicleInput | null) => void;
 };
 
 export function StoreNavigation({
@@ -108,9 +109,8 @@ export function StoreNavigation({
   const [menuTab, setMenuTab] = useState<'parts' | 'makers'>('parts');
   const [maker, setMaker] = useState('');
   const [query, setQuery] = useState('');
-  const [brand, setBrand] = useState('');
-  const [model, setModel] = useState('');
-  const [trim, setTrim] = useState('');
+  const [selection, setSelection] = useState<VehicleInput | null>(null);
+  const [initial, setInitial] = useState<VehicleInput>();
   const [vehicle, setVehicle] = useState('');
   const [storedCount, setStoredCount] = useState(0);
   const activeVehicle = vehicleLabel ?? vehicle;
@@ -168,9 +168,8 @@ export function StoreNavigation({
     }
     if (next === 'vehicle' && panel !== 'vehicle') {
       const active = garage.active();
-      setBrand(active?.brand ?? '');
-      setModel(active?.model ?? '');
-      setTrim(active?.trim ?? '');
+      setInitial(active);
+      setSelection(active ?? null);
     }
     setPanel((current) => (current === next ? null : next));
   }
@@ -216,7 +215,7 @@ export function StoreNavigation({
   const matches = products
     .filter((product) =>
       panel === 'vehicleParts'
-        ? product.vehicleBrand === brand && product.model === model
+        ? product.vehicleBrand === selection?.brand && product.model === selection?.model
         : (product.name + ' ' + product.brand).includes(query.trim()),
     )
     .slice(0, 6);
@@ -291,6 +290,9 @@ export function StoreNavigation({
                       if (onVehicleChange) onVehicleChange(null);
                       else garage.clear();
                       setVehicle('');
+                      setInitial(undefined);
+                      setSelection(null);
+                      setPanel(null);
                     }}
                   >
                     حذف انتخاب
@@ -298,61 +300,17 @@ export function StoreNavigation({
                 </div>
               </div>
             )}
-            <div className="ah-selects">
-              <label data-complete={!!brand}>
-                <i aria-hidden="true">۱</i>
-                <span>کمپانی</span>
-                <select
-                  value={brand}
-                  onChange={(event) => {
-                    setBrand(event.target.value);
-                    setModel('');
-                    setTrim('');
-                  }}
-                >
-                  <option value="">انتخاب کمپانی</option>
-                  {Object.keys(vehicles).map((name) => (
-                    <option key={name}>{name}</option>
-                  ))}
-                </select>
-              </label>
-              <label data-complete={!!model}>
-                <i aria-hidden="true">۲</i>
-                <span>مدل</span>
-                <select
-                  disabled={!brand}
-                  value={model}
-                  onChange={(event) => {
-                    setModel(event.target.value);
-                    setTrim('');
-                  }}
-                >
-                  <option value="">انتخاب مدل</option>
-                  {Object.keys(vehicles[brand] ?? {}).map((name) => (
-                    <option key={name}>{name}</option>
-                  ))}
-                </select>
-              </label>
-              <label data-complete={!!trim}>
-                <i aria-hidden="true">۳</i>
-                <span>نسل و تریم</span>
-                <select disabled={!model} value={trim} onChange={(event) => setTrim(event.target.value)}>
-                  <option value="">انتخاب نسل و تریم</option>
-                  {(vehicles[brand]?.[model] ?? []).map((name) => (
-                    <option key={name}>{name}</option>
-                  ))}
-                </select>
-              </label>
-            </div>
+            {panel === 'vehicle' && <VehiclePicker initial={initial} onChange={setSelection} />}
             <div className="ah-vehicle-footer">
               <button
                 type="button"
                 className="ah-apply"
-                disabled={!trim}
+                disabled={!selection}
                 onClick={() => {
-                  if (onVehicleChange) onVehicleChange({ brand, model, trim });
-                  else garage.add({ brand, model, trim });
-                  setVehicle([brand, model, trim].join(' '));
+                  if (!selection) return;
+                  if (onVehicleChange) onVehicleChange(selection);
+                  else garage.add(selection);
+                  setVehicle(garage.label(selection));
                   setPanel('vehicleParts');
                   trigger.current?.focus();
                 }}
@@ -411,6 +369,8 @@ export function StoreNavigation({
           ))}
         </div>
       </div>
+      {activeVehicle && panel !== 'vehicle' &&
+        <div className="ah-wrap ah-active-summary vehicle-selection-summary" aria-label="خلاصه خودروی فعال">{activeVehicle}</div>}
       <nav className="ah-wrap ah-nav" aria-label="منوی اصلی">
         {menu()}
         {links}

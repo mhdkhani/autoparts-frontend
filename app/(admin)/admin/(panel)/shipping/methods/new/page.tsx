@@ -13,7 +13,7 @@ export default async function NewShippingMethodPage() {
 
   return (
     <>
-      <PageHeader title="افزودن روش ارسال" crumbs={page.subCrumbs} />
+      <PageHeader title="افزودن روش ارسال" {...page.detailHeader} />
       <ShippingMethodForm method={null} />
     </>
   );

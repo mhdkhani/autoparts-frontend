@@ -1,13 +1,13 @@
 'use client';
 
 import { useState, useEffect, type FormEvent } from 'react';
-import { adminSend, useAdminForm } from '@admin/lib/client-api';
-import FluidStandards, { useFluidStandards } from './FluidStandards';
+import { adminSend, adminUpload, useAdminForm } from '@admin/lib/client-api';
+import { vehicleSummary, type VehicleDetails } from '@shared/vehicle-summary';
 import { vehicleStates, type Vehicle } from '@admin/lib/vehicles';
-import { Button, Field, Fieldset, Form, FormActions, FormError, Input, Select } from '../ui';
+import { Button, Field, FieldControl, Fieldset, Form, FormActions, FormError, Input, Select } from '../ui';
 import css from './catalog.module.css';
 
-type Key = Exclude<keyof Vehicle, 'id' | 'makeId' | 'modelId' | 'generationId' | 'status' | 'fluidRequirements'>;
+type Key = Exclude<keyof Vehicle, 'id' | 'makeId' | 'modelId' | 'generationId' | 'status'>;
 type Spec = [Key, string, ('number' | 'period' | 'required')?];
 const groups: { name: string; fields: Spec[] }[] = [
   {
@@ -28,7 +28,9 @@ const groups: { name: string; fields: Spec[] }[] = [
       ['faceliftFrom', 'آغاز فیس‌لیفت (YYYY-MM-DD)'],
       ['faceliftTo', 'پایان فیس‌لیفت (YYYY-MM-DD)'],
       ['faceliftMarket', 'بازار فیس‌لیفت'],
-      ['trim', 'تیپ'],
+      ['trim', 'نام فارسی تیپ'],
+      ['trimEn', 'نام انگلیسی تیپ'],
+      ['variant', 'نسخه خودرو (واریانت)'],
     ],
   },
   {
@@ -67,7 +69,9 @@ export default function VehicleForm({
   vehicle?: Vehicle;
   makes?: string[];
 }) {
-  const fluids = useFluidStandards(vehicle?.fluidRequirements);
+  const [details, setDetails] = useState<VehicleDetails>(vehicle ?? {});
+  const [imageUrl, setImageUrl] = useState(vehicle?.imageUrl ?? '');
+  const [uploading, setUploading] = useState(false);
   const form = useAdminForm(LIST);
   const [lookup, setLookup] = useState<{ key: Key; text: string }>();
   const [suggestions, setSuggestions] = useState<string[]>([]);
@@ -83,6 +87,7 @@ export default function VehicleForm({
   }, [lookup]);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (uploading) return;
     const data = new FormData(e.currentTarget);
     const payload: Record<string, string | number | null> = { status: String(data.get('status')) };
     for (const g of groups)
@@ -97,12 +102,19 @@ export default function VehicleForm({
     await form.send(
       vehicle ? 'PUT' : 'POST',
       '/catalog/vehicles' + (vehicle ? '/' + vehicle.id : ''),
-      { ...payload, fluidRequirements: fluids.payload },
-      'نسخه خودرو ذخیره شد.',
+      { ...payload, imageUrl: imageUrl || null },
+      'مشخصات خودرو ذخیره شد.',
     );
   }
   return (
-    <Form onSubmit={submit}>
+    <Form onSubmit={submit} onChange={event => {
+      const field = event.target;
+      if ((field instanceof HTMLInputElement || field instanceof HTMLSelectElement) && field.name)
+        setDetails(current => ({ ...current, [field.name]: field.value.trim() }));
+    }}>
+      <div className={css.vehicleSummary} role="status" aria-label="خلاصه مشخصات خودرو">
+        {vehicleSummary(details) || 'برند و مدل خودرو را وارد کنید'}
+      </div>
       <FormError>{form.error}</FormError>
       {groups.map((g) => (
         <Fieldset key={g.name} legend={g.name}>
@@ -149,6 +161,14 @@ export default function VehicleForm({
           </div>
         </Fieldset>
       ))}
+      <Field label="عکس خودرو" htmlFor="vehicle-image">
+        <FieldControl id="vehicle-image" field={{ type: 'image' }} value={imageUrl} onChange={setImageUrl}
+          uploadImage={async file => {
+            setUploading(true);
+            try { return await adminUpload('/catalog/vehicles/upload', file); }
+            finally { setUploading(false); }
+          }} />
+      </Field>
       <Field label="وضعیت نسخه" htmlFor="status">
         <Select id="status" name="status" defaultValue={vehicle?.status ?? 'draft'}>
           {Object.entries(vehicleStates).map(([key, label]) => (
@@ -158,10 +178,9 @@ export default function VehicleForm({
           ))}
         </Select>
       </Field>
-      <FluidStandards mode="vehicle" model={fluids} />
       <FormActions>
-        <Button type="submit" variant="primary" disabled={!!form.busy}>
-          ذخیره نسخه خودرو
+        <Button type="submit" variant="primary" disabled={!!form.busy || uploading}>
+          ذخیره مشخصات خودرو
         </Button>
         <Button href={LIST}>انصراف</Button>
       </FormActions>

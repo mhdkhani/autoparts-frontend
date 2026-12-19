@@ -1,4 +1,5 @@
-import { products, vehicles as vehicleCatalog } from '../home/catalog';
+import { mountVehiclePicker } from '../components/vehicle-picker';
+import { products } from '../home/catalog';
 import { accountPath } from './accountRoutes';
 import { garage, readStore, setGarageOwner, writeStore } from './previewStore';
 
@@ -8,6 +9,7 @@ const verifiedTracking = new Set();
 // Detail forms keep their native dialog, focus and print behavior inside this component's refs.
 export function mountAccount(customer, key, code, navigate, body, dlg, publish, say) {
   const G = garage;
+  let disposePicker;
   const siteHref = (href) =>
     ({
       '#hero': '/',
@@ -350,7 +352,6 @@ export function mountAccount(customer, key, code, navigate, body, dlg, publish, 
     'همدان',
     'یزد',
   ];
-  const YEARS = Array.from({ length: 17 }, (_, i) => fa(2026 - i));
 
   /* ---------- dialog ---------- */
   function openDlg(title, content, foot) {
@@ -1755,22 +1756,10 @@ export function mountAccount(customer, key, code, navigate, body, dlg, publish, 
       }
     });
   function vehForm(v) {
-    const u = me(),
-      cat = (typeof vehicleCatalog !== 'undefined' && vehicleCatalog) || {};
-    const sb = h(
-      'select',
-      null,
-      h('option', { value: '' }, 'انتخاب کمپانی'),
-      Object.keys(cat).map((b) => h('option', { value: b }, b)),
-    );
-    const sm = h('select'),
-      st = h('select'),
-      sy = h(
-        'select',
-        null,
-        h('option', { value: '' }, 'نامشخص'),
-        YEARS.map((y) => h('option', { value: y }, y)),
-      );
+    const u = me();
+    const picker = h('div', { class: 'vehicle-picker' });
+    let selected = v;
+    disposePicker = mountVehiclePicker(picker, v, value => { selected = value; });
     const vin = h('input', {
       type: 'text',
       class: 'ltr',
@@ -1787,52 +1776,10 @@ export function mountAccount(customer, key, code, navigate, body, dlg, publish, 
         .replace(/[^A-Z0-9]/g, '');
       setErr(vin, '');
     });
-    const fillT = () => {
-      const ts = sb.value && sm.value ? cat[sb.value][sm.value] : [];
-      st.replaceChildren(
-        h('option', { value: '' }, 'انتخاب نسل / تیپ'),
-        ...ts.map((t) => h('option', { value: t }, t)),
-      );
-      st.disabled = !ts.length;
-    };
-    const fillM = () => {
-      const ms = sb.value ? Object.keys(cat[sb.value]) : [];
-      sm.replaceChildren(
-        h('option', { value: '' }, 'انتخاب مدل'),
-        ...ms.map((m) => h('option', { value: m }, m)),
-      );
-      sm.disabled = !ms.length;
-      fillT();
-    };
-    sb.onchange = () => {
-      fillM();
-      setErr(sb, '');
-    };
-    sm.onchange = () => {
-      fillT();
-      setErr(sm, '');
-    };
-    st.onchange = () => setErr(st, '');
-    fillM();
-    if (v) {
-      sb.value = v.brand;
-      fillM();
-      sm.value = v.model;
-      fillT();
-      st.value = v.trim;
-      sy.value = v.year || '';
-    }
     const f = h(
       'form',
       { id: 'cpa-veh-f', class: 'cpa-form', novalidate: '' },
-      h(
-        'div',
-        { class: 'cpa-grid2' },
-        field('کمپانی خودرو', sb),
-        field('مدل', sm),
-        field('نسل و تیپ', st),
-        field('سال ساخت', sy, { opt: 1 }),
-      ),
+      picker,
       field('شماره شاسی (VIN)', vin, {
         opt: 1,
         help: '۱۷ کاراکتر؛ روی کارت خودرو و پایین شیشه جلو درج شده است.',
@@ -1850,9 +1797,11 @@ export function mountAccount(customer, key, code, navigate, body, dlg, publish, 
     f.onsubmit = (e) => {
       e.preventDefault();
       const mark = validator();
-      mark(sb, sb.value ? '' : 'کمپانی را انتخاب کنید.');
-      mark(sm, sm.value ? '' : 'مدل را انتخاب کنید.');
-      mark(st, st.value ? '' : 'نسل و تیپ را انتخاب کنید.');
+      if (!selected) {
+        say('مشخصات خودرو را انتخاب کنید.');
+        picker.querySelector('select')?.focus();
+        return;
+      }
       const vv = vin.value.trim();
       mark(
         vin,
@@ -1861,13 +1810,13 @@ export function mountAccount(customer, key, code, navigate, body, dlg, publish, 
           : 'شماره شاسی باید ۱۷ کاراکتر باشد و حروف I، O و Q ندارد.',
       );
       if (mark.first()) return mark.first().focus();
-      const data = { brand: sb.value, model: sm.value, trim: st.value, year: sy.value };
+      const data = selected;
       let id;
       if (v) {
         const r = G.update(v.id, data);
         if (!r.ok) {
-          setErr(st, r.dup ? 'این خودرو قبلاً در فهرست شما ثبت شده است.' : 'ذخیره انجام نشد.');
-          return st.focus();
+          say(r.dup ? 'این خودرو قبلاً در فهرست شما ثبت شده است.' : 'ذخیره انجام نشد.');
+          return picker.querySelector('select')?.focus();
         }
         id = v.id;
         say('مشخصات خودرو ذخیره شد');
@@ -2215,6 +2164,8 @@ export function mountAccount(customer, key, code, navigate, body, dlg, publish, 
     else navigate(path);
   }
   function render(first) {
+    disposePicker?.();
+    disposePicker = undefined;
     if (first && dlg.open) dlg.close();
     if (key === 'dashboard') {
       title = 'حساب کاربری';
@@ -2298,6 +2249,7 @@ export function mountAccount(customer, key, code, navigate, body, dlg, publish, 
     review: reviewForm,
     logout,
     dispose() {
+      disposePicker?.();
       window.removeEventListener('storage', storage);
       window.removeEventListener('cartopart:garage', rerender);
     },

@@ -15,7 +15,7 @@ export default async function NewAdminUserPage() {
 
   return (
     <>
-      <PageHeader title="افزودن کاربر جدید" crumbs={page.subCrumbs} />
+      <PageHeader title="افزودن کاربر جدید" {...page.detailHeader} />
       <AdminUserForm roles={roles} canManageRoles={can(page.session, 'system.roles')} />
     </>
   );

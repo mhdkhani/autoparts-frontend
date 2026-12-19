@@ -15,7 +15,7 @@ export default async function NewAdminRolePage() {
 
   return (
     <>
-      <PageHeader title="افزودن نقش جدید" crumbs={page.subCrumbs} />
+      <PageHeader title="افزودن نقش جدید" {...page.detailHeader} />
       <AdminRoleForm permissions={permissions} />
     </>
   );

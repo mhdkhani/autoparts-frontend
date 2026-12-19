@@ -1,12 +1,11 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
-import { products, categories, vehicles, vehicleFamilies } from "./catalog";
+import { products, categories, vehicleFamilies } from "./catalog";
+import { VehiclePicker } from '../components/VehiclePicker';
+import { garage, type VehicleInput } from '../account/previewStore';
 import { ThemeDialog } from "./ThemeDialog";
 import { useShop } from "./Shop";
 
-const years = Array.from({ length: 17 }, (_, i) =>
-  String(2026 - i).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]),
-);
 const normalize = (s: string) =>
   s
     .toLowerCase()
@@ -16,53 +15,20 @@ const normalize = (s: string) =>
     .trim();
 export function PartFinder() {
   const { open, notify } = useShop();
-  const [vehicle, setVehicle] = useState(false),
-    [values, setValues] = useState(["", "", "", "", ""]);
-  const [brand, model, trim, year, category] = values;
-  const input = useRef<HTMLInputElement>(null),
-    result = useRef<HTMLDialogElement>(null);
-  const fields = [
-    {
-      id: "brand",
-      label: "برند",
-      prompt: "انتخاب برند خودرو",
-      options: Object.keys(vehicles),
-    },
-    {
-      id: "model",
-      label: "مدل",
-      prompt: "انتخاب مدل خودرو",
-      options: Object.keys(vehicles[brand] ?? {}),
-    },
-    {
-      id: "trim",
-      label: "تیپ",
-      prompt: "انتخاب تیپ خودرو",
-      options: vehicles[brand]?.[model] ?? [],
-    },
-    {
-      id: "year",
-      label: "سال ساخت",
-      prompt: "سال ساخت",
-      options: trim ? years : [],
-    },
-    {
-      id: "type",
-      label: "نوع قطعه",
-      prompt: "نوع قطعه",
-      options: categories.map((c) => c.name),
-    },
-  ];
+  const [vehicle, setVehicle] = useState(false);
+  const [selected, setSelected] = useState<VehicleInput | null>(null);
+  const [category, setCategory] = useState('');
+  const input = useRef<HTMLInputElement>(null), result = useRef<HTMLDialogElement>(null);
   const selectedCategory = categories.find((c) => c.name === category);
   const found = (selectedCategory?.items ?? []).filter(
     (product) =>
-      product.vehicleBrand === brand &&
-      (!product.model || product.model === model),
+      product.vehicleBrand === selected?.brand &&
+      (!product.model || product.model === selected?.model),
   );
   function tab(next: boolean) {
     setVehicle(next);
     requestAnimationFrame(() => {
-      (next ? document.getElementById("vehicle-brand") : input.current)?.focus({
+      (next ? document.querySelector<HTMLSelectElement>("#finder select") : input.current)?.focus({
         preventScroll: true,
       });
     });
@@ -151,29 +117,13 @@ export function PartFinder() {
                 <strong>خودروی شما</strong>
                 <small>جستجوی تخصصی قطعه</small>
               </div>
-              {fields.map((f, i) => (
-                <select
-                  key={f.id}
-                  id={"vehicle-" + f.id}
-                  aria-label={f.label}
-                  required
-                  disabled={i > 0 && !values[i - 1]}
-                  value={values[i]}
-                  onChange={(e) =>
-                    setValues(
-                      values.map((v, j) =>
-                        j === i ? e.target.value : j > i ? "" : v,
-                      ),
-                    )
-                  }
-                >
-                  <option value="">{f.prompt}</option>
-                  {f.options.map((v) => (
-                    <option key={v}>{v}</option>
-                  ))}
-                </select>
-              ))}
-              <button className="btn" type="submit">
+              {vehicle && <VehiclePicker onChange={setSelected} />}
+              <select aria-label="نوع قطعه" required value={category} disabled={!selected}
+                onChange={e => setCategory(e.target.value)}>
+                <option value="">انتخاب نوع قطعه</option>
+                {categories.map(c => <option key={c.name}>{c.name}</option>)}
+              </select>
+              <button className="btn" type="submit" disabled={!selected || !category}>
                 جستجوی قطعه ⌕
               </button>
             </form>
@@ -221,7 +171,7 @@ export function PartFinder() {
         title="نتایج جستجوی خودرو"
       >
         <p className="result-context" id="vehicle-result-context">
-          {values.join(" / ")}
+          {selected && garage.label(selected)} · {category}
         </p>
         <p className="muted">
           نتایج نمایشی بر اساس برند و گروه قطعه هستند؛ تطابق با تیپ، سال و شماره
@@ -263,7 +213,7 @@ export function PartFinder() {
               result.current?.close();
               open({
                 kind: "request",
-                vehicle: [brand, model, trim, year].join(" — "),
+                vehicle: selected ? garage.label(selected) : '',
               });
             }}
           >

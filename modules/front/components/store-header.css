@@ -317,3 +317,15 @@
 @media print {
   .ah-dock { display: none; }
 }
+
+.vehicle-picker { min-width: 0; grid-column: 1 / -1; }
+.vehicle-selection-summary {
+  display: block; max-width: 100%; overflow-x: auto; white-space: nowrap;
+  padding-block: .6rem; font-weight: 700; text-align: start;
+}
+.vehicle-selection-fields { display: flex; flex-wrap: wrap; gap: .6rem; }
+.vehicle-selection-fields label { flex: 1 1 8rem; min-width: 0; }
+.vehicle-selection-fields select { width: 100%; max-width: 100%; padding: .4rem; font: inherit; }
+
+.ah-active-summary { background: var(--ah-bg); border-bottom: 1px solid var(--ah-line); }
+.ah-vehicle-panel .vehicle-selection-fields select { background: #f0f1f3; color: #202226; border-radius: 5px; }

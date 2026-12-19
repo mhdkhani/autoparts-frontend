@@ -20,7 +20,7 @@ export default async function VehiclesPage({ searchParams }: { searchParams: Pro
         crumbs={page.crumbs}
         actions={
           <Button href={href + '/new'} variant="primary">
-            افزودن نسخه خودرو
+            افزودن مشخصات خودرو
           </Button>
         }
       />

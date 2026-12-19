@@ -3,7 +3,7 @@ import VehicleForm from '@admin/components/catalog/VehicleForm';
 import { Card, DataTable, PageHeader, filterTableValue, readTableState, type SearchParams } from '@admin/components/ui';
 import { listPath, adminGet, idParam } from '@admin/lib/api';
 import { adminPage } from '@admin/lib/auth';
-import { fitmentStates, vehicleName, type Vehicle } from '@admin/lib/vehicles';
+import { fitmentStates, type Vehicle } from '@admin/lib/vehicles';
 export default async function EditVehicle({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<SearchParams> }) {
   const page = await adminPage('/admin/catalog/vehicles');
   if (!page) return <Forbidden />;
@@ -20,7 +20,7 @@ export default async function EditVehicle({ params, searchParams }: { params: Pr
 
   return (
     <>
-      <PageHeader title={vehicleName(vehicle)} {...page.detailHeader} />
+      <PageHeader title="ویرایش مشخصات خودرو" {...page.detailHeader} />
       <VehicleForm vehicle={vehicle} makes={makes} />
       <Card title="تطابق‌های ثبت‌شده برای این نسخه">
         <DataTable

@@ -12,7 +12,7 @@ export default async function NewAttributePage() {
 
   return (
     <>
-      <PageHeader title="افزودن ویژگی جدید" crumbs={page.subCrumbs} />
+      <PageHeader title="افزودن ویژگی جدید" {...page.detailHeader} />
       <AttributeForm />
     </>
   );
