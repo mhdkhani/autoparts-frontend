@@ -2,7 +2,8 @@
 
 import { useState, type FormEvent } from 'react';
 import { adminUpload, useAdminForm } from '@admin/lib/client-api';
-import { META_ROBOTS, type Brand, type Country } from '@admin/lib/types';
+import { faDate } from '@admin/lib/format';
+import { BRAND_TYPES, META_ROBOTS, type Brand, type Country } from '@admin/lib/types';
 import { Button, FieldTabs, Form, FormActions, FormError, Spacer, useFieldTabs, type FieldTab, type UploadImage } from '../ui';
 
 const LIST = '/admin/catalog/brands';
@@ -10,6 +11,10 @@ const uploadImage: UploadImage = (file) => adminUpload('/catalog/brands/upload',
 
 /** The form's values as strings ('' = no value); aliases one per line. */
 type Values = Record<
+  | 'manufacturerName'
+  | 'brandType'
+  | 'isActive'
+  | 'shortDescription'
   | 'nameFa'
   | 'nameEn'
   | 'originCountryCode'
@@ -35,6 +40,12 @@ const tabsOf = (countries: Country[]): FieldTab[] => [
     fields: [
       { key: 'nameFa', label: 'نام فارسی', required: true, field: { type: 'text', maxLength: 160 } },
       { key: 'nameEn', label: 'نام انگلیسی', field: { type: 'text', maxLength: 160, ltr: true }, hint: 'مثل Bosch یا RIDEX.' },
+      { key: 'manufacturerName', label: 'شرکت یا تولیدکننده', field: { type: 'text', maxLength: 160 } },
+      { key: 'brandType', label: 'نوع برند', field: { type: 'select', options: [...BRAND_TYPES], placeholder: '— تعیین نشده —' } },
+      { key: 'isActive', label: 'وضعیت برند', field: { type: 'select', options: [
+        { value: 'active', label: 'فعال' }, { value: 'inactive', label: 'غیرفعال' },
+      ] }, required: true },
+      { key: 'shortDescription', label: 'توضیح کوتاه برند', field: { type: 'textarea', maxLength: 500 } },
       {
         key: 'originCountryCode',
         label: 'کشور مبدأ برند',
@@ -97,6 +108,10 @@ const tabsOf = (countries: Country[]): FieldTab[] => [
 /** Stored brand → form strings. */
 function valuesOf(brand?: Brand): Values {
   return {
+    manufacturerName: brand?.manufacturerName ?? '',
+    brandType: brand?.brandType ?? '',
+    isActive: brand?.isActive === false ? 'inactive' : 'active',
+    shortDescription: brand?.shortDescription ?? '',
     nameFa: brand?.nameFa ?? '',
     nameEn: brand?.nameEn ?? '',
     originCountryCode: brand?.originCountryCode ?? '',
@@ -124,6 +139,7 @@ export default function BrandForm({ countries, brand }: { countries: Country[]; 
     // '' → null (no value); aliases: one per line, blank lines dropped
     const body = {
       ...Object.fromEntries(Object.entries(values).map(([k, v]) => [k, v.trim() === '' ? null : v])),
+      isActive: values.isActive === 'active',
       aliases: values.aliases.split('\n').map((a) => a.trim()).filter(Boolean),
     };
     await (brand
@@ -150,6 +166,13 @@ export default function BrandForm({ countries, brand }: { countries: Country[]; 
         active={tab.active}
         onSelect={tab.setActive}
       />
+
+      {brand && (
+        <dl>
+          <dt>تاریخ ثبت</dt><dd><time dateTime={brand.createdAt}>{faDate(brand.createdAt)}</time></dd>
+          <dt>آخرین ویرایش</dt><dd><time dateTime={brand.updatedAt}>{faDate(brand.updatedAt)}</time></dd>
+        </dl>
+      )}
 
       <FormActions>
         <Button type="submit" variant="primary" loading={form.busy === 'save'} disabled={form.busy !== ''}>

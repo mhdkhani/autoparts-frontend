@@ -195,7 +195,20 @@ export const META_ROBOTS = [
 ] as const;
 
 /** A part brand (Bosch, Brembo, RIDEX) — the maker of a part, not a vehicle brand. Optional fields: null. */
+export const BRAND_TYPES = [
+  { value: 'genuine', label: 'اصل' },
+  { value: 'oem', label: 'OEM' },
+  { value: 'aftermarket', label: 'Aftermarket' },
+  { value: 'other', label: 'متفرقه' },
+] as const;
+
 export type Brand = {
+  manufacturerName: string | null;
+  brandType: (typeof BRAND_TYPES)[number]['value'] | null;
+  isActive: boolean;
+  shortDescription: string | null;
+  createdAt: string;
+  updatedAt: string;
   id: number;
   nameFa: string;
   nameEn: string | null;
