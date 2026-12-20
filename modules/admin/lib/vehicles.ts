@@ -80,3 +80,58 @@ export type Standard = {
   application?: string;
   claimType?: string;
 };
+
+export type VehicleFieldKey = Exclude<keyof Vehicle, 'id' | 'makeId' | 'modelId' | 'generationId' | 'status'>;
+type Spec = [VehicleFieldKey, string, ('number' | 'period' | 'required')?];
+export const vehicleGroups: { name: string; fields: Spec[] }[] = [
+  {
+    name: 'هویت خودرو',
+    fields: [
+      ['group', 'گروه خودروسازی'],
+      ['groupEn', 'نام انگلیسی گروه'],
+      ['make', 'برند خودرو', 'required'],
+      ['makeEn', 'نام انگلیسی برند'],
+      ['model', 'مدل', 'required'],
+      ['modelEn', 'نام انگلیسی مدل'],
+      ['modelSlug', 'نامک مدل'],
+      ['generation', 'نسل', 'required'],
+      ['chassis', 'کد اتاق'],
+      ['fromYear', 'سال شروع نسل', 'number'],
+      ['toYear', 'سال پایان نسل', 'number'],
+      ['facelift', 'فیس‌لیفت'],
+      ['faceliftFrom', 'آغاز فیس‌لیفت (YYYY-MM-DD)'],
+      ['faceliftTo', 'پایان فیس‌لیفت (YYYY-MM-DD)'],
+      ['faceliftMarket', 'بازار فیس‌لیفت'],
+      ['trim', 'نام فارسی تیپ'],
+      ['trimEn', 'نام انگلیسی تیپ'],
+      ['variant', 'نسخه خودرو (واریانت)'],
+    ],
+  },
+  {
+    name: 'مشخصات فنی نسخه',
+    fields: [
+      ['engineCode', 'کد موتور'],
+      ['displacementCc', 'حجم موتور (cc)', 'number'],
+      ['fuel', 'سوخت'],
+      ['aspiration', 'تنفس موتور'],
+      ['powerHp', 'قدرت موتور (hp)', 'number'],
+      ['gearboxCode', 'کد گیربکس'],
+      ['gearboxType', 'نوع گیربکس'],
+      ['gears', 'تعداد دنده', 'number'],
+      ['drive', 'انتقال نیرو'],
+      ['doors', 'تعداد در', 'number'],
+      ['market', 'بازار عرضه'],
+      ['productionFrom', 'تولید از', 'period'],
+      ['productionTo', 'تولید تا', 'period'],
+      ['modification', 'کد نسخه فنی'],
+      ['framePrefix', 'پیشوند شاسی'],
+    ],
+  },
+  {
+    name: 'منبع و بازبینی',
+    fields: [
+      ['source', 'مرجع یا نشانی کاتالوگ'],
+      ['externalId', 'شناسه نسخه در منبع'],
+    ],
+  },
+];

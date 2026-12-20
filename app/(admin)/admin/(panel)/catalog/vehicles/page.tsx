@@ -1,9 +1,16 @@
+import AttributeExcel from '@admin/components/catalog/AttributeExcel';
 import Forbidden from '@admin/components/Forbidden';
 import { Button, Card, DataTable, PageHeader, filterTableValue, readTableState, type SearchParams } from '@admin/components/ui';
 import { adminList } from '@admin/lib/api';
 import { adminPage } from '@admin/lib/auth';
-import { vehicleName, vehicleStates, type Vehicle } from '@admin/lib/vehicles';
+import { vehicleGroups, vehicleName, vehicleStates, type Vehicle } from '@admin/lib/vehicles';
 const href = '/admin/catalog/vehicles';
+const vehicleLabels: Record<string, string> = {
+  ...Object.fromEntries(vehicleGroups.flatMap(group => group.fields.map(([key, label]) => [key, label]))),
+  imageUrl: 'عکس خودرو',
+  status: 'وضعیت نسخه',
+};
+
 export default async function VehiclesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const page = await adminPage(href);
   if (!page) return <Forbidden />;
@@ -19,9 +26,12 @@ export default async function VehiclesPage({ searchParams }: { searchParams: Pro
         title={page.title}
         crumbs={page.crumbs}
         actions={
-          <Button href={href + '/new'} variant="primary">
-            افزودن مشخصات خودرو
-          </Button>
+          <>
+            <AttributeExcel vehicleLabels={vehicleLabels} />
+            <Button href={href + '/new'} variant="primary">
+              افزودن مشخصات خودرو
+            </Button>
+          </>
         }
       />
       <Card flush>

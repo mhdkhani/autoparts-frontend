@@ -3,64 +3,10 @@
 import { useState, useEffect, type FormEvent } from 'react';
 import { adminSend, adminUpload, useAdminForm } from '@admin/lib/client-api';
 import { vehicleSummary, type VehicleDetails } from '@shared/vehicle-summary';
-import { vehicleStates, type Vehicle } from '@admin/lib/vehicles';
+import { vehicleGroups as groups, vehicleStates, type VehicleFieldKey as Key, type Vehicle } from '@admin/lib/vehicles';
 import { Button, Field, FieldControl, Fieldset, Form, FormActions, FormError, Input, Select } from '../ui';
 import css from './catalog.module.css';
 
-type Key = Exclude<keyof Vehicle, 'id' | 'makeId' | 'modelId' | 'generationId' | 'status'>;
-type Spec = [Key, string, ('number' | 'period' | 'required')?];
-const groups: { name: string; fields: Spec[] }[] = [
-  {
-    name: 'هویت خودرو',
-    fields: [
-      ['group', 'گروه خودروسازی'],
-      ['groupEn', 'نام انگلیسی گروه'],
-      ['make', 'برند خودرو', 'required'],
-      ['makeEn', 'نام انگلیسی برند'],
-      ['model', 'مدل', 'required'],
-      ['modelEn', 'نام انگلیسی مدل'],
-      ['modelSlug', 'نامک مدل'],
-      ['generation', 'نسل', 'required'],
-      ['chassis', 'کد اتاق'],
-      ['fromYear', 'سال شروع نسل', 'number'],
-      ['toYear', 'سال پایان نسل', 'number'],
-      ['facelift', 'فیس‌لیفت'],
-      ['faceliftFrom', 'آغاز فیس‌لیفت (YYYY-MM-DD)'],
-      ['faceliftTo', 'پایان فیس‌لیفت (YYYY-MM-DD)'],
-      ['faceliftMarket', 'بازار فیس‌لیفت'],
-      ['trim', 'نام فارسی تیپ'],
-      ['trimEn', 'نام انگلیسی تیپ'],
-      ['variant', 'نسخه خودرو (واریانت)'],
-    ],
-  },
-  {
-    name: 'مشخصات فنی نسخه',
-    fields: [
-      ['engineCode', 'کد موتور'],
-      ['displacementCc', 'حجم موتور (cc)', 'number'],
-      ['fuel', 'سوخت'],
-      ['aspiration', 'تنفس موتور'],
-      ['powerHp', 'قدرت موتور (hp)', 'number'],
-      ['gearboxCode', 'کد گیربکس'],
-      ['gearboxType', 'نوع گیربکس'],
-      ['gears', 'تعداد دنده', 'number'],
-      ['drive', 'انتقال نیرو'],
-      ['doors', 'تعداد در', 'number'],
-      ['market', 'بازار عرضه'],
-      ['productionFrom', 'تولید از', 'period'],
-      ['productionTo', 'تولید تا', 'period'],
-      ['modification', 'کد نسخه فنی'],
-      ['framePrefix', 'پیشوند شاسی'],
-    ],
-  },
-  {
-    name: 'منبع و بازبینی',
-    fields: [
-      ['source', 'مرجع یا نشانی کاتالوگ'],
-      ['externalId', 'شناسه نسخه در منبع'],
-    ],
-  },
-];
 const LIST = '/admin/catalog/vehicles';
 export default function VehicleForm({
   vehicle,

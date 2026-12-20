@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { adminSend } from '@admin/lib/client-api';
+import { vehicleStates } from '@admin/lib/vehicles';
 import { ADMIN_ATTRIBUTE_TYPES } from '@admin/lib/types';
 import { Button, FormError, Input, Select } from '../ui';
 import { useToast } from '../ui/UiProvider';
@@ -17,6 +18,10 @@ const labels: Record<string,string> = {
   unit: 'واحد', min: 'حداقل مقدار', max: 'حداکثر مقدار', maxLength: 'حداکثر طول (کاراکتر)', help_text: 'راهنما', is_filterable: 'فیلتر در صفحه‌ی دسته‌بندی',
   is_searchable: 'در جستجوی سایت پیدا شود', attribute_code: 'کد ویژگی مادر', sort_order: 'ترتیب نمایش',
 };
+const vehicleChoices: Record<string, string[]> = {
+  status: Object.values(vehicleStates),
+  drive: ['نامعلوم', 'FWD', 'RWD', 'AWD', '4WD'],
+};
 const attributeColumns = {
   attributes: ['code','label_fa','data_type','label_en','unit','min','max','maxLength','help_text','is_filterable','is_searchable'],
   options: ['attribute_code','code','label_fa','label_en','sort_order'],
@@ -28,18 +33,19 @@ const setColumns = {
   members: ['set_name', 'group_name', 'attribute_code', 'is_required'],
 };
 const sheetNames: Record<string, string> = {
-  sets: 'مجموعه‌ها', groups: 'گروه‌ها', members: 'عضویت ویژگی‌ها', attributes: 'ویژگی‌ها', options: 'گزینه‌ها',
+  vehicles: 'بانک خودرو', sets: 'مجموعه‌ها', groups: 'گروه‌ها', members: 'عضویت ویژگی‌ها', attributes: 'ویژگی‌ها', options: 'گزینه‌ها',
 };
 
 function groupKey(row: Row) {
   return JSON.stringify([row.set_name.trim(), row.group_name.trim().replace(/\s+/g, ' ').toLowerCase()]);
 }
 
-export default function AttributeExcel({ sets = false }: { sets?: boolean }) {
-  const columns: Record<string, string[]> = sets ? setColumns : attributeColumns;
-  const firstSheet = sets ? 'sets' : 'attributes';
-  const path = sets ? '/catalog/attribute-sets/excel' : '/catalog/attributes/excel';
-  const label = (key: string) => sets && key === 'attribute_code' ? 'کد ویژگی' : labels[key];
+export default function AttributeExcel({ sets = false, vehicleLabels }: { sets?: boolean; vehicleLabels?: Record<string, string> }) {
+  const vehicles = vehicleLabels !== undefined;
+  const columns: Record<string, string[]> = vehicles ? { vehicles: Object.keys(vehicleLabels) } : sets ? setColumns : attributeColumns;
+  const firstSheet = vehicles ? 'vehicles' : sets ? 'sets' : 'attributes';
+  const path = vehicles ? '/catalog/vehicles/excel' : sets ? '/catalog/attribute-sets/excel' : '/catalog/attributes/excel';
+  const label = (key: string) => vehicles ? vehicleLabels[key] : sets && key === 'attribute_code' ? 'کد ویژگی' : labels[key];
   const toast = useToast();
   const router = useRouter();
   const picker = useRef<HTMLInputElement>(null);
@@ -58,7 +64,7 @@ export default function AttributeExcel({ sets = false }: { sets?: boolean }) {
       const url = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
       const link = document.createElement('a');
       link.href = url;
-      link.download = sets ? 'product-attribute-sets.xlsx' : 'product-attributes.xlsx';
+      link.download = vehicles ? 'vehicles.xlsx' : sets ? 'product-attribute-sets.xlsx' : 'product-attributes.xlsx';
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } finally { setBusy(false); }
@@ -92,7 +98,7 @@ export default function AttributeExcel({ sets = false }: { sets?: boolean }) {
     if (!result.ok) { setError(result.error); return; }
     dialog.current?.close();
     const counts = result.data;
-    toast.success(counts.created + ' ایجاد، ' + counts.updated + ' ویرایش، ' + counts.unchanged + ' بدون تغییر');
+    toast.success(counts.created + ' ایجاد، ' + counts.updated + ' ویرایش' + (vehicles ? '' : '، ' + counts.unchanged + ' بدون تغییر'));
     router.refresh();
   }
   function change(index: number, column: string, value: string) {
@@ -120,20 +126,20 @@ export default function AttributeExcel({ sets = false }: { sets?: boolean }) {
     <dialog ref={dialog} className={css.excelDialog} aria-labelledby="attribute-preview-title"
       onCancel={e => { if (busy) e.preventDefault(); }} onClose={() => setDraft(null)}>
       {draft && <>
-        <h2 id="attribute-preview-title">پیش‌نمایش ورود {sets ? 'مجموعه‌های ویژگی' : 'ویژگی‌های قطعه'}</h2>
-        <p>{sets ? 'نام موجود ویرایش می‌شود و نام جدید یک مجموعه می‌سازد. گروه‌ها و عضویت‌های هر مجموعه با ردیف‌های فایل، به همان ترتیب، جایگزین می‌شوند.' : 'کد موجود ویرایش می‌شود و کد جدید یک ویژگی می‌سازد. گزینه‌های هر ویژگی با فهرست همین فایل جایگزین می‌شوند.'}</p>
+        <h2 id="attribute-preview-title">پیش‌نمایش ورود {vehicles ? 'بانک خودرو' : sets ? 'مجموعه‌های ویژگی' : 'ویژگی‌های قطعه'}</h2>
+        <p>{vehicles ? 'هر ردیف معتبر یک نسخهٔ جدید می‌سازد، حتی اگر قبلاً وارد شده باشد. اگر ردیفی نامعتبر باشد، کل ورود لغو می‌شود.' : sets ? 'نام موجود ویرایش می‌شود و نام جدید یک مجموعه می‌سازد. گروه‌ها و عضویت‌های هر مجموعه با ردیف‌های فایل، به همان ترتیب، جایگزین می‌شوند.' : 'کد موجود ویرایش می‌شود و کد جدید یک ویژگی می‌سازد. گزینه‌های هر ویژگی با فهرست همین فایل جایگزین می‌شوند.'}</p>
         <div className={css.excelActions}>
           {Object.keys(columns).map(key => <Button key={key} variant={tab === key ? 'primary' : 'default'}
             onClick={() => { setTab(key); setPage(0); }}>{sheetNames[key]} ({draft[key].length})</Button>)}
         </div>
         <FormError>{error}</FormError>
         <div className={css.excelScroll}><table><thead><tr><th>ردیف</th>
-          {columns[tab].map(key => <th key={key}>{label(key)}</th>)}
+          {columns[tab].map(key => <th key={key}>{label(key)}{vehicles && vehicleChoices[key] && <small><br />{vehicleChoices[key].join('، ')}</small>}</th>)}
         </tr></thead><tbody>
           {rows.slice(page * pageSize, (page + 1) * pageSize).map((row, i) => {
             const index = page * pageSize + i;
             return <tr key={index}><th>{index + 2}</th>{columns[tab].map(key => {
-              const choices = key === 'data_type' ? ADMIN_ATTRIBUTE_TYPES.map(t => t.label) :
+              const choices = vehicles ? vehicleChoices[key] : key === 'data_type' ? ADMIN_ATTRIBUTE_TYPES.map(t => t.label) :
                 key.startsWith('is_') ? ['بله','خیر'] : undefined;
               const props = { value: row[key], 'aria-label': label(key) + ' ردیف ' + (index + 2), disabled: busy };
               return <td key={key}>{choices ? <Select {...props} onChange={e => change(index,key,e.target.value)}>
