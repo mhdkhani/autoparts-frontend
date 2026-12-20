@@ -587,6 +587,7 @@ export function mountAccount(customer, key, code, navigate, body, dlg, publish, 
       .filter(Boolean)
       .join('، ');
 
+  let requestDraft = {};
   const requestedTab = new URLSearchParams(location.search).get('tab');
   let oTab = ['cur', 'done', 'ret', 'can'].includes(requestedTab) ? requestedTab : 'cur',
     oQuery = '',
@@ -1615,7 +1616,7 @@ export function mountAccount(customer, key, code, navigate, body, dlg, publish, 
         );
     const card = (v) => {
       const on = act && act.id === v.id,
-        vin = u.vins[v.id];
+        vin = v.vin;
       return h(
         'article',
         { class: 'cpa-vcard' + (on ? ' on' : '') },
@@ -1662,8 +1663,8 @@ export function mountAccount(customer, key, code, navigate, body, dlg, publish, 
               : btn(
                   'انتخاب به‌عنوان فعال',
                   'soft sm',
-                  () => {
-                    G.activate(v.id, 'account');
+                  async () => {
+                    try { await G.activate(v.id); } catch (e) { say(e.message); return; }
                     say('خودروی فعال: ' + G.label(v));
                     rerender();
                   },
@@ -1692,9 +1693,7 @@ export function mountAccount(customer, key, code, navigate, body, dlg, publish, 
                   ))
                 )
                   return;
-                G.remove(v.id);
-                delete u.vins[v.id];
-                save();
+                try { await G.remove(v.id); } catch (e) { say(e.message); return; }
                 say('خودرو حذف شد');
                 rerender();
               },
@@ -1718,7 +1717,18 @@ export function mountAccount(customer, key, code, navigate, body, dlg, publish, 
           'plus',
         ),
       ]),
-      vEdit ? vehForm(editV) : null,
+      G.error() ? box('خطای دریافت گاراژ', h('p',null,G.error()), btn('تلاش دوباره','ghost',G.reload)) : null,
+      vEdit === 'request' ? missingVehicleForm() : vEdit ? vehForm(editV) : null,
+      btn('خودروی من در فهرست نیست','soft',() => { requestDraft={}; vEdit='request'; rerender(); }),
+      G.legacy().length ? box('خودروهای قبلی این مرورگر', G.legacy().map(v =>
+        h('p',null,G.label(v),btn('درخواست بررسی','soft',()=>{
+          requestDraft={legacyId:v.id,make:v.brand,model:v.model,year:v.year,details:v.trim};
+          vEdit='request';rerender();
+        })))) : null,
+      G.requests().length ? box('درخواست‌های خودرو', G.requests().map(r => h('p',null,
+        [r.make,r.model,r.year,r.details].filter(Boolean).join(' · '), ' — ',
+        {pending:'در انتظار بررسی',approved:'تأیید شد',rejected:'رد شد'}[r.status],
+        r.reason ? ' · ' + r.reason : ''))) : null,
       box(
         null,
         list.length
@@ -1755,6 +1765,29 @@ export function mountAccount(customer, key, code, navigate, body, dlg, publish, 
         s.closest('.cpa-box').scrollIntoView({ block: 'start', behavior: 'auto' });
       }
     });
+  function missingVehicleForm() {
+    const form = h('form',{class:'cpa-form'});
+    for (const [name,label,max] of [['make','برند',160],['model','مدل',160],['year','سال مدل',4],['details','نسل، تیپ، موتور یا گیربکس',1000]]) {
+      const input = h('input',{name,maxlength:max,required:name==='make'||name==='model',value:requestDraft[name] || ''});
+      form.append(field(label,input));
+    }
+    const submit = h('button',{type:'submit',class:'cpa-btn'},'ارسال درخواست');
+    form.append(submit,btn('انصراف','ghost',()=>{vEdit=null;rerender();}));
+    form.onsubmit = async e => {
+      e.preventDefault();
+      const values = Object.fromEntries(new FormData(form));
+      const year = en(values.year).trim();
+      if (year && (!/^\d{4}$/.test(year) || Number(year)<1880 || Number(year)>2500)) {
+        say('سال مدل باید یک سال چهاررقمی معتبر باشد'); return;
+      }
+      submit.disabled=true;
+      try {
+        await G.request({...values,year:year ? Number(year) : null},requestDraft.legacyId);
+        vEdit=null; requestDraft={}; rerender(); say('درخواست برای بررسی مدیر ثبت شد');
+      } catch(error) { say(error.message); } finally {submit.disabled=false;}
+    };
+    return box('درخواست ثبت نسخهٔ خودرو',form);
+  }
   function vehForm(v) {
     const u = me();
     const picker = h('div', { class: 'vehicle-picker' });
@@ -1768,7 +1801,7 @@ export function mountAccount(customer, key, code, navigate, body, dlg, publish, 
       autocomplete: 'off',
       spellcheck: 'false',
       placeholder: 'KMHJU81VBCU123456',
-      value: (v && u.vins[v.id]) || '',
+      value: v?.vin || '',
     });
     vin.addEventListener('input', () => {
       vin.value = en(vin.value)
@@ -1780,6 +1813,11 @@ export function mountAccount(customer, key, code, navigate, body, dlg, publish, 
       'form',
       { id: 'cpa-veh-f', class: 'cpa-form', novalidate: '' },
       picker,
+      btn('درخواست نسخهٔ ناموجود','ghost',() => {
+        const selectedNames = Array.from(picker.querySelectorAll('select')).map(el=>el.value ? el.selectedOptions[0]?.text : '');
+        requestDraft={make:selectedNames[0],model:selectedNames[1],details:selectedNames.slice(2,4).filter(Boolean).join(' · '),year:selected?.year};
+        vEdit='request';rerender();
+      }),
       field('شماره شاسی (VIN)', vin, {
         opt: 1,
         help: '۱۷ کاراکتر؛ روی کارت خودرو و پایین شیشه جلو درج شده است.',
@@ -1794,7 +1832,7 @@ export function mountAccount(customer, key, code, navigate, body, dlg, publish, 
         }),
       ),
     );
-    f.onsubmit = (e) => {
+    f.onsubmit = async (e) => {
       e.preventDefault();
       const mark = validator();
       if (!selected) {
@@ -1811,25 +1849,25 @@ export function mountAccount(customer, key, code, navigate, body, dlg, publish, 
       );
       if (mark.first()) return mark.first().focus();
       const data = selected;
-      let id;
-      if (v) {
-        const r = G.update(v.id, data);
-        if (!r.ok) {
-          say(r.dup ? 'این خودرو قبلاً در فهرست شما ثبت شده است.' : 'ذخیره انجام نشد.');
-          return picker.querySelector('select')?.focus();
+      const submit = f.querySelector('[type=submit]');
+      submit.disabled = true;
+      try {
+        if (v) {
+          const r = await G.update(v.id, data, vv);
+          if (!r.ok) {
+            say(r.dup ? 'این خودرو قبلاً در فهرست شما ثبت شده است.' : 'ذخیره انجام نشد.');
+            return picker.querySelector('select')?.focus();
+          }
+
+          say('مشخصات خودرو ذخیره شد');
+        } else {
+          const r = await G.add(data, vv);
+
+          say(r.dup ? 'این خودرو قبلاً ثبت شده بود و اکنون فعال است' : 'خودرو اضافه و فعال شد');
         }
-        id = v.id;
-        say('مشخصات خودرو ذخیره شد');
-      } else {
-        const r = G.add(data, 'account');
-        id = r.vehicle.id;
-        say(r.dup ? 'این خودرو قبلاً ثبت شده بود و اکنون فعال است' : 'خودرو اضافه و فعال شد');
-      }
-      if (vv) u.vins[id] = vv;
-      else delete u.vins[id];
-      save();
-      vEdit = null;
-      rerender();
+        vEdit = null;
+        rerender();
+      } catch (error) { say(error.message); } finally { submit.disabled=false; }
     };
     return box(v ? 'ویرایش خودرو' : 'افزودن خودرو', h('div', { class: 'cpa-box-b' }, f));
   }
@@ -2238,7 +2276,11 @@ export function mountAccount(customer, key, code, navigate, body, dlg, publish, 
     if (e.key === 'cartopart-' + storeKey) profile = load();
     if (!dlg.open) rerender();
   }
+  function refreshGarage() {
+    if (!vEdit && !dlg.open) G.reload();
+  }
   render(true);
+  window.addEventListener('focus', refreshGarage);
   window.addEventListener('storage', storage);
   window.addEventListener('cartopart:garage', rerender);
   return {
@@ -2250,6 +2292,7 @@ export function mountAccount(customer, key, code, navigate, body, dlg, publish, 
     logout,
     dispose() {
       disposePicker?.();
+      window.removeEventListener('focus', refreshGarage);
       window.removeEventListener('storage', storage);
       window.removeEventListener('cartopart:garage', rerender);
     },

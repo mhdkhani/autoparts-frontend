@@ -161,10 +161,10 @@ function ProductView({ pad }: { pad: BrakePad }) {
     return () => window.removeEventListener('cartopart:garage', syncGarage);
   }, [pad, title]);
 
-  function selectVehicle(next: Vehicle | null) {
+  async function selectVehicle(next: Vehicle | null) {
     writeStore('product-preview-default-vehicle', false);
-    if (next) garage.add(next);
-    else garage.clear();
+    if (next) await garage.add(next);
+    else await garage.clear();
   }
   function showChooser() {
     const trigger = chooser.current;

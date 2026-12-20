@@ -83,6 +83,7 @@ export const NAV = [
       {
         items: [
           { href: CUSTOMERS_HREF, label: 'لیست مشتریان', acl: 'customers.manage' },
+          { href: '/admin/garage', label: 'خودروهای مشتریان', acl: 'customers.garage' },
           { href: TICKETS_HREF, label: 'تیکت‌ها', acl: 'support.tickets' },
         ],
       },

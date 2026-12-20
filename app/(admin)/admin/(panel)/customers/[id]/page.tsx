@@ -1,3 +1,4 @@
+import GarageTable from '@admin/components/customers/GarageTable';
 import OrdersTable from '@admin/components/OrdersTable';
 import TicketsTable from '@admin/components/TicketsTable';
 import type { SearchParams } from '@admin/components/ui/DataTable';
@@ -19,12 +20,14 @@ export default async function EditCustomerPage({ params, searchParams }: { param
   const query = await searchParams;
   const showOrders = can(page.session, 'sales.orders.view');
   const showTickets = can(page.session, 'support.tickets');
-  const active = query.tab === 'orders' && showOrders ? 'orders'
+  const showGarage = can(page.session, 'customers.garage');
+  const active = query.tab === 'garage' && showGarage ? 'garage' : query.tab === 'orders' && showOrders ? 'orders'
     : query.tab === 'tickets' && showTickets ? 'tickets'
     : query.tab === 'addresses' || query.tab === 'operations' ? query.tab : 'profile';
   return <>
     <PageHeader title={'ویرایش مشتری شمارهٔ ' + id.toLocaleString('fa-IR')} {...page.detailHeader} />
-    <CustomerForm key={customer.id} customer={customer} active={active} showOrders={showOrders} showTickets={showTickets}>
+    <CustomerForm key={customer.id} customer={customer} active={active} showGarage={showGarage} showOrders={showOrders} showTickets={showTickets}>
+      {active === 'garage' && <GarageTable owner={id} params={query} canCreateCatalog={can(page.session,'catalog.vehicles')}/>}
       {active === 'orders' && <OrdersTable params={query} customerId={id} />}
       {active === 'tickets' && <TicketsTable params={query} customerId={id} />}
     </CustomerForm>

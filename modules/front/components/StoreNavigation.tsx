@@ -89,7 +89,7 @@ export type StoreNavigationProps = {
   vehicleCount?: number;
   vehicleTrigger?: Ref<HTMLButtonElement>;
   cartCount?: number;
-  onVehicleChange?: (value: VehicleInput | null) => void;
+  onVehicleChange?: (value: VehicleInput | null) => void | Promise<void>;
 };
 
 export function StoreNavigation({
@@ -286,9 +286,9 @@ export function StoreNavigation({
                   <Link href="/#categories">مشاهده قطعات</Link>
                   <button
                     type="button"
-                    onClick={() => {
-                      if (onVehicleChange) onVehicleChange(null);
-                      else garage.clear();
+                    onClick={async () => {
+                      try { if (onVehicleChange) await onVehicleChange(null);
+                      else await garage.clear(); } catch (e) { window.alert(e instanceof Error ? e.message : 'ثبت خودرو انجام نشد'); return; }
                       setVehicle('');
                       setInitial(undefined);
                       setSelection(null);
@@ -306,10 +306,10 @@ export function StoreNavigation({
                 type="button"
                 className="ah-apply"
                 disabled={!selection}
-                onClick={() => {
+                onClick={async () => {
                   if (!selection) return;
-                  if (onVehicleChange) onVehicleChange(selection);
-                  else garage.add(selection);
+                  try { if (onVehicleChange) await onVehicleChange(selection);
+                  else await garage.add(selection); } catch (e) { window.alert(e instanceof Error ? e.message : 'ثبت خودرو انجام نشد'); return; }
                   setVehicle(garage.label(selection));
                   setPanel('vehicleParts');
                   trigger.current?.focus();

@@ -55,3 +55,40 @@
 @media (max-width: 48rem) {
   .fields { grid-template-columns: minmax(0, 1fr); }
 }
+
+.garageToolbar, .dialogActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.garageToolbar { padding: .875rem 1rem; }
+.garageDialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  box-sizing: border-box;
+  width: min(34rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  white-space: normal;
+  text-align: start;
+  direction: rtl;
+  color: var(--c-text);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  box-shadow: 0 16px 64px rgb(0 0 0 / 18%);
+}
+.garageDialog::backdrop { background: rgb(16 24 40 / 42%); }
+.dialogHead { padding: 1.25rem 1.5rem 1rem; border-bottom: 1px solid var(--c-border); }
+.dialogHead h2 { margin: 0; font-size: 1.125rem; }
+.dialogHead p { margin: .375rem 0 0; color: var(--c-muted); overflow-wrap: anywhere; }
+.garageForm { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 1.25rem 1.5rem; }
+.garageForm > label, .lookup { display: grid; gap: .375rem; min-width: 0; }
+.lookup { margin: 0; border: 0; padding: 0; }
+.lookup legend { margin-bottom: .375rem; padding: 0; }
+.garageForm :is(input, select, textarea) { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
+.garageForm > a { justify-self: start; }
+.dialogActions { justify-content: flex-end; border-top: 1px solid var(--c-border); padding-top: 1rem; }
