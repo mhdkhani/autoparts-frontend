@@ -92,7 +92,7 @@ export function UiProvider({ children }: { children: ReactNode }) {
               <h2 id="ui-confirm-title" className={css.dialogTitle}>
                 {ask.title}
               </h2>
-              {ask.message && <p className={css.dialogText}>{ask.message}</p>}
+              {ask.message && <div className={css.dialogText}>{ask.message}</div>}
             </div>
             <div className={css.dialogActions}>
               <Button onClick={() => close(false)} autoFocus>

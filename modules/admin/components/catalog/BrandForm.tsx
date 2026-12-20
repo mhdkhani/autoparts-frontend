@@ -74,7 +74,7 @@ const tabsOf = (countries: Country[]): FieldTab[] => [
         field: { type: 'editor' },
         hint: 'در بخش «معرفی برند» صفحه‌ی محصول و در صفحه‌ی برند نمایش داده می‌شود.',
       },
-      { key: 'logo', label: 'لوگو', field: { type: 'image' }, hint: 'PNG، JPG یا WebP — حداکثر ۲ مگابایت.' },
+      { key: 'logo', label: 'لوگو', field: { type: 'image' }, hint: 'PNG، JPG یا WebP' },
     ],
   },
   {

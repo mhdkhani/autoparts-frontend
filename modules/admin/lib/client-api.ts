@@ -44,7 +44,7 @@ export async function adminSend<T = unknown>(
   }
   const json = (await res.json().catch(() => null)) as { message?: unknown } | null;
   if (res.ok) return { ok: true, data: json as T };
-  if (res.status === 413) return { ok: false, status: 413, error: 'حجم فایل بیشتر از حد مجاز است.' };
+  if (res.status === 413 && typeof json?.message !== 'string') return { ok: false, status: 413, error: 'حجم فایل بیشتر از حد مجاز است.' };
 
   const m = json?.message;
   const error = Array.isArray(m) ? m.join('، ') : typeof m === 'string' ? m : 'خطایی رخ داد. دوباره تلاش کنید.';

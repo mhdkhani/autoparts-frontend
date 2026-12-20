@@ -108,7 +108,10 @@ export const NAV = [
       },
       {
         title: 'تنظیمات',
-        items: [{ href: '/admin/system/config', label: 'تنظیمات سایت', acl: 'system.config' }],
+        items: [
+          { href: '/admin/system/config', label: 'تنظیمات سایت', acl: 'system.config' },
+          { href: '/admin/system/media', label: 'مدیریت فایل‌ها', acl: 'system.media' },
+        ],
       },
     ],
   },

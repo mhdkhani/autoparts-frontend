@@ -98,7 +98,6 @@ export default function ConfigSectionForm({
                         set(path, v);
                       }}
                       uploadImage={async file => {
-                        if (file.size > 2 * 1024 * 1024) return { ok: false, status: 413, error: 'حجم تصویر باید حداکثر ۲ مگابایت باشد' };
                         const url = URL.createObjectURL(file);
                         setPreview({ file, url, path });
                         return { ok: true, data: { url } };

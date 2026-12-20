@@ -65,15 +65,15 @@ export default function ProductForm({ choices, eav, product, inventory }: {
     }
   }
   const galleryFields = <>
-    <Field label="افزودن تصاویر" htmlFor="gallery-files" hint="JPG، JPEG یا PNG، حداکثر ۲ مگابایت برای هر تصویر">
+    <Field label="افزودن تصاویر" htmlFor="gallery-files" hint="JPG، JPEG یا PNG · حداکثر ۴۰ میلیون پیکسل">
       <input id="gallery-files" type="file" multiple accept=".jpg,.jpeg,.png" disabled={uploading || !!form.busy || (!!pendingImages.length && !!product)}
         onChange={async event => {
           const files = Array.from(event.currentTarget.files ?? []);
           event.currentTarget.value = '';
           if (!files.length) return;
           setGalleryError('');
-          if (files.some(file => !/\.(?:jpe?g|png)$/i.test(file.name) || file.size > 2 * 1024 * 1024)) {
-            setGalleryError('تصویر JPG، JPEG یا PNG با حجم حداکثر ۲ مگابایت انتخاب کنید.');
+          if (files.some(file => !/\.(?:jpe?g|png)$/i.test(file.name))) {
+            setGalleryError('فقط تصویر JPG، JPEG یا PNG انتخاب کنید.');
             return;
           }
           if (product || createdId) await sendImages(product?.id ?? createdId!, [...pendingImages, ...files]);
