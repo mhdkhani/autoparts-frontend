@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Forbidden from '@admin/components/Forbidden';
 import AttributeForm from '@admin/components/catalog/AttributeForm';
-import { PageHeader } from '@admin/components/ui';
 import { adminGet, idParam } from '@admin/lib/api';
 import { adminPage } from '@admin/lib/auth';
 import type { AttributeDetail } from '@admin/lib/types';
@@ -16,10 +15,5 @@ export default async function EditAttributePage({ params }: { params: Promise<{ 
     `/catalog/attributes/${id}`,
   );
 
-  return (
-    <>
-      <PageHeader title={`ویرایش ویژگی: ${attribute.labelFa}`} {...page.detailHeader} />
-      <AttributeForm attribute={attribute} sets={sets} />
-    </>
-  );
+  return <AttributeForm detailHeader={page.detailHeader} attribute={attribute} sets={sets} />;
 }

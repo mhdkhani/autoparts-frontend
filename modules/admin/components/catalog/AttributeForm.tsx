@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
-import { useAdminForm } from '@admin/lib/client-api';
+import { adminSend, useAdminForm } from '@admin/lib/client-api';
 import {
   ADMIN_ATTRIBUTE_TYPES,
   FILTERABLE_TYPES,
@@ -25,7 +25,8 @@ import {
   moveItem,
   OrderButtons,
   Select,
-  Spacer,
+  PageHeader,
+  type Crumb,
   Textarea,
 } from '../ui';
 import css from './catalog.module.css';
@@ -48,7 +49,9 @@ const numText = (n: number | undefined) => (n === undefined ? '' : String(n));
 export default function AttributeForm({
   attribute,
   sets = [],
+  detailHeader,
 }: {
+  detailHeader: { crumbs: Crumb[]; backHref: string };
   /** edit mode when given */
   attribute?: AttributeDetail;
   /** sets that use this attribute (edit mode) */
@@ -130,13 +133,25 @@ export default function AttributeForm({
   }
 
   async function onDelete() {
-    await form.send('DELETE', `/catalog/attributes/${attribute!.id}`, undefined, `ویژگی «${attribute!.labelFa}» حذف شد.`, {
-      title: 'حذف ویژگی',
-      message: `ویژگی «${attribute!.labelFa}» و گزینه‌هایش حذف شود؟ این کار برگشت‌پذیر نیست.`,
-    });
+    const path = '/catalog/attributes/' + attribute!.id;
+    const result = await adminSend<{ products: { id: number; sku: string }[]; token: string }>('GET', path + '/products');
+    if (!result.ok) { form.setError(result.error); return; }
+    const { products, token } = result.data;
+    const message = products.length ? <>
+      این ویژگی از {products.length.toLocaleString('fa-IR')} محصول زیر و از مجموعه‌ویژگی‌ها حذف می‌شود.
+      <span style={{ display: 'block', overflowY: 'auto', maxHeight: '40vh' }}>
+        {products.map(p => (
+          <Link key={p.id} href={`/admin/catalog/products/${p.id}`} target="_blank" rel="noopener noreferrer" className={css.affectedProduct}>
+            شناسه {p.id} · <bdi>{p.sku}</bdi>
+          </Link>
+        ))}
+      </span>
+    </> : undefined;
+    await form.send('DELETE', path + '?confirmed=' + token, undefined, 'ویژگی حذف شد.',
+      message ? { title: 'حذف «' + attribute!.labelFa + '»', message, confirmLabel: 'تأیید و حذف' } : undefined);
   }
 
-  return (
+  const fields = (
     <Form onSubmit={onSubmit}>
       <FormError>{form.error}</FormError>
 
@@ -285,21 +300,22 @@ export default function AttributeForm({
           {form.busy === 'save' ? 'در حال ذخیره…' : editing ? 'ذخیره‌ی تغییرات' : 'ساخت ویژگی'}
         </Button>
         <Button href={LIST}>انصراف</Button>
-        {editing && (
-          <>
-            <Spacer />
-            <Button
-              variant="danger"
-              onClick={onDelete}
-              loading={form.busy === 'delete'}
-              disabled={form.busy !== '' || sets.length > 0}
-              title={sets.length ? 'اول ویژگی را از مجموعه‌ها بردارید' : undefined}
-            >
-              حذف ویژگی
-            </Button>
-          </>
-        )}
       </FormActions>
     </Form>
+  );
+
+  return (
+    <>
+      <PageHeader
+        {...detailHeader}
+        title={attribute ? `ویرایش ویژگی: ${attribute.labelFa}` : 'افزودن ویژگی جدید'}
+        actions={attribute && (
+          <Button variant="danger" onClick={onDelete} loading={form.busy === 'delete'} disabled={form.busy !== ''}>
+            حذف ویژگی
+          </Button>
+        )}
+      />
+      {fields}
+    </>
   );
 }

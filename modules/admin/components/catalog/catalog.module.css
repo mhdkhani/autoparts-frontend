@@ -207,3 +207,27 @@ input.inventoryQuantity {
   background: var(--c-surface);
   border-inline-start: 3px solid var(--c-primary);
 }
+
+.excelDialog {
+  width: min(94vw, 82rem);
+  max-height: 90vh;
+  padding: 1.5rem;
+  color: var(--c-text);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+}
+.excelDialog::backdrop { background: rgb(0 0 0 / 45%); }
+.excelScroll { max-height: 52vh; overflow: auto; margin-block: 1rem; }
+.excelScroll table { border-spacing: 0; width: 100%; }
+.excelScroll th { position: sticky; top: 0; background: var(--c-surface); text-align: start; }
+.excelScroll td, .excelScroll th { padding: .35rem; }
+.excelScroll td { min-width: 10rem; }
+.excelActions { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
+
+.affectedProduct {
+  display: block;
+  width: fit-content;
+  color: var(--c-primary);
+  text-decoration: underline;
+}

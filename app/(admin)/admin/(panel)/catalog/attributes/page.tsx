@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import AttributeExcel from '@admin/components/catalog/AttributeExcel';
 import Forbidden from '@admin/components/Forbidden';
 import {
   Button,
@@ -69,9 +70,9 @@ export default async function AttributesPage({ searchParams }: { searchParams: P
         crumbs={page.crumbs}
         subtitle="ویژگی‌های فنی محصولات (ضخامت، ولتاژ، گرانروی …). هر ویژگی در یک یا چند «مجموعه‌ی ویژگی» قرار می‌گیرد."
         actions={
-          <Button href={`${HREF}/new`} variant="primary">
+          <><AttributeExcel /><Button href={`${HREF}/new`} variant="primary">
             + افزودن ویژگی جدید
-          </Button>
+          </Button></>
         }
       />
       <Card flush>
