@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import AttributeExcel from '@admin/components/catalog/AttributeExcel';
 import Forbidden from '@admin/components/Forbidden';
 import { Button, Card, DataTable, PageHeader, readTableState, type SearchParams, type Column } from '@admin/components/ui';
 import { adminList } from '@admin/lib/api';
@@ -29,11 +30,12 @@ export default async function AttributeSetsPage({ searchParams }: { searchParams
         title={page.title}
         crumbs={page.crumbs}
         subtitle="هر نوع قطعه یک مجموعه دارد. فرم ثبت محصول و جدول مشخصات صفحه‌ی محصول از ویژگی‌های همین مجموعه ساخته می‌شود."
-        actions={
+        actions={<>
+          <AttributeExcel sets />
           <Button href={`${HREF}/new`} variant="primary">
             + افزودن مجموعه‌ی جدید
           </Button>
-        }
+        </>}
       />
       <Card flush>
         <DataTable columns={columns} rows={rows} state={state} total={total} params={params} search="نام مجموعه" rowKey={(s) => s.id} empty="مجموعه‌ای تعریف نشده است." />
