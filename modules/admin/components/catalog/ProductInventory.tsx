@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import { adminSend, useAdminForm } from '@admin/lib/client-api';
+import { faDate } from '@admin/lib/format';
 import { INVENTORY_LIST } from '@admin/lib/nav';
 import type { ProductInventory } from '@admin/lib/types';
 import { Button, Card, Checkbox, DataTable, Field, Fieldset, Form, FormActions, FormError, Input, StatusBadge, Textarea, readTableState } from '../ui';
@@ -38,24 +39,31 @@ export function useInventoryAdjustments(inventory?: ProductInventory) {
   return { draft, change, read, forceOutOfStock, setForceOutOfStock };
 }
 
-const dateFormat = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Tehran' });
-
 export function InventoryFields({ inventory, model }: {
   inventory: ProductInventory;
   model: ReturnType<typeof useInventoryAdjustments>;
 }) {
   return <>
     <section className={css.inventorySummary} aria-label="وضعیت فروش">
-      <div className={css.inventoryStatus}>
-        <strong>وضعیت فعلی</strong>
-        <StatusBadge tone={inventory.isInStock ? 'success' : 'neutral'}>
-          {inventory.isInStock ? 'موجود' : 'ناموجود'}
-        </StatusBadge>
+      <div className={css.inventorySummaryHeader}>
+        <div className={css.inventoryStatus}>
+          <strong>وضعیت فروش</strong>
+          <StatusBadge tone={inventory.isInStock ? 'success' : 'neutral'}>
+            {inventory.isInStock ? 'موجود' : 'ناموجود'}
+          </StatusBadge>
+          {inventory.lowStock && <StatusBadge tone="warning">موجودی رو به اتمام</StatusBadge>}
+        </div>
+        <span className={css.inventoryTimestamp}>آخرین تغییر موجودی فیزیکی: {faDate(inventory.lastChangedAt)}</span>
       </div>
-      <p className={css.inventoryBalance}>تعداد آزاد در انبارهای فعال <strong>{inventory.available.toLocaleString('fa-IR')}</strong></p>
+      <dl className={css.inventoryTotals}>
+        <div><dt>موجودی فیزیکی</dt><dd>{inventory.onHand.toLocaleString('fa-IR')}</dd></div>
+        <div><dt>رزروشده</dt><dd>{inventory.reserved.toLocaleString('fa-IR')}</dd></div>
+        <div className={css.sellableTotal}><dt>قابل فروش در سایت</dt><dd>{inventory.available.toLocaleString('fa-IR')}</dd></div>
+      </dl>
       <Checkbox
+        className={css.inventoryOverride}
         label="ناموجود کردن دستی"
-        hint="تا وقتی این گزینه فعال است، کالا حتی با موجودی مثبت قابل سفارش نیست."
+        hint="با فعال کردن این گزینه، مشتری نمی‌تواند این کالا را سفارش دهد."
         checked={model.forceOutOfStock}
         onChange={event => model.setForceOutOfStock(event.target.checked)}
       />
@@ -133,11 +141,12 @@ export function InventoryHistory({ inventory }: { inventory: ProductInventory })
       </div>
       <FormError>{error}</FormError>
       <DataTable rows={result.history} total={result.historyTotal} state={{ ...historyState, page: result.historyPage }} onPage={setHistoryPage} rowKey={r => r.id} empty="تغییری ثبت نشده است." columns={[
-        { key: 'createdAt', title: 'زمان', render: r => dateFormat.format(new Date(r.createdAt)) },
+        { key: 'createdAt', title: 'زمان', render: r => faDate(r.createdAt) },
         { key: 'warehouse', title: 'انبار' },
         { key: 'previousOnHand', title: 'تعداد قبلی', render: r => r.previousOnHand.toLocaleString('fa-IR') },
         { key: 'onHand', title: 'تعداد جدید', render: r => r.onHand.toLocaleString('fa-IR') },
         { key: 'delta', title: 'تغییر', render: r => <bdi dir="ltr">{r.delta.toLocaleString('fa-IR', { signDisplay: 'exceptZero' })}</bdi> },
+        { key: 'adminUsername', title: 'نام کاربری ادمین', render: r => r.adminUsername ?? '—' },
         { key: 'comment', title: 'توضیح', wrap: true },
       ]} />
     </Card>

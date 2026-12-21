@@ -271,17 +271,21 @@ export type NumberRelation = NumberEvidence & {
 export type ProductNumbers = { links: NumberLink[]; relations: NumberRelation[] };
 
 export type InventoryBalance = { onHand: number; reserved: number; available: number };
-export type InventoryListItem = InventoryBalance & { id: number; sku: string; isInStock: boolean };
-export type ProductInventory = {
+type InventorySummary = InventoryBalance & {
   sku: string;
-  available: number;
+  title: string | null;
   isInStock: boolean;
+  lowStock: boolean;
+  lastChangedAt: string | null;
+};
+export type InventoryListItem = InventorySummary & { id: number; brand: string };
+export type ProductInventory = InventorySummary & {
   forceOutOfStock: boolean;
   rows: (InventoryBalance & { id: number; label: string; isOrderEnabled: boolean })[];
   productId?: number;
   historyPage: number;
   historyTotal: number;
-  history: { id: number; warehouse: string; previousOnHand: number; onHand: number; delta: number; comment: string; createdAt: string }[];
+  history: { id: number; adminUsername: string | null; warehouse: string; previousOnHand: number; onHand: number; delta: number; comment: string; createdAt: string }[];
 };
 
 export const REVIEW_STATUSES = {

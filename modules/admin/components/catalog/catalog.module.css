@@ -132,22 +132,87 @@ form.inventoryForm {
 
 .inventorySummary {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-  gap: 0.75rem 1.5rem;
-  align-items: start;
-  padding: 0.9rem 1rem;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
   margin-bottom: 1rem;
-  background: var(--c-row);
+  border: 1px solid var(--c-border);
   border-radius: var(--radius-sm);
+  background: var(--c-surface);
 }
 
-.inventoryStatus,
-.inventoryBalance {
+.inventorySummaryHeader,
+.inventoryStatus {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+.inventorySummaryHeader {
+  justify-content: space-between;
+  column-gap: 1.5rem;
+}
+
+.inventoryTimestamp {
+  color: var(--c-muted);
+  font-size: 0.8rem;
+}
+
+.inventoryTotals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0;
+  background: var(--c-surface-2);
+  border-radius: var(--radius-sm);
+}
+
+.inventoryTotals > div {
+  padding: 0.75rem 1rem;
+}
+
+.inventoryTotals > div + div {
+  border-inline-start: 1px solid var(--c-border);
+}
+
+.inventoryTotals dt {
+  color: var(--c-muted);
+  font-size: 0.85rem;
+}
+
+.inventoryTotals dd {
+  margin: 0.25rem 0 0;
+  font-size: 1.45rem;
+  line-height: 1.4;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.sellableTotal dd {
+  color: var(--c-primary);
+}
+
+.inventoryOverride {
+  justify-self: start;
+}
+
+@media (max-width: 600px) {
+  .inventorySummary {
+    padding: 0.875rem;
+  }
+
+  .inventorySummaryHeader {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .inventoryTotals > div {
+    padding: 0.625rem 0.375rem;
+  }
+
+  .inventoryTotals dd {
+    font-size: 1.2rem;
+    overflow-wrap: anywhere;
+  }
 }
 
 .inventoryWarehouses {
