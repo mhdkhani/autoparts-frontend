@@ -157,7 +157,7 @@ export default function CategoryForm({
         <Button type="submit" variant="primary" loading={form.busy === 'save'} disabled={form.busy !== ''}>
           {form.busy === 'save' ? 'در حال ذخیره…' : editing ? 'ذخیره‌ی تغییرات' : 'ساخت دسته'}
         </Button>
-        <Button href={LIST}>انصراف</Button>
+        <Button href={detailHeader.backHref}>انصراف</Button>
         {editing && (
           <>
             <Spacer />

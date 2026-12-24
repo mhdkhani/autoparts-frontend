@@ -10,9 +10,10 @@ export const metadata: Metadata = { title: 'افزودن دسته' };
 
 /** ?parent=<id> («+ زیرشاخه» in the list) preselects the parent. */
 export default async function NewCategoryPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
-  const page = await adminPage('/admin/catalog/categories');
+  const query = await searchParams;
+  const page = await adminPage('/admin/catalog/categories', query);
   if (!page) return <Forbidden />;
-  const { parent: parentParam } = await searchParams;
+  const { parent: parentParam } = query;
   const { categories, form } = await adminGet<CategoriesResponse>('/catalog/categories');
   const parent = categories.find((c) => String(c.id) === parentParam);
 
