@@ -39,4 +39,4 @@ export {
   type TabField,
   type UploadImage,
 } from './form';
-export { UiProvider, useConfirm, useToast, type ConfirmOptions } from './UiProvider';
+export { UiProvider, useConfirm, useToast, useAlert, type ConfirmOptions, type AlertOptions } from './UiProvider';

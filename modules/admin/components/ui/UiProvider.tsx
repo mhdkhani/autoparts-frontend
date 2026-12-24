@@ -20,8 +20,15 @@ export type ConfirmOptions = {
   /** destructive action: red confirm button */
   danger?: boolean;
 };
+
+export type AlertOptions = {
+  title: string;
+  message?: ReactNode;
+  /** default: «باشه» */
+  confirmLabel?: string;
+};
 type ToastApi = { success: (text: string) => void; error: (text: string) => void };
-type Ui = { toast: ToastApi; confirm: (o: ConfirmOptions) => Promise<boolean> };
+type Ui = { toast: ToastApi; confirm: (o: ConfirmOptions) => Promise<boolean>; alert: (o: AlertOptions) => Promise<void> };
 
 const UiContext = createContext<Ui | null>(null);
 
@@ -63,9 +70,30 @@ export function UiProvider({ children }: { children: ReactNode }) {
     setAsk(null);
   }
 
+  // alert dialog: one button, no cancel
+  const alertDialog = useRef<HTMLDialogElement>(null);
+  const [alertAsk, setAlertAsk] = useState<AlertOptions | null>(null);
+  const alertAnswer = useRef<(() => void) | null>(null);
+
+  const alert = useCallback((o: AlertOptions) => {
+    setAlertAsk(o);
+    return new Promise<void>((resolve) => (alertAnswer.current = resolve));
+  }, []);
+
+  useEffect(() => {
+    if (alertAsk && !alertDialog.current?.open) alertDialog.current?.showModal();
+  }, [alertAsk]);
+
+  function closeAlert() {
+    alertAnswer.current?.();
+    alertAnswer.current = null;
+    alertDialog.current?.close();
+    setAlertAsk(null);
+  }
+
   const ui = useMemo<Ui>(
-    () => ({ toast: { success: (t) => show('success', t), error: (t) => show('error', t) }, confirm }),
-    [show, confirm],
+    () => ({ toast: { success: (t) => show('success', t), error: (t) => show('error', t) }, confirm, alert }),
+    [show, confirm, alert],
   );
 
   return (
@@ -105,6 +133,24 @@ export function UiProvider({ children }: { children: ReactNode }) {
           </>
         )}
       </dialog>
+
+      <dialog ref={alertDialog} className={css.dialog} onCancel={() => closeAlert()} aria-labelledby="ui-alert-title">
+        {alertAsk && (
+          <>
+            <div className={css.dialogBody}>
+              <h2 id="ui-alert-title" className={css.dialogTitle}>
+                {alertAsk.title}
+              </h2>
+              {alertAsk.message && <div className={css.dialogText}>{alertAsk.message}</div>}
+            </div>
+            <div className={css.dialogActions}>
+              <Button variant="primary" onClick={closeAlert} autoFocus>
+                {alertAsk.confirmLabel ?? 'باشه'}
+              </Button>
+            </div>
+          </>
+        )}
+      </dialog>
     </UiContext.Provider>
   );
 }
@@ -117,3 +163,4 @@ function useUi(): Ui {
 
 export const useToast = () => useUi().toast;
 export const useConfirm = () => useUi().confirm;
+export const useAlert = () => useUi().alert;

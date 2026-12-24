@@ -16,6 +16,7 @@ import {
   PageHeader,
   Select,
   useConfirm,
+  useAlert,
   useFieldTabs,
   useToast,
   type Crumb,
@@ -73,6 +74,7 @@ export default function CategoryForm({
   const searchParams = useSearchParams();
   const toast = useToast();
   const confirm = useConfirm();
+  const alert = useAlert();
   const editing = Boolean(category);
   const [savedId, setSavedId] = useState<number | undefined>(category?.id);
   const fields = eav.groups.flatMap((g) => g.fields);
@@ -247,6 +249,10 @@ export default function CategoryForm({
 
   async function onDelete() {
     if (savedId === undefined) return;
+    if (hasChildren) {
+      await alert({ title: 'حذف امکان‌پذیر نیست', message: 'این دسته زیرشاخه دارد و حذف نمی‌شود. اول زیرشاخه‌ها را جابه‌جا یا حذف کنید.' });
+      return;
+    }
     const ok = await confirm({
       title: 'حذف دسته',
       message: `دسته‌ی «${String(values.name ?? '')}» حذف شود؟ این کار برگشت‌پذیر نیست.`,
@@ -314,9 +320,18 @@ export default function CategoryForm({
               <Button type="button" size="sm" onClick={() => save('draft')} loading={busy === 'draft'} disabled={busy !== ''}>
                 ذخیره پیش‌نویس
               </Button>
-              <Button type="button" size="sm" onClick={cancel} disabled={busy !== ''}>
-                انصراف
-              </Button>
+              {editing && (
+                <Button
+                  variant="danger"
+                  size="sm"
+                  onClick={onDelete}
+                  loading={busy === 'delete'}
+                  disabled={busy !== ''}
+                  title={hasChildren ? 'این دسته زیرشاخه دارد' : undefined}
+                >
+                  حذف دسته
+                </Button>
+              )}
             </>
           }
         />
@@ -369,17 +384,6 @@ export default function CategoryForm({
           <span className={css.autoHint}>
             تغییرات در حالت ویرایش به‌صورت خودکار ذخیره می‌شوند. «ذخیره پیش‌نویس» دسته را غیرفعال ذخیره می‌کند.
           </span>
-          {editing && (
-            <Button
-              variant="danger"
-              onClick={onDelete}
-              loading={busy === 'delete'}
-              disabled={busy !== '' || hasChildren}
-              title={hasChildren ? 'اول زیرشاخه‌های این دسته را جابه‌جا یا حذف کنید' : undefined}
-            >
-              حذف دسته
-            </Button>
-          )}
         </FormActions>
       </Form>
     </>
