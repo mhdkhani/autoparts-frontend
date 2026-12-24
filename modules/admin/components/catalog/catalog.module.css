@@ -164,6 +164,37 @@
 }
 
 /* ---------- category tree ---------- */
+.treeCheckbox {
+  width: 16px;
+  height: 16px;
+  margin-inline-end: 0.35rem;
+  accent-color: var(--c-primary);
+  flex: 0 0 auto;
+}
+
+.bulkBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--c-border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--c-primary) 6%, var(--c-surface));
+  font-size: 0.85rem;
+}
+
+.bulkSelect {
+  min-width: 180px;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--c-border);
+  border-radius: 6px;
+  background: var(--c-surface);
+  color: var(--c-text);
+  font: inherit;
+}
+
 .treeWrap {
   min-width: 0;
 }

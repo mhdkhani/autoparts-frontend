@@ -3,6 +3,8 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import Forbidden from '@admin/components/Forbidden';
 import CategoryTree from '@admin/components/catalog/CategoryTree';
+import CategorySelectCheckbox from '@admin/components/catalog/CategorySelectCheckbox';
+import CategoryTableActions from '@admin/components/catalog/CategoryTableActions';
 import {
   Button,
   Card,
@@ -52,9 +54,19 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
   if (view === 'table') {
     const state = readTableState(params);
     const status = filterTableValue(params, 'status', statuses);
-    const { rows, total } = await adminList<Row>('/catalog/categories', state, { status });
+    const [{ rows, total }, { categories: allCategories }] = await Promise.all([
+      adminList<Row>('/catalog/categories', state, { status }),
+      adminGet<{ categories: Category[] }>('/catalog/categories'),
+    ]);
+
+    const parents = allCategories.map((c) => ({ id: c.id, name: String(c.values.name ?? '') || `دسته #${c.id}` }));
 
     const columns: Column<Row>[] = [
+      {
+        key: 'select',
+        title: '',
+        render: (r) => <CategorySelectCheckbox id={r.category.id} />,
+      },
       {
         key: 'name',
         title: 'نام',
@@ -98,7 +110,9 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
     ];
 
     table = (
-      <Card flush>
+      <>
+        <CategoryTableActions parents={parents} pageIds={rows.map((r) => r.category.id)} />
+        <Card flush>
         <DataTable
           columns={columns}
           rows={rows}
@@ -111,6 +125,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
           empty="دسته‌ای تعریف نشده است."
         />
       </Card>
+      </>
     );
   } else {
     const { categories } = await adminGet<{ categories: Category[] }>('/catalog/categories');

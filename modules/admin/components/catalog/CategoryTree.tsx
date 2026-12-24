@@ -6,6 +6,7 @@ import { useState, type DragEvent, type ReactNode } from 'react';
 import { adminSend } from '@admin/lib/client-api';
 import type { Category } from '@admin/lib/types';
 import { Button, cx, StatusBadge, useToast } from '../ui';
+import CategoryBulkBar from './CategoryBulkBar';
 import ui from '../ui/ui.module.css';
 import css from './catalog.module.css';
 
@@ -83,6 +84,7 @@ export default function CategoryTree({
   const router = useRouter();
   const toast = useToast();
   const [items, setItems] = useState<Item[]>(() => categories.map(toItem));
+  const [selected, setSelected] = useState<Set<number>>(new Set());
   const [open, setOpen] = useState<Set<number>>(() => new Set(initialOpen));
   const [dragId, setDragId] = useState<number | null>(null);
   const [drop, setDrop] = useState<{ id: number; place: Place } | null>(null);
@@ -115,6 +117,22 @@ export default function CategoryTree({
 
   function collapseAll() {
     changeOpen(new Set());
+  }
+
+  function toggleSelect(id: number) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  }
+
+  function selectAll() {
+    setSelected(new Set(items.map((item) => item.id)));
+  }
+
+  function clearSelection() {
+    setSelected(new Set());
   }
 
   function backQuery() {
@@ -232,6 +250,14 @@ export default function CategoryTree({
             onDragLeave={event => onDragLeave(event, item.id)}
             onDrop={event => onDrop(event, item.id)}
           >
+            <input
+              type="checkbox"
+              className={css.treeCheckbox}
+              checked={selected.has(item.id)}
+              disabled={saving}
+              onChange={() => toggleSelect(item.id)}
+              aria-label={`انتخاب ${item.name || 'دسته'}`}
+            />
             {kids.length ? (
               <button
                 type="button"
@@ -304,8 +330,18 @@ export default function CategoryTree({
         <div className={css.treeToolbarActions}>
           <Button size="sm" onClick={expandAll} disabled={saving}>باز کردن همه</Button>
           <Button size="sm" onClick={collapseAll} disabled={saving}>بستن همه</Button>
+          <Button size="sm" onClick={selectAll} disabled={saving}>انتخاب همه</Button>
+          <Button size="sm" onClick={clearSelection} disabled={saving || selected.size === 0}>لغو انتخاب</Button>
           {saving && <span className={ui.muted}>در حال ذخیره…</span>}
         </div>
+        {selected.size > 0 && (
+          <CategoryBulkBar
+            ids={[...selected]}
+            parents={items.map((item) => ({ id: item.id, name: item.name || `دسته #${item.id}` }))}
+            onClear={clearSelection}
+            onAfterAction={() => { clearSelection(); router.refresh(); }}
+          />
+        )}
         <p className={css.treeHint}>
           دسته‌ها به‌صورت پیش‌فرض بسته هستند. برای جابه‌جایی، دسته را با دستگیرهٔ ⠿ بکشید: رها کردن روی لبهٔ بالا یا پایین
           یک ردیف، ترتیب و سطح را عوض می‌کند و رها کردن در وسط ردیف، آن را زیرشاخهٔ آن دسته می‌کند. با دکمه‌های ↑ ↓ هم
