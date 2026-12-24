@@ -160,7 +160,7 @@ export type AttributeSet = {
 export type EavValues = Record<string, string | string[] | number | boolean | null>;
 
 /** A category: its place in the tree + its attribute values (name, url_key, is_active, …). */
-export type Category = { id: number; parentId: number | null; position: number; values: EavValues };
+export type Category = { id: number; parentId: number | null; position: number; updatedAt?: string; values: EavValues };
 
 /** GET /admin/catalog/categories */
 export type CategoriesResponse = { categories: Category[]; form: EavForm };

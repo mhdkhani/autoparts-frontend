@@ -22,6 +22,7 @@ import { adminGet, adminList } from '@admin/lib/api';
 import { adminPage } from '@admin/lib/auth';
 import { navLabel } from '@admin/lib/nav';
 import type { Category } from '@admin/lib/types';
+import { faDate } from '@admin/lib/format';
 
 const HREF = '/admin/catalog/categories';
 export const metadata: Metadata = { title: navLabel(HREF) };
@@ -84,6 +85,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
           r.category.values.is_active ? <StatusBadge tone="success">فعال</StatusBadge> : <StatusBadge>غیرفعال</StatusBadge>,
       },
       { key: 'children', title: 'زیرشاخه‌ها', render: (r) => r.childCount || <span className={ui.muted}>—</span> },
+      { key: 'updatedAt', title: 'آخرین ذخیره', render: (r) => r.category.updatedAt ? faDate(r.category.updatedAt) : <span className={ui.muted}>—</span> },
       {
         key: 'actions',
         title: '',
