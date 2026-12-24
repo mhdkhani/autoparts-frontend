@@ -2,13 +2,18 @@
 // Every panel page is built from these; colors are tokens in styles/global.css.
 export { Button, Card, cx, EmptyState, Icon, PageHeader, StatusBadge, type Crumb, type IconName, type Tone } from './base';
 export { Input, Select, Textarea } from './inputs';
+export { Pagination } from './Pager';
 export {
+  backHref,
   DataTable,
-  Pagination,
+  PAGE_SIZES,
+  pageSizeOf,
   queryHref,
   readTableState,
+  safeBackPath,
   tableFilterValue,
   filterTableValue,
+  withBack,
   type Column,
   type SearchParams,
   type TableState,

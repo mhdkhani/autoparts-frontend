@@ -1,12 +1,12 @@
 import Forbidden from '@admin/components/Forbidden';
 import ProductForm from '@admin/components/catalog/ProductForm';
-import { PageHeader } from '@admin/components/ui';
+import { PageHeader, type SearchParams } from '@admin/components/ui';
 import { adminGet, idParam } from '@admin/lib/api';
 import { adminPage, can } from '@admin/lib/auth';
 import type { ProductInventory, ProductFormDefinition, ProductChoices, SimpleProduct } from '@admin/lib/types';
 
-export default async function EditProduct({ params }: { params: Promise<{id: string}> }) {
-  const page = await adminPage('/admin/catalog/products');
+export default async function EditProduct({ params, searchParams }: { params: Promise<{id: string}>; searchParams: Promise<SearchParams> }) {
+  const page = await adminPage('/admin/catalog/products', await searchParams);
   if (!page) return <Forbidden />;
   const id = idParam((await params).id);
   const [{ product, form }, choices, inventory] = await Promise.all([

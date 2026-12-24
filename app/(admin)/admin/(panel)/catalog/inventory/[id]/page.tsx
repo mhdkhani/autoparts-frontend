@@ -1,14 +1,14 @@
 import Forbidden from '@admin/components/Forbidden';
 import { InventoryForm, InventoryHistory } from '@admin/components/catalog/ProductInventory';
 import css from '@admin/components/catalog/catalog.module.css';
-import { PageHeader } from '@admin/components/ui';
+import { PageHeader, type SearchParams } from '@admin/components/ui';
 import { adminGet, idParam } from '@admin/lib/api';
 import { adminPage } from '@admin/lib/auth';
 import { INVENTORY_LIST } from '@admin/lib/nav';
 import type { ProductInventory } from '@admin/lib/types';
 
-export default async function InventoryDetail({ params }: { params: Promise<{ id: string }> }) {
-  const page = await adminPage(INVENTORY_LIST);
+export default async function InventoryDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<SearchParams> }) {
+  const page = await adminPage(INVENTORY_LIST, await searchParams);
   if (!page) return <Forbidden />;
   const id = idParam((await params).id);
   const inventory = await adminGet<ProductInventory>(`/catalog/inventory/${id}`);

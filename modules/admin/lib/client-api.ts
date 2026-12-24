@@ -2,9 +2,10 @@
 // `Authorization: Bearer` from the httpOnly cookie and calls the API — JavaScript never sees the token,
 // and the API never receives a cookie (see app/(admin)/admin/api/[...path]/route.ts).
 
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { startTransition, useState } from 'react';
 import { useConfirm, useToast, type ConfirmOptions } from '@admin/components/ui/UiProvider';
+import { backHref } from '@admin/components/ui/table-state';
 
 /** Base path of the panel's API proxy. */
 export const ADMIN_API = '/admin/api';
@@ -67,6 +68,9 @@ export function adminUpload(path: string, file: File): Promise<SendResult<{ url:
  */
 export function useAdminForm(listHref?: string) {
   const router = useRouter();
+  // after saving/deleting on a detail page, go back to the list view (page, size, search, filters) it was opened from
+  const backQuery = useSearchParams().get('back');
+  const back = listHref ? backHref(listHref, backQuery) : null;
   const toast = useToast();
   const confirm = useConfirm();
   const [busy, setBusy] = useState<'' | 'save' | 'delete'>('');
@@ -90,7 +94,7 @@ export function useAdminForm(listHref?: string) {
     }
     toast.success(success);
     startTransition(() => {
-      if (listHref) router.push(listHref);
+      if (listHref) router.push(back ?? listHref);
       router.refresh();
       if (!listHref) setBusy('');
     });

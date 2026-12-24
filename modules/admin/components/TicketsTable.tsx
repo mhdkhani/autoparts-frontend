@@ -14,6 +14,7 @@ export default async function TicketsTable({ params, customerId }: { params: Sea
   };
   const state = readTableState(params, {});
   const query = new URLSearchParams({ page: String(Math.min(state.page, 2147483647)), q: state.q.slice(0, 180) });
+  if (state.pageSize !== 20) query.set('size', String(state.pageSize));
   if (customerId !== undefined) query.set('customerId', String(customerId));
   for (const [name, filter] of Object.entries(filters)) {
     const value = filterTableValue(params, name, filter.options);

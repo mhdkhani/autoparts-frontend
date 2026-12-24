@@ -17,6 +17,7 @@ const columns: Column<OrderRow>[] = [
 export default async function OrdersTable({ params, customerId }: { params: SearchParams; customerId?: number }) {
   const state = readTableState(params);
   const query = new URLSearchParams({ page: String(Math.min(state.page, 2147483647)) });
+  if (state.pageSize !== 20) query.set('size', String(state.pageSize));
   if (customerId !== undefined) query.set('customerId', String(customerId));
   const result = await adminGet<{ orders: OrderRow[]; page: number; pageSize: number; total: number }>(
     `/orders?${query}`,

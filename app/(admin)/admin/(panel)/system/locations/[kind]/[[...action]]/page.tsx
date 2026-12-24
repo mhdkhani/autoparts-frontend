@@ -14,7 +14,8 @@ export default async function LocationsPage({ params, searchParams }: Props) {
   const { kind, action = [] } = await params;
   if ((kind !== 'regions' && kind !== 'cities') || action.length > 1) notFound();
   const section = LOCATION_SECTIONS[kind];
-  const page = await adminPage(section.href);
+  const query = await searchParams;
+  const page = await adminPage(section.href, query);
   if (!page) return <Forbidden />;
   const editable = hasAccess(section.editAcl, page.session);
   const api = '/locations/' + kind;
@@ -33,7 +34,6 @@ export default async function LocationsPage({ params, searchParams }: Props) {
     </>;
   }
 
-  const query = await searchParams;
   const columns: Column<LocationRow>[] = [
     { key: 'id', title: 'شناسه', sortable: true },
     { key: 'name', title: 'نام ' + section.singular, sortable: true },

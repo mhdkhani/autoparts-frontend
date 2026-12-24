@@ -3,6 +3,7 @@ import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { backendFetch } from '@shared/backend';
+import { backHref } from '@admin/components/ui/table-state';
 import { hasAccess, navCrumbs, navItem, type NavHref, type Permission } from './nav';
 import type { AdminUser } from './types';
 
@@ -47,14 +48,18 @@ export function can(session: AdminSession | null, permission: Permission): boole
  *   const page = await adminPage('/admin/system/users');
  *   if (!page) return <Forbidden />;
  */
-export async function adminPage(href: NavHref) {
+export async function adminPage(href: NavHref, params?: Record<string, string | string[] | undefined>) {
   const hit = navItem(href)!;
   const session = await getAdminSession();
   if (!session) redirect('/admin/login');
   if (!hasAccess(hit.item.acl, session)) return null;
   const subCrumbs = navCrumbs(hit, true);
+  // A detail page opened from a filtered list carries that list's URL in ?back= (from the table row link),
+  // so the breadcrumb and «بازگشت» return to the same page, size, search and filters.
+  const back = backHref(hit.item.href, Array.isArray(params?.back) ? params.back[0] : params?.back);
+  const crumbs = back ? subCrumbs.map(c => (c.href === hit.item.href ? { ...c, href: back } : c)) : subCrumbs;
   return { session, title: hit.item.label, crumbs: navCrumbs(hit), subCrumbs,
-    detailHeader: { crumbs: subCrumbs, backHref: hit.item.href } };
+    detailHeader: { crumbs, backHref: back ?? hit.item.href } };
 }
 
 /**

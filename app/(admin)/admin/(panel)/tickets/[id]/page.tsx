@@ -12,10 +12,10 @@ import { CUSTOMERS_HREF, TICKETS_HREF } from '@admin/lib/nav';
 export const metadata = { title: 'پیگیری تیکت' };
 
 export default async function TicketPage({ params, searchParams }: { params: Promise<{id: string}>; searchParams: Promise<SearchParams> }) {
-  const panel = await adminPage(TICKETS_HREF);
+  const query = await searchParams;
+  const panel = await adminPage(TICKETS_HREF, query);
   if (!panel) return <Forbidden />;
   const id = idParam((await params).id);
-  const query = await searchParams;
   const [{ ticket, customer, attachments, entries, total, page, pageSize }, options] = await Promise.all([
     adminGet<{ ticket: Ticket; customer: TicketCustomer | null; attachments: string[]; entries: TicketEntry[]; total: number; page: number; pageSize: number }>(
       `/tickets/${id}?page=${Math.min(readTableState(query, {}).page, 2147483647)}`),

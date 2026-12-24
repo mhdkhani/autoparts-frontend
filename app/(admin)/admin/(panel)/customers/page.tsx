@@ -25,6 +25,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
     page: String(Math.min(state.page, 2147483647)), q: state.q.slice(0, 180),
     sort: state.sort ?? 'id', dir: state.dir,
   });
+  if (state.pageSize !== 20) query.set('size', String(state.pageSize));
   const result = await adminGet<{ customers: CustomerListItem[]; total: number; page: number; pageSize: number }>(
     '/customers?' + query,
   );

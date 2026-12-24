@@ -324,7 +324,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  padding: 0.65rem 1rem;
   flex-wrap: wrap;
   padding: 0.75rem 1rem;
   border-top: 1px solid var(--c-row);
@@ -371,6 +373,80 @@ button.pageLink {
 .pageGap {
   padding: 0.3rem 0.25rem;
   color: var(--c-muted);
+}
+
+.pagerTop > .pager {
+  border-top: 0;
+  border-bottom: 1px solid var(--c-row);
+}
+
+.pagerInfo {
+  white-space: nowrap;
+}
+
+.pagerTools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.pagerSize,
+.pagerGo label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+
+.pagerSizeText {
+  color: var(--c-muted);
+}
+
+.pagerInput {
+  font: inherit;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-sm);
+  background: var(--c-surface);
+  color: inherit;
+}
+
+.pagerInput:focus {
+  outline: none;
+  border-color: var(--c-primary);
+  box-shadow: var(--focus-ring);
+}
+
+.pagerGo input {
+  width: 3.5rem;
+  text-align: center;
+}
+
+.pagerGo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.pagerEdge {
+  font-size: 0.82rem;
+}
+
+button.pagerGoButton {
+  min-width: 0;
+  padding: 0.3rem 0.7rem;
+}
+
+@media (max-width: 640px) {
+  .pager {
+    justify-content: center;
+  }
+  .pages {
+    justify-content: center;
+    order: 3;
+    width: 100%;
+  }
 }
 
 /* ---------- forms ---------- */

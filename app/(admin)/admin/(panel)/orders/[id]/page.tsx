@@ -1,6 +1,6 @@
 import Forbidden from '@admin/components/Forbidden';
 import { Card, PageHeader } from '@admin/components/ui/base';
-import { DataTable, type Column } from '@admin/components/ui/DataTable';
+import { DataTable, type Column, type SearchParams } from '@admin/components/ui/DataTable';
 import { adminGet, idParam } from '@admin/lib/api';
 import { adminPage } from '@admin/lib/auth';
 import { faDate } from '@admin/lib/format';
@@ -23,8 +23,8 @@ const columns: Column<OrderItem>[] = [
   { key: 'lineTotal', title: 'مبلغ نهایی ردیف', render: item => rial(item.lineTotal) },
 ];
 
-export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
-  const panel = await adminPage(ORDERS_HREF);
+export default async function OrderPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<SearchParams> }) {
+  const panel = await adminPage(ORDERS_HREF, await searchParams);
   if (!panel) return <Forbidden />;
   const order = await adminGet<OrderDetail>('/orders/' + idParam((await params).id));
   const { customer, shippingAddress } = order;

@@ -26,6 +26,7 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
   const params = await searchParams;
   const state = readTableState(params);
   const query = new URLSearchParams({ page: String(Math.min(state.page, 2147483647)), q: state.q.slice(0, 180) });
+  if (state.pageSize !== 20) query.set('size', String(state.pageSize));
   const status = filterTableValue(params, 'status', reviewStatusOptions);
   if (status) query.set('status', status);
   const { rows, total, page, pageSize } = await adminGet<{

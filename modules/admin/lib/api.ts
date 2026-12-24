@@ -12,8 +12,13 @@ export async function adminGet<T>(path: string): Promise<T> {
   return (await res.json()) as T;
 }
 
-export function listPath(path: string, state: { page: number; q: string; sort?: string; dir: string }, filters: Record<string, string> = {}) {
+export function listPath(
+  path: string,
+  state: { page: number; pageSize?: number; q: string; sort?: string; dir: string },
+  filters: Record<string, string> = {},
+) {
   const params = new URLSearchParams({ page: String(state.page) });
+  if (state.pageSize && state.pageSize !== 20) params.set('size', String(state.pageSize));
   if (state.q) params.set('q', state.q);
   if (state.sort) { params.set('sort', state.sort); params.set('dir', state.dir); }
   for (const [key, value] of Object.entries(filters)) if (value) params.set(key, value);

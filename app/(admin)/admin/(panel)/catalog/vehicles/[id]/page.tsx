@@ -5,10 +5,10 @@ import { listPath, adminGet, idParam } from '@admin/lib/api';
 import { adminPage } from '@admin/lib/auth';
 import { fitmentStates, type Vehicle } from '@admin/lib/vehicles';
 export default async function EditVehicle({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<SearchParams> }) {
-  const page = await adminPage('/admin/catalog/vehicles');
+  const query = await searchParams;
+  const page = await adminPage('/admin/catalog/vehicles', query);
   if (!page) return <Forbidden />;
   const id = idParam((await params).id);
-  const query = await searchParams;
   const state = readTableState(query);
   const statuses = Object.entries(fitmentStates).map(([value, label]) => ({ value, label }));
   const status = filterTableValue(query, 'status', statuses);

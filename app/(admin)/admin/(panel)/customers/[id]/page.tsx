@@ -13,11 +13,11 @@ import type { CustomerDetail } from '@admin/lib/types';
 export const metadata = { title: 'ویرایش مشتری' };
 
 export default async function EditCustomerPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<SearchParams> }) {
-  const page = await adminPage(CUSTOMERS_HREF);
+  const query = await searchParams;
+  const page = await adminPage(CUSTOMERS_HREF, query);
   if (!page) return <Forbidden />;
   const id = idParam((await params).id);
   const { customer } = await adminGet<{ customer: CustomerDetail }>('/customers/' + id);
-  const query = await searchParams;
   const showOrders = can(page.session, 'sales.orders.view');
   const showTickets = can(page.session, 'support.tickets');
   const showGarage = can(page.session, 'customers.garage');
