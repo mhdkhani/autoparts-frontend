@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Forbidden from '@admin/components/Forbidden';
 import CategoryForm from '@admin/components/catalog/CategoryForm';
-import { PageHeader, type SearchParams } from '@admin/components/ui';
+import type { SearchParams } from '@admin/components/ui';
 import { adminGet } from '@admin/lib/api';
 import { adminPage } from '@admin/lib/auth';
 import type { CategoriesResponse } from '@admin/lib/types';
@@ -17,12 +17,12 @@ export default async function NewCategoryPage({ searchParams }: { searchParams: 
   const parent = categories.find((c) => String(c.id) === parentParam);
 
   return (
-    <>
-      <PageHeader
-        title={parent ? `افزودن زیرشاخه به «${String(parent.values.name ?? '')}»` : 'افزودن دسته‌ی جدید'}
-        {...page.detailHeader}
-      />
-      <CategoryForm categories={categories} form={form} defaultParentId={parent?.id} />
-    </>
+    <CategoryForm
+      categories={categories}
+      form={form}
+      defaultParentId={parent?.id}
+      detailHeader={page.detailHeader}
+      title={parent ? `افزودن زیرشاخه به «${String(parent.values.name ?? '')}»` : 'افزودن دسته‌ی جدید'}
+    />
   );
 }

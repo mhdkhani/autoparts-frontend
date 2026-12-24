@@ -6,14 +6,17 @@ import { categoryTree, type Category, type EavForm } from '@admin/lib/types';
 import {
   Button,
   Field,
+  FieldControl,
   FieldTabs,
   Form,
   FormActions,
   FormError,
   Input,
+  PageHeader,
   Select,
   Spacer,
   useFieldTabs,
+  type Crumb,
   type UploadImage,
 } from '../ui';
 import { tabsOf, formValue } from './eav-form';
@@ -31,6 +34,8 @@ export default function CategoryForm({
   form: eav,
   category,
   defaultParentId,
+  detailHeader,
+  title: baseTitle,
 }: {
   /** the whole tree (parent dropdown) */
   categories: Category[];
@@ -40,11 +45,20 @@ export default function CategoryForm({
   category?: Category;
   /** new category: preselected parent («+ زیرشاخه») */
   defaultParentId?: number;
+  /** breadcrumb + back button of the page */
+  detailHeader: { crumbs: Crumb[]; backHref: string };
+  /** page heading before the typed name, e.g. «ویرایش دسته:» */
+  title: string;
 }) {
   const form = useAdminForm(LIST);
   const editing = Boolean(category);
   const fields = eav.groups.flatMap((g) => g.fields);
-  const tabs = tabsOf(eav);
+  const allTabs = tabsOf(eav);
+  // the category name stays above the tabs, so it is visible on «عمومی»، «محتوا» and «سئو»
+  const nameField = allTabs.flatMap((t) => t.fields).find((f) => f.key === 'name');
+  const tabs = nameField
+    ? allTabs.map((t) => ({ ...t, fields: t.fields.filter((f) => f.key !== 'name') }))
+    : allTabs;
   const tab = useFieldTabs(tabs, form.setError);
   const [parentId, setParentId] = useState(String(category?.parentId ?? defaultParentId ?? ''));
   const [position, setPosition] = useState(category ? String(category.position) : '');
@@ -60,9 +74,16 @@ export default function CategoryForm({
   const parents = self < 0 ? tree : tree.filter((_, i) => i < self || (subtreeEnd >= 0 && i >= subtreeEnd));
   const hasChildren = Boolean(category && categories.some((c) => c.parentId === category.id));
   const name = (c: Category) => String(c.values.name ?? '');
+  // the name typed in «عمومی», shown live in the page heading
+  const liveName = (values.name ?? '').trim();
+  const title = liveName ? (baseTitle.endsWith(':') ? `${baseTitle} ${liveName}` : `${baseTitle}: ${liveName}`) : baseTitle;
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    if (nameField?.required && !(values.name ?? '').trim()) {
+      form.setError(`«${nameField.label}» را وارد کنید.`);
+      return;
+    }
     if (!tab.checkRequired(values)) return;
     if (position.trim() && !/^\d+$/.test(position.trim())) {
       form.setError('ترتیب نمایش باید عدد صحیح باشد.');
@@ -86,8 +107,10 @@ export default function CategoryForm({
   }
 
   return (
-    <Form onSubmit={onSubmit}>
-      <FormError>{form.error}</FormError>
+    <>
+      <PageHeader {...detailHeader} title={title} />
+      <Form onSubmit={onSubmit}>
+        <FormError>{form.error}</FormError>
 
       <div className={css.twoCols}>
         <Field label="دسته‌ی والد" htmlFor="parentId">
@@ -109,6 +132,17 @@ export default function CategoryForm({
           <Input id="position" ltr type="number" min={0} value={position} onChange={(e) => setPosition(e.target.value)} />
         </Field>
       </div>
+
+      {nameField && (
+        <Field label={nameField.label} htmlFor="field-name" required={nameField.required} hint={nameField.hint}>
+          <FieldControl
+            id="field-name"
+            field={nameField.field}
+            value={values.name ?? ''}
+            onChange={(v) => setValues((s) => ({ ...s, name: v }))}
+          />
+        </Field>
+      )}
 
       <FieldTabs
         tabs={tabs}
@@ -138,7 +172,8 @@ export default function CategoryForm({
             </Button>
           </>
         )}
-      </FormActions>
-    </Form>
+        </FormActions>
+      </Form>
+    </>
   );
 }

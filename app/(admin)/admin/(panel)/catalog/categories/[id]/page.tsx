@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Forbidden from '@admin/components/Forbidden';
 import CategoryForm from '@admin/components/catalog/CategoryForm';
-import { PageHeader } from '@admin/components/ui';
 import { adminGet, idParam } from '@admin/lib/api';
 import { adminPage } from '@admin/lib/auth';
 import type { CategoriesResponse } from '@admin/lib/types';
@@ -18,10 +17,5 @@ export default async function EditCategoryPage({ params }: { params: Promise<{ i
   const category = categories.find((c) => c.id === id);
   if (!category) notFound();
 
-  return (
-    <>
-      <PageHeader title={`ویرایش دسته: ${String(category.values.name ?? '')}`} {...page.detailHeader} />
-      <CategoryForm categories={categories} form={form} category={category} />
-    </>
-  );
+  return <CategoryForm categories={categories} form={form} category={category} detailHeader={page.detailHeader} title="ویرایش دسته:" />;
 }
