@@ -3,6 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '../ui';
 import CategoryBulkBar from './CategoryBulkBar';
+import CategoryExcel from './CategoryExcel';
 import css from './catalog.module.css';
 
 function selectedIds(sp: URLSearchParams): Set<number> {
@@ -49,6 +50,7 @@ export default function CategoryTableActions({
       <div className={css.treeToolbarActions}>
         <Button size="sm" onClick={selectAllPage}>انتخاب همهٔ این صفحه</Button>
         <Button size="sm" onClick={clearSelection} disabled={ids.length === 0}>لغو انتخاب</Button>
+        <CategoryExcel selectedIds={ids} />
         {ids.length > 0 && <span className={css.treeCount}>{ids.length.toLocaleString('fa-IR')} انتخاب شد</span>}
       </div>
       <CategoryBulkBar ids={ids} parents={parents} onClear={clearSelection} onAfterAction={() => { clearSelection(); router.refresh(); }} />

@@ -7,6 +7,7 @@ import { adminSend } from '@admin/lib/client-api';
 import type { Category } from '@admin/lib/types';
 import { Button, cx, StatusBadge, useToast } from '../ui';
 import CategoryBulkBar from './CategoryBulkBar';
+import CategoryExcel from './CategoryExcel';
 import ui from '../ui/ui.module.css';
 import css from './catalog.module.css';
 
@@ -332,6 +333,7 @@ export default function CategoryTree({
           <Button size="sm" onClick={collapseAll} disabled={saving}>بستن همه</Button>
           <Button size="sm" onClick={selectAll} disabled={saving}>انتخاب همه</Button>
           <Button size="sm" onClick={clearSelection} disabled={saving || selected.size === 0}>لغو انتخاب</Button>
+          <CategoryExcel selectedIds={[...selected]} />
           {saving && <span className={ui.muted}>در حال ذخیره…</span>}
         </div>
         {selected.size > 0 && (
