@@ -9,6 +9,7 @@ import type {
 } from 'react';
 import { Button, cx } from './base';
 import { Input, Select, Textarea } from './inputs';
+import { PersianDatePicker } from './PersianDatePicker';
 import css from './ui.module.css';
 
 // Form building blocks. Plain elements styled by the kit — they take every normal prop (value, onChange, …).
@@ -170,14 +171,52 @@ export type UploadImage = (file: File) => Promise<SendResult<{ url: string }>>;
  * The input for one field. Every value is a string: '' = empty, booleans '1' / '0', an image = its URL.
  * `uploadImage` is required for `image` fields.
  */
+function normalizeDigits(s: string): string {
+  return s.replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+}
+
+function formatPrice(raw: string): string {
+  const v = normalizeDigits(raw).replace(/,/g, '');
+  if (!v) return '';
+  const parts = v.split('.');
+  const intPart = (parts[0] || '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const decPart = parts.slice(1).join('');
+  return parts.length > 1 ? `${intPart}.${decPart}` : intPart;
+}
+
+function sanitizeDecimal(raw: string): string {
+  const v = normalizeDigits(raw).replace(/,/g, '');
+  let out = '';
+  let dotSeen = false;
+  for (const ch of v) {
+    if (ch >= '0' && ch <= '9') out += ch;
+    else if (ch === '.' && !dotSeen) { out += ch; dotSeen = true; }
+  }
+  return out;
+}
+
+function DecimalInput({ id, value, onChange, formatted }: { id: string; value: string; onChange: (v: string) => void; formatted?: boolean }) {
+  const [display, setDisplay] = useState<string>(formatted ? formatPrice(value) : sanitizeDecimal(value));
+  useEffect(() => { setDisplay(formatted ? formatPrice(value) : sanitizeDecimal(value)); }, [value, formatted]);
+  return (
+    <Input id={id} ltr inputMode="decimal" value={display} onChange={(e) => {
+      const raw = sanitizeDecimal(e.target.value);
+      setDisplay(formatted ? formatPrice(raw) : raw);
+      onChange(raw);
+    }} />
+  );
+}
+
 export function FieldControl({
   id,
+  code,
   field,
   value,
   onChange,
   uploadImage,
 }: {
   id: string;
+  code?: string;
   field: FieldSpec;
   value: string;
   onChange: (value: string) => void;
@@ -185,10 +224,14 @@ export function FieldControl({
 }) {
   switch (field.type) {
     case 'int':
+      return <Input id={id} ltr type="number" min={field.min} max={field.max} value={value} onChange={e => onChange(e.target.value)} />;
     case 'decimal':
+      return <DecimalInput id={id} value={value} onChange={onChange} formatted={code === 'price' || code === 'special_price'} />;
     case 'date':
-      return <Input id={id} ltr type={field.type === 'date' ? 'date' : 'number'} step={field.type === 'decimal' ? 'any' : undefined}
-        min={field.min} max={field.max} value={value} onChange={e => onChange(e.target.value)} />;
+      if (code === 'special_price_from' || code === 'special_price_to') {
+        return <PersianDatePicker name={id} value={value} onChange={onChange} label={code} />;
+      }
+      return <Input id={id} ltr type="date" min={field.min} max={field.max} value={value} onChange={e => onChange(e.target.value)} />;
     case 'multiselect':
       return <Select id={id} multiple value={value ? value.split('\n') : []}
         onChange={e => onChange(Array.from(e.target.selectedOptions, o => o.value).join('\n'))}>
@@ -509,6 +552,7 @@ export function FieldTabs({
           <Field key={f.key} label={f.label} htmlFor={`field-${f.key}`} required={f.required} hint={f.hint}>
             <FieldControl
               id={`field-${f.key}`}
+              code={f.key}
               field={f.field}
               value={values[f.key] ?? ''}
               onChange={(v) => onChange(f.key, v)}

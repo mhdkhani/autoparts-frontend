@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   formatJalali,
+  isoToJalali,
   jalaliMonthDays,
   JALALI_MONTHS,
   JALALI_WEEKDAYS,
@@ -14,16 +15,32 @@ import css from './PersianDatePicker.module.css';
 
 export type PersianDatePickerProps = {
   name: string;
+  /** Uncontrolled: Jalali text shown in the input and submitted with the form. */
   defaultValue?: string;
+  /** Controlled: Gregorian ISO (YYYY-MM-DD); the component converts to/from Jalali. */
+  value?: string;
+  onChange?: (value: string) => void;
   label?: string;
 };
 
-export function PersianDatePicker({ name, defaultValue, label }: PersianDatePickerProps) {
-  const [value, setValue] = useState<string>(defaultValue ?? '');
+function jalaliToIso(jalali: string): string {
+  const p = parseJalali(jalali);
+  if (!p) return '';
+  const g = toGregorian(p.jy, p.jm, p.jd);
+  return `${g.gy}-${String(g.gm).padStart(2, '0')}-${String(g.gd).padStart(2, '0')}`;
+}
+
+export function PersianDatePicker({ name, defaultValue, value, onChange, label }: PersianDatePickerProps) {
+  const controlled = value !== undefined || onChange !== undefined;
+  const [inner, setInner] = useState<string>(() => (controlled ? isoToJalali(value ?? '') : (defaultValue ?? '')));
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const initial = parseJalali(value) ?? todayJalali();
+  useEffect(() => {
+    if (controlled) setInner(isoToJalali(value ?? ''));
+  }, [value, controlled]);
+
+  const initial = parseJalali(inner) ?? todayJalali();
   const [viewYear, setViewYear] = useState(initial.jy);
   const [viewMonth, setViewMonth] = useState(initial.jm);
 
@@ -53,8 +70,23 @@ export function PersianDatePicker({ name, defaultValue, label }: PersianDatePick
   }
 
   function selectDay(d: number) {
-    setValue(formatJalali(viewYear, viewMonth, d));
+    const j = formatJalali(viewYear, viewMonth, d);
+    setInner(j);
     setOpen(false);
+    if (controlled) onChange?.(jalaliToIso(j));
+  }
+
+  function handleInput(e: React.ChangeEvent<HTMLInputElement>) {
+    const v = e.target.value;
+    setInner(v);
+    if (controlled) {
+      const trimmed = v.trim();
+      if (!trimmed) onChange?.('');
+      else {
+        const iso = jalaliToIso(trimmed);
+        if (iso) onChange?.(iso);
+      }
+    }
   }
 
   return (
@@ -62,8 +94,8 @@ export function PersianDatePicker({ name, defaultValue, label }: PersianDatePick
       <input
         type="text"
         name={name}
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
+        value={inner}
+        onChange={handleInput}
         placeholder="YYYY/MM/DD"
         aria-label={label}
         className={css.input}
@@ -113,7 +145,7 @@ export function PersianDatePicker({ name, defaultValue, label }: PersianDatePick
             ))}
             {Array.from({ length: days.count }).map((_, i) => {
               const d = i + 1;
-              const selected = value === formatJalali(viewYear, viewMonth, d);
+              const selected = inner === formatJalali(viewYear, viewMonth, d);
               return (
                 <button
                   key={d}

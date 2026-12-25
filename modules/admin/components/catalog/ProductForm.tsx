@@ -3,8 +3,9 @@
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { adminSend, adminUpload, useAdminForm } from '@admin/lib/client-api';
-import { categoryTree, type ProductFormDefinition, type ProductChoices, type SimpleProduct, type ProductInventory } from '@admin/lib/types';
-import { Button, Checkbox, Fieldset, Field, FieldTabs, Form, FormActions, FormError, Input, Select, useFieldTabs, type FieldTab } from '../ui';
+import { type ProductFormDefinition, type ProductChoices, type SimpleProduct, type ProductInventory } from '@admin/lib/types';
+import CategorySelectTree from '../marketing/CategorySelectTree';
+import { Button, Field, FieldTabs, Form, FormActions, FormError, Input, Select, useFieldTabs, type FieldTab } from '../ui';
 import ProductRelationsTab from './ProductRelationsTab';
 import { useConfirm } from '../ui/UiProvider';
 import ProductFitments, { useFitments } from './ProductFitments';
@@ -100,6 +101,7 @@ export default function ProductForm({ choices, eav, product, inventory }: {
   const [equivalents, setEquivalents] = useState<string[]>([]);
   const fitments = useFitments(product?.fitments);
   const [selectedBrand, setSelectedBrand] = useState(product?.brandId ?? 0);
+  const [selectedCategories, setSelectedCategories] = useState<Set<number>>(() => new Set(product?.categoryIds ?? []));
   const stock = useInventoryAdjustments(inventory);
   const tabs: FieldTab[] = [
     { key: BASIC_TAB, label: 'اطلاعات پایه', fields: [], content: <>
@@ -108,12 +110,9 @@ export default function ProductForm({ choices, eav, product, inventory }: {
         <Field label="برند قطعه" htmlFor="brand" required><Select id="brand" name="brand" value={selectedBrand || ''} onChange={e=>setSelectedBrand(Number(e.target.value))}>
           <option value="">— انتخاب کنید —</option>{choices.brands.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
         </Select></Field>
-        <Fieldset legend="دسته‌بندی‌های محصول">
-          {categoryTree(choices.categories).map(({ category, depth }) =>
-            <Checkbox key={category.id} name="category" value={category.id}
-              defaultChecked={product?.categoryIds.includes(category.id)}
-              label={'— '.repeat(depth) + String(category.values.name ?? '')} />)}
-        </Fieldset>
+        <Field label="دسته‌بندی‌های محصول" htmlFor="categories">
+          <CategorySelectTree categories={choices.categories} selected={selectedCategories} onChange={setSelectedCategories} />
+        </Field>
         <Field label="کشور تولید" htmlFor="country" required={eav.countryRequired}><Select id="country" name="country" defaultValue={product?.countryCode ?? ''}>
           <option value="">— نامعلوم —</option>{choices.countries.map(c => <option key={c.code} value={c.code}>{c.name}</option>)}
         </Select></Field>
@@ -142,7 +141,7 @@ export default function ProductForm({ choices, eav, product, inventory }: {
     const data = new FormData(e.currentTarget);
     const sku = String(data.get('sku') ?? '').trim();
     const brandId = Number(data.get('brand'));
-    const categoryIds = data.getAll('category').map(Number);
+    const categoryIds = [...selectedCategories];
     if (!sku || !brandId || !categoryIds.length) {
       tab.setActive(BASIC_TAB);
       form.setError('شناسه فروش، برند و حداقل یک دسته را وارد کنید.');
