@@ -16,8 +16,8 @@ import type { AdminUser } from './types';
 export const ADMIN_COOKIE = 'ap_admin';
 export const ADMIN_COOKIE_PATH = '/admin';
 
-/** GET /api/admin/auth/me — allPermissions / permissions are the token's (exactly what the API allows). */
-export type AdminSession = { user: AdminUser; allPermissions: boolean; permissions: string[] };
+/** GET /api/admin/auth/me — allPermissions / permissions are the token's (exactly what the API allows). expiresAt = the token's exp. */
+export type AdminSession = { user: AdminUser; allPermissions: boolean; permissions: string[]; expiresAt: string };
 
 /** This request's admin token (from the httpOnly cookie), or undefined. */
 export async function adminToken(): Promise<string | undefined> {

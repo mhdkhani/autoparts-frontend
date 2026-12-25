@@ -2,6 +2,7 @@ import type { AdminSession } from '@admin/lib/auth';
 import { NAV_TOGGLE_ID } from '@admin/lib/nav';
 import AdminNav from './AdminNav';
 import LogoutButton from './LogoutButton';
+import SessionExpiryNotice from './SessionExpiryNotice';
 import { Icon, StatusBadge } from './ui/base';
 import { UiProvider } from './ui/UiProvider';
 import styles from './AdminShell.module.css';
@@ -52,6 +53,7 @@ export default function AdminShell({
           <UiProvider>{children}</UiProvider>
         </main>
       </div>
+      <SessionExpiryNotice expiresAt={session.expiresAt} />
     </div>
   );
 }
