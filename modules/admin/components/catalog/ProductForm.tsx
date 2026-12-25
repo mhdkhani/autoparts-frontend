@@ -1,27 +1,33 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { adminSend, adminUpload, useAdminForm } from '@admin/lib/client-api';
 import { type ProductFormDefinition, type ProductChoices, type SimpleProduct, type ProductInventory } from '@admin/lib/types';
 import CategorySelectTree from '../marketing/CategorySelectTree';
-import { Button, Field, FieldTabs, Form, FormActions, FormError, Input, Select, useFieldTabs, type FieldTab } from '../ui';
+import { Button, Field, FieldTabs, Form, FormError, Input, PageHeader, Select, useFieldTabs, useToast, type Crumb, type FieldTab } from '../ui';
 import ProductRelationsTab from './ProductRelationsTab';
 import { useConfirm } from '../ui/UiProvider';
 import ProductFitments, { useFitments } from './ProductFitments';
 import ProductNumbers from './ProductNumbers';
 import { formValue, tabsOf } from './eav-form';
 import { InventoryFields, InventoryHistory, useInventoryAdjustments } from './ProductInventory';
+import css from './catalog.module.css';
 
 const BASIC_TAB = 'basic';
 const STOCK_TAB = 'inventory';
 const LIST = '/admin/catalog/products';
 
-export default function ProductForm({ choices, eav, product, inventory }: {
+export default function ProductForm({ choices, eav, product, inventory, detailHeader, title: baseTitle }: {
   choices: ProductChoices; eav: ProductFormDefinition; product?: SimpleProduct; inventory?: ProductInventory;
+  detailHeader?: { crumbs: Crumb[]; backHref: string };
+  title?: string;
 }) {
   const form = useAdminForm(LIST);
+  const toast = useToast();
   const router = useRouter();
+  const formRef = useRef<HTMLFormElement>(null);
+  const [saving, setSaving] = useState(false);
   const confirm = useConfirm();
   const [gallery, setGallery] = useState(product?.gallery ?? []);
   const [pendingImages, setPendingImages] = useState<File[]>([]);
@@ -68,7 +74,7 @@ export default function ProductForm({ choices, eav, product, inventory }: {
   }
   const galleryFields = <>
     <Field label="افزودن تصاویر" htmlFor="gallery-files" hint="JPG، JPEG یا PNG · حداکثر ۴۰ میلیون پیکسل">
-      <input id="gallery-files" type="file" multiple accept=".jpg,.jpeg,.png" disabled={uploading || !!form.busy || (!!pendingImages.length && !!product)}
+      <input id="gallery-files" type="file" multiple accept=".jpg,.jpeg,.png" disabled={uploading || saving || (!!pendingImages.length && !!product)}
         onChange={async event => {
           const files = Array.from(event.currentTarget.files ?? []);
           event.currentTarget.value = '';
@@ -95,7 +101,7 @@ export default function ProductForm({ choices, eav, product, inventory }: {
       <a href={path} target="_blank" rel="noreferrer">
       <img src={path} alt={`تصویر ${i + 1} محصول`} width={128} height={128} style={{ objectFit: 'contain' }} />
       </a>
-      <Button type="button" variant="danger" disabled={uploading || !!form.busy} onClick={() => deleteImage(path)}>حذف تصویر {i + 1}</Button>
+      <Button type="button" variant="danger" disabled={uploading || saving} onClick={() => deleteImage(path)}>حذف تصویر {i + 1}</Button>
     </div>)}
   </>;
   const [equivalents, setEquivalents] = useState<string[]>([]);
@@ -135,10 +141,11 @@ export default function ProductForm({ choices, eav, product, inventory }: {
   const fields = eav.groups.flatMap(g => g.fields);
   const [values, setValues] = useState<Record<string,string>>(() => Object.fromEntries(fields.map(f =>
     [f.code, product ? formValue(f, product.values[f.code]) : f.defaultValue ?? ''])));
-  async function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (uploading || createdId || form.busy || (product && pendingImages.length)) return;
-    const data = new FormData(e.currentTarget);
+  async function save(mode: 'continue' | 'back') {
+    if (uploading || createdId || saving || (product && pendingImages.length)) return;
+    const formEl = formRef.current;
+    if (!formEl) return;
+    const data = new FormData(formEl);
     const sku = String(data.get('sku') ?? '').trim();
     const brandId = Number(data.get('brand'));
     const categoryIds = [...selectedCategories];
@@ -165,29 +172,81 @@ export default function ProductForm({ choices, eav, product, inventory }: {
         values[f.code] !== formValue(f, product.values[f.code])).map(f => [f.code, f.dataType === 'multiselect'
         ? (values[f.code] ? values[f.code].split('\n') : []) : values[f.code]])) };
     if (!product && pendingImages.length) {
-      setUploading(true);
+      setSaving(true);
       form.setError('');
       try {
         const result = await adminSend<{ product: SimpleProduct }>('POST', '/catalog/products', body);
         if (!result.ok) { form.setError(result.error); return; }
         setCreatedId(result.data.product.id);
         await sendImages(result.data.product.id, pendingImages);
+        if (mode === 'back') {
+          router.push(LIST);
+          router.refresh();
+        } else {
+          router.replace(`${LIST}/${result.data.product.id}`);
+          router.refresh();
+        }
       } finally {
-        setUploading(false);
+        setSaving(false);
       }
       return;
     }
-    await form.send(product ? 'PUT' : 'POST', product ? `/catalog/products/${product.id}` : '/catalog/products', body, 'محصول ذخیره شد.');
+    setSaving(true);
+    form.setError('');
+    try {
+      const result = await adminSend(product ? 'PUT' : 'POST', product ? `/catalog/products/${product.id}` : '/catalog/products', body);
+      if (!result.ok) { form.setError(result.error); return; }
+      toast.success('محصول ذخیره شد.');
+      if (!product) {
+        const id = (result.data as { product?: SimpleProduct })?.product?.id;
+        if (id) {
+          if (mode === 'back') { router.push(LIST); router.refresh(); return; }
+          router.replace(`${LIST}/${id}`);
+          router.refresh();
+          return;
+        }
+      }
+      if (mode === 'back') {
+        router.push(LIST);
+        router.refresh();
+      } else {
+        router.refresh();
+      }
+    } finally {
+      setSaving(false);
+    }
   }
   if (createdId) return <section>
     <p>محصول ذخیره شد.</p>
     {galleryFields}
     <Button href={`${LIST}/${createdId}`}>ویرایش محصول</Button>
   </section>;
-  return <Form onSubmit={submit}>
-    <FormError>{form.error}</FormError>
-    <FieldTabs collapsible tabs={tabs} active={tab.active} onSelect={tab.setActive} values={values}
-      onChange={(code, value) => setValues(old => ({ ...old, [code]: value }))} />
-    <FormActions><Button type="submit" variant="primary" disabled={Boolean(form.busy) || uploading || (!!product && !!pendingImages.length)}>ذخیره محصول</Button><Button href={LIST}>انصراف</Button></FormActions>
-  </Form>;
+  const titleText = baseTitle ?? (product ? `ویرایش محصول · ${product.sku}` : 'افزودن محصول ساده');
+  return (
+    <>
+      {detailHeader && (
+        <div className={css.stickyHead}>
+          <PageHeader
+            {...detailHeader}
+            title={titleText}
+            actions={
+              <>
+                <Button type="button" variant="primary" size="sm" onClick={() => void save('continue')} loading={saving} disabled={saving || uploading || (!!product && !!pendingImages.length)}>
+                  ذخیره و ادامه
+                </Button>
+                <Button type="button" size="sm" onClick={() => void save('back')} loading={saving} disabled={saving || uploading || (!!product && !!pendingImages.length)}>
+                  ذخیره و بازگشت به لیست
+                </Button>
+              </>
+            }
+          />
+        </div>
+      )}
+      <Form ref={formRef} onSubmit={(e) => { e.preventDefault(); void save('continue'); }}>
+        <FormError>{form.error}</FormError>
+        <FieldTabs collapsible tabs={tabs} active={tab.active} onSelect={tab.setActive} values={values}
+          onChange={(code, value) => setValues(old => ({ ...old, [code]: value }))} />
+      </Form>
+    </>
+  );
 }

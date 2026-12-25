@@ -1,6 +1,6 @@
 import Forbidden from '@admin/components/Forbidden';
 import ProductForm from '@admin/components/catalog/ProductForm';
-import { PageHeader, type SearchParams } from '@admin/components/ui';
+import { type SearchParams } from '@admin/components/ui';
 import { adminGet, idParam } from '@admin/lib/api';
 import { adminPage, can } from '@admin/lib/auth';
 import type { ProductInventory, ProductFormDefinition, ProductChoices, SimpleProduct } from '@admin/lib/types';
@@ -14,6 +14,5 @@ export default async function EditProduct({ params, searchParams }: { params: Pr
     adminGet<ProductChoices>('/catalog/products/choices'),
     can(page.session, 'catalog.inventory') ? adminGet<ProductInventory>(`/catalog/inventory/${id}`) : undefined,
   ]);
-  return <><PageHeader title={`ویرایش محصول · ${product.sku}`} {...page.detailHeader} />
-    <ProductForm product={product} choices={choices} inventory={inventory} eav={form} /></>;
+  return <ProductForm product={product} choices={choices} inventory={inventory} eav={form} detailHeader={page.detailHeader} title={`ویرایش محصول · ${product.sku}`} />;
 }

@@ -14,8 +14,8 @@ import css from './ui.module.css';
 
 // Form building blocks. Plain elements styled by the kit — they take every normal prop (value, onChange, …).
 
-export function Form({ className, ...props }: React.FormHTMLAttributes<HTMLFormElement>) {
-  return <form noValidate {...props} className={cx(css.form, className)} />;
+export function Form({ className, ref, ...props }: React.FormHTMLAttributes<HTMLFormElement> & { ref?: React.Ref<HTMLFormElement> }) {
+  return <form ref={ref} noValidate {...props} className={cx(css.form, className)} />;
 }
 
 /** Label + control + hint / error under it. */

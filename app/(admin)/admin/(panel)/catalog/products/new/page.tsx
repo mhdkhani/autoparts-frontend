@@ -15,7 +15,7 @@ export default async function NewProduct({ searchParams }: { searchParams: Promi
     can(page.session, 'catalog.inventory') ? adminGet<ProductInventory>('/catalog/inventory/new') : undefined,
   ]) : [null, undefined];
   return <><PageHeader title="افزودن محصول ساده" {...page.detailHeader} />
-    {eav ? <ProductForm key={eav.setId} choices={choices} inventory={inventory} eav={eav} /> : <form>
+    {eav ? <ProductForm key={eav.setId} choices={choices} inventory={inventory} eav={eav} detailHeader={page.detailHeader} title="افزودن محصول ساده" /> : <form>
       <Field label="مجموعه ویژگی" htmlFor="set"><Select id="set" name="set" required defaultValue="">
         <option value="">— انتخاب کنید —</option>{choices.sets.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
       </Select></Field><Button type="submit" variant="primary">باز کردن فرم محصول</Button>
