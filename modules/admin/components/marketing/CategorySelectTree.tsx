@@ -16,9 +16,13 @@ export default function CategorySelectTree({
   onChange: (next: Set<number>) => void;
 }) {
   const [open, setOpen] = useState<Set<number>>(new Set());
+  const [q, setQ] = useState('');
 
   const childrenOf = (parentId: number | null) =>
     categories.filter(c => c.parentId === parentId).sort((a, b) => a.position - b.position || a.id - b.id);
+
+  const ql = q.trim().toLowerCase();
+  const matches = (c: Category) => !ql || nameOf(c).toLowerCase().includes(ql);
 
   function toggleOpen(id: number) {
     setOpen(prev => {
@@ -57,9 +61,29 @@ export default function CategorySelectTree({
     });
   }
 
+  const flatMatches = ql ? categories.filter(matches) : [];
+
   return (
-    <div style={{ maxHeight: 280, overflow: 'auto', border: '1px solid var(--border, #ddd)', padding: 8, borderRadius: 6 }}>
-      <ul style={{ margin: 0, padding: 0 }}>{render(null, 0)}</ul>
+    <div style={{ border: '1px solid var(--border, #ddd)', padding: 8, borderRadius: 6 }}>
+      <input type="text" placeholder="جستجو در دسته‌ها..." value={q} onChange={e => setQ(e.target.value)}
+        style={{ width: '100%', marginBottom: 8, padding: 6, border: '1px solid var(--border, #ddd)', borderRadius: 4 }} />
+      <div style={{ maxHeight: 260, overflow: 'auto' }}>
+        {ql ? (
+          <ul style={{ margin: 0, padding: 0, listStyle: 'none' }}>
+            {flatMatches.map(c => (
+              <li key={c.id} style={{ padding: '4px 0' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <input type="checkbox" checked={selected.has(c.id)} onChange={() => toggleSelect(c.id)} />
+                  <span>{nameOf(c)}</span>
+                </label>
+              </li>
+            ))}
+            {flatMatches.length === 0 && <li style={{ color: '#888', padding: 4 }}>موردی یافت نشد</li>}
+          </ul>
+        ) : (
+          <ul style={{ margin: 0, padding: 0 }}>{render(null, 0)}</ul>
+        )}
+      </div>
     </div>
   );
 }

@@ -36,6 +36,7 @@ export const SHIPPING_METHODS_HREF = '/admin/shipping/methods';
 export const CUSTOMERS_HREF = '/admin/customers';
 export const TICKETS_HREF = '/admin/tickets';
 export const PART_REQUESTS_HREF = '/admin/part-requests';
+export const PRICING_HREF = '/admin/pricing';
 export const DISCOUNTS_HREF = '/admin/marketing/discounts';
 export const DAILY_OFFERS_HREF = '/admin/marketing/daily-offers';
 
@@ -68,6 +69,7 @@ export const NAV = [
     ],
   },
   { href: ORDERS_HREF, label: 'سفارش‌ها', icon: 'empty', acl: 'sales.orders.view' },
+  { href: PRICING_HREF, label: 'قیمت‌گذاری', icon: 'empty', acl: 'pricing.manage' },
   { href: SHIPPING_METHODS_HREF, label: 'روش‌های ارسال', icon: 'shipping', acl: 'sales.shipping.methods' },
   {
     key: 'marketing',
