@@ -11,7 +11,8 @@ import {
   cx,
   DataTable,
   PageHeader,
-  filterTableValue,
+  PersianDatePicker,
+  tableFilterValue,
   queryHref,
   readTableState,
   StatusBadge,
@@ -52,14 +53,31 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
 
   let table: ReactNode = null;
   if (view === 'table') {
-    const state = readTableState(params);
-    const status = filterTableValue(params, 'status', statuses);
+    const state = readTableState(params, { sortable: ['name', 'url_key', 'status', 'updatedAt', 'depth', 'position', 'image', 'children'] });
+    const filters = {
+      parent: tableFilterValue(params, 'parent'),
+      depth: tableFilterValue(params, 'depth'),
+      image: tableFilterValue(params, 'image'),
+      status: tableFilterValue(params, 'status'),
+      updatedFrom: tableFilterValue(params, 'updatedFrom'),
+      updatedTo: tableFilterValue(params, 'updatedTo'),
+    };
     const [{ rows, total }, { categories: allCategories }] = await Promise.all([
-      adminList<Row>('/catalog/categories', state, { status }),
+      adminList<Row>('/catalog/categories', state, filters),
       adminGet<{ categories: Category[] }>('/catalog/categories'),
     ]);
 
     const parents = allCategories.map((c) => ({ id: c.id, name: String(c.values.name ?? '') || `دسته #${c.id}` }));
+    const depthOf = new Map<number, number>();
+    const depthFor = (id: number): number => {
+      if (depthOf.has(id)) return depthOf.get(id)!;
+      const c = allCategories.find((x) => x.id === id);
+      const d = c?.parentId ? depthFor(c.parentId) + 1 : 0;
+      depthOf.set(id, d);
+      return d;
+    };
+    allCategories.forEach((c) => depthFor(c.id));
+    const levelValues = [...new Set(depthOf.values())].sort((a, b) => a - b);
 
     const columns: Column<Row>[] = [
       {
@@ -67,10 +85,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
         title: '',
         render: (r) => <CategorySelectCheckbox id={r.category.id} />,
       },
-      {
-        key: 'name',
-        title: 'نام',
-        link: (r) => `${HREF}/${r.category.id}`,
+            { key: 'name', title: 'نام', sortable: true, link: (r) => `${HREF}/${r.category.id}`,
         render: (r) => (
           <span style={{ paddingInlineStart: `${r.depth * 1.5}rem` }}>
             {r.depth > 0 && <span className={ui.muted}>└ </span>}
@@ -78,10 +93,11 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
           </span>
         ),
       },
-      { key: 'url_key', title: 'کلید آدرس', ltr: true, render: (r) => String(r.category.values.url_key ?? '') },
+      { key: 'url_key', title: 'کلید آدرس', sortable: true, ltr: true, render: (r) => String(r.category.values.url_key ?? '') },
       {
         key: 'image',
         title: 'تصویر',
+        sortable: true,
         render: (r) =>
           r.category.values.image ? (
             // eslint-disable-next-line @next/next/no-img-element -- served by nginx from the media volume
@@ -90,14 +106,11 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
             <span className={ui.muted}>—</span>
           ),
       },
-      {
-        key: 'status',
-        title: 'وضعیت',
-        render: (r) =>
+            { key: 'status', title: 'وضعیت', sortable: true, render: (r) =>
           r.category.values.is_active ? <StatusBadge tone="success">فعال</StatusBadge> : <StatusBadge>غیرفعال</StatusBadge>,
       },
-      { key: 'children', title: 'زیرشاخه‌ها', render: (r) => r.childCount || <span className={ui.muted}>—</span> },
-      { key: 'updatedAt', title: 'آخرین ذخیره', render: (r) => r.category.updatedAt ? faDate(r.category.updatedAt) : <span className={ui.muted}>—</span> },
+      { key: 'children', title: 'زیرشاخه‌ها', sortable: true, render: (r) => r.childCount || <span className={ui.muted}>—</span> },
+      { key: 'updatedAt', title: 'آخرین ذخیره', sortable: true, render: (r) => r.category.updatedAt ? faDate(r.category.updatedAt) : <span className={ui.muted}>—</span> },
       {
         key: 'actions',
         title: '',
@@ -120,7 +133,14 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
           total={total}
           params={params}
           search="نام دسته یا کلید آدرس"
-          filters={{ status: { label: 'همهٔ وضعیت‌ها', options: statuses } }}
+          filters={{
+            parent: { label: 'همهٔ دسته‌های مادر', options: [{ value: 'root', label: 'دسته‌های اصلی (بدون والد)' }, ...parents.map((p) => ({ value: String(p.id), label: p.name }))] },
+            depth: { label: 'همهٔ سطوح', options: levelValues.map((d) => ({ value: String(d), label: `سطح ${d + 1}` })) },
+            image: { label: 'همهٔ تصاویر', options: [{ value: 'has', label: 'دارای تصویر' }, { value: 'none', label: 'بدون تصویر' }] },
+            status: { label: 'همهٔ وضعیت‌ها', options: statuses },
+            updatedFrom: { label: 'از تاریخ ویرایش', render: ({ name, params }) => <PersianDatePicker name={name} defaultValue={tableFilterValue(params, name)} label="از تاریخ ویرایش" /> },
+            updatedTo: { label: 'تا تاریخ ویرایش', render: ({ name, params }) => <PersianDatePicker name={name} defaultValue={tableFilterValue(params, name)} label="تا تاریخ ویرایش" /> },
+          }}
           rowKey={(r) => r.category.id}
           empty="دسته‌ای تعریف نشده است."
         />

@@ -40,3 +40,4 @@ export {
   type UploadImage,
 } from './form';
 export { UiProvider, useConfirm, useToast, useAlert, type ConfirmOptions, type AlertOptions } from './UiProvider';
+export { PersianDatePicker } from './PersianDatePicker';

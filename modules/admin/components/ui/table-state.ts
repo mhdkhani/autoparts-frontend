@@ -7,6 +7,10 @@ export type TableState = { page: number; pageSize: number; sort?: string; dir: S
 export type TableFilter = {
   label: string;
   options?: { value: string; label: string }[];
+  /** input type for a free-text filter (default 'search') */
+  inputType?: string;
+  /** custom control renderer (e.g. date picker) */
+  render?: (ctx: { name: string; params: SearchParams; label: string }) => React.ReactNode;
 };
 export type SearchParams = Record<string, string | string[] | undefined>;
 
