@@ -29,7 +29,7 @@ export default async function EditVehicle({ params, searchParams }: { params: Pr
           total={total}
           params={query}
           search="شناسه فروش (SKU)"
-          filters={{ status: { label: 'همهٔ وضعیت‌ها', options: statuses } }}
+          filters={{ status: { label: 'همه‌ی وضعیت‌ها', options: statuses } }}
           rowKey={(r) => r.id}
           empty="تطابقی ثبت نشده است."
           columns={[

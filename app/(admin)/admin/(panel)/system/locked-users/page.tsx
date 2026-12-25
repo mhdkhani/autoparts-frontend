@@ -32,7 +32,7 @@ export default async function LockedAdminUsersPage({ searchParams }: { searchPar
       <PageHeader
         title={page.title}
         crumbs={page.crumbs}
-        subtitle="حساب‌هایی که به‌دلیل تلاش‌های ناموفق ورود موقتاً قفل شده‌اند."
+        subtitle="حساب‌هایی که به‌دلیل تلاش‌های ناموفق ورود موقتا قفل شده‌اند."
       />
       <Card flush>
         <DataTable columns={columns} rows={rows} state={state} total={total} params={params} search="نام، نام کاربری یا ایمیل" rowKey={(u) => u.id} empty="هیچ کاربری قفل نیست." />

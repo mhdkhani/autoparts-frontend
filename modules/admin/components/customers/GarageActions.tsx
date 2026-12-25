@@ -67,13 +67,13 @@ function Lookup({
       clearTimeout(timer);
     };
   }, [text, page, kind]);
-  const label = kind === 'owners' ? 'مشتری' : 'نسخهٔ منتشرشدهٔ خودرو';
+  const label = kind === 'owners' ? 'مشتری' : 'نسخه‌ی منتشرشده‌ی خودرو';
   return (
     <fieldset className={css.lookup}>
       <legend>{label}</legend>
       <Input
         aria-label={'جست‌وجوی ' + label}
-        placeholder={kind === 'owners' ? 'نام یا موبایل مشتری' : 'برند، مدل، تیپ یا شمارهٔ نسخه'}
+        placeholder={kind === 'owners' ? 'نام یا موبایل مشتری' : 'برند، مدل، تیپ یا شماره‌ی نسخه'}
         value={text}
         onChange={(e) => {
           setText(e.target.value);

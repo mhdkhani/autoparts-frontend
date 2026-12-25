@@ -8,9 +8,9 @@ import { TICKETS_HREF } from '@admin/lib/nav';
 export default async function TicketsTable({ params, customerId }: { params: SearchParams; customerId?: number }) {
   const options = await adminGet<TicketOptions>('/tickets/options');
   const filters = {
-    status: { label: 'همهٔ وضعیت‌ها', options: labelOptions(options.statuses) },
-    priority: { label: 'همهٔ اولویت‌ها', options: labelOptions(options.priorities) },
-    assigned: { label: 'همهٔ مسئول‌ها', options: [{ value: 'mine', label: 'ارجاع‌شده به نقش من' }, { value: 'unassigned', label: 'بدون مسئول' }] },
+    status: { label: 'همه‌ی وضعیت‌ها', options: labelOptions(options.statuses) },
+    priority: { label: 'همه‌ی اولویت‌ها', options: labelOptions(options.priorities) },
+    assigned: { label: 'همه‌ی مسئول‌ها', options: [{ value: 'mine', label: 'ارجاع‌شده به نقش من' }, { value: 'unassigned', label: 'بدون مسئول' }] },
   };
   const state = readTableState(params, {});
   const query = new URLSearchParams({ page: String(Math.min(state.page, 2147483647)), q: state.q.slice(0, 180) });
@@ -31,6 +31,6 @@ export default async function TicketsTable({ params, customerId }: { params: Sea
   ];
   return <Card flush>
     <DataTable columns={columns} rows={rows} rowKey={t => t.id} total={total}
-      state={{ ...state, page, pageSize }} params={params} filters={filters} search="موضوع یا شمارهٔ تیکت" empty="تیکتی ثبت نشده است." />
+      state={{ ...state, page, pageSize }} params={params} filters={filters} search="موضوع یا شماره‌ی تیکت" empty="تیکتی ثبت نشده است." />
   </Card>;
 }

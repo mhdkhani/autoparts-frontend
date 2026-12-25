@@ -168,7 +168,7 @@ export default function AttributeForm({
         label="کد"
         htmlFor="code"
         required={!editing}
-        hint={editing ? 'کد بعد از ساخت قابل تغییر نیست.' : 'برای API، ایمپورت و جستجو؛ مثل thickness_mm. بعداً قابل تغییر نیست.'}
+        hint={editing ? 'کد بعد از ساخت قابل تغییر نیست.' : 'برای API، ایمپورت و جستجو؛ مثل thickness_mm. بعدا قابل تغییر نیست.'}
       >
         <Input id="code" ltr readOnly={editing} value={code} onChange={(e) => setCode(e.target.value.toLowerCase())} />
       </Field>

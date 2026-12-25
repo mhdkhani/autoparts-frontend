@@ -48,7 +48,7 @@ export default function SessionExpiryNotice({ expiresAt }: { expiresAt: string }
   const left = minutes > 0 ? `${fa(minutes)} دقیقه و ${fa(seconds)} ثانیه` : `${fa(seconds)} ثانیه`;
   return (
     <div className={css.bar} role="status">
-      نشست شما تا {left} دیگر پایان می‌یابد. لطفاً کار خود را ذخیره کنید.
+      نشست شما تا {left} دیگر پایان می‌یابد. لطفا کار خود را ذخیره کنید.
     </div>
   );
 }

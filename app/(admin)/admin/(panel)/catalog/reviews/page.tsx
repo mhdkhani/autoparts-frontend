@@ -8,7 +8,7 @@ import { REVIEW_STATUSES, reviewStatusOptions, type ProductReviewRow } from '@ad
 
 export const metadata = { title: navLabel(REVIEWS_HREF) };
 
-const filters = { status: { label: 'همهٔ وضعیت‌ها', options: reviewStatusOptions } };
+const filters = { status: { label: 'همه‌ی وضعیت‌ها', options: reviewStatusOptions } };
 const columns: Column<ProductReviewRow>[] = [
   { key: 'title', title: 'عنوان نظر', wrap: true, link: row => REVIEWS_HREF + '/' + row.id },
   { key: 'sku', title: 'SKU محصول', ltr: true },

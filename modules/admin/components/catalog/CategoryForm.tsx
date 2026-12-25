@@ -38,7 +38,7 @@ const wordCount = (value: string) => {
 };
 const charCount = (value: string) => plain(value).length;
 
-/** The category list in display order (parents first, siblings by position), for «ذخیره و دستهٔ بعدی». */
+/** The category list in display order (parents first, siblings by position), for «ذخیره و دسته‌ی بعدی». */
 function displayOrder(categories: Category[]): number[] {
   const tree = categoryTree(categories);
   return tree.map(t => t.category.id);
@@ -312,7 +312,7 @@ export default function CategoryForm({
                 ذخیره
               </Button>
               <Button type="button" size="sm" onClick={() => save('next')} loading={busy === 'next'} disabled={busy !== ''}>
-                ذخیره و دستهٔ بعدی
+                ذخیره و دسته‌ی بعدی
               </Button>
               <Button type="button" size="sm" onClick={() => save('back')} loading={busy === 'back'} disabled={busy !== ''}>
                 ذخیره و بازگشت به لیست

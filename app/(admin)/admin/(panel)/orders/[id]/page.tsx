@@ -34,7 +34,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
     <div className={css.parties}>
       <Card title="مشخصات مشتری">
         <dl className={css.fields}>
-          <dt>شناسهٔ مشتری</dt><dd>{customer.id.toLocaleString('fa-IR')}</dd>
+          <dt>شناسه‌ی مشتری</dt><dd>{customer.id.toLocaleString('fa-IR')}</dd>
           <dt>نام مشتری</dt><dd>{buyerName(customer)}</dd>
           <dt>موبایل</dt><dd><bdi>{customer.mobile ?? '—'}</bdi></dd>
           <dt>ایمیل</dt><dd><bdi>{customer.email ?? '—'}</bdi></dd>
@@ -55,9 +55,9 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
     <Card flush title={'اقلام نهایی سبد ' + order.cartId.toLocaleString('fa-IR')}>
       <DataTable columns={columns} rows={order.items} rowKey={item => item.id} empty="این سفارش کالایی ندارد." />
     </Card>
-    <Card title="خلاصهٔ مالی سفارش">
+    <Card title="خلاصه‌ی مالی سفارش">
       <dl className={css.amounts}>
-        <dt>هزینهٔ ارسال</dt><dd>{rial(order.shippingAmount)}</dd>
+        <dt>هزینه‌ی ارسال</dt><dd>{rial(order.shippingAmount)}</dd>
         <dt>مجموع تخفیف</dt><dd>{rial(order.discountAmount)}</dd>
         <dt>مبلغ مالیات</dt><dd>{rial(order.taxAmount)}</dd>
         <dt><strong>مبلغ نهایی سفارش</strong></dt><dd><strong>{rial(order.totalAmount)}</strong></dd>

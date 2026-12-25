@@ -53,7 +53,7 @@ export default async function ShippingMethodsPage({ searchParams }: { searchPara
           state={state}
           total={total}
           params={params}
-          filters={{ status: { label: 'همهٔ وضعیت‌ها', options: STATUS_OPTIONS } }}
+          filters={{ status: { label: 'همه‌ی وضعیت‌ها', options: STATUS_OPTIONS } }}
           search="جستجو در کد یا نام روش ارسال…"
         />
       </Card>

@@ -84,7 +84,7 @@ export default async function AttributesPage({ searchParams }: { searchParams: P
           state={state}
           total={total}
           params={params}
-          filters={{ type: { label: 'همهٔ انواع ویژگی', options: ADMIN_ATTRIBUTE_TYPES } }}
+          filters={{ type: { label: 'همه‌ی انواع ویژگی', options: ADMIN_ATTRIBUTE_TYPES } }}
           search="جستجو در عنوان یا کد ویژگی…"
         />
       </Card>

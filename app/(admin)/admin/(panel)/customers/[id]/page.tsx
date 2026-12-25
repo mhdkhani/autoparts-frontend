@@ -25,7 +25,7 @@ export default async function EditCustomerPage({ params, searchParams }: { param
     : query.tab === 'tickets' && showTickets ? 'tickets'
     : query.tab === 'addresses' || query.tab === 'operations' ? query.tab : 'profile';
   return <>
-    <PageHeader title={'ویرایش مشتری شمارهٔ ' + id.toLocaleString('fa-IR')} {...page.detailHeader} />
+    <PageHeader title={'ویرایش مشتری شماره‌ی ' + id.toLocaleString('fa-IR')} {...page.detailHeader} />
     <CustomerForm key={customer.id} customer={customer} active={active} showGarage={showGarage} showOrders={showOrders} showTickets={showTickets}>
       {active === 'garage' && <GarageTable owner={id} params={query} canCreateCatalog={can(page.session,'catalog.vehicles')}/>}
       {active === 'orders' && <OrdersTable params={query} customerId={id} />}

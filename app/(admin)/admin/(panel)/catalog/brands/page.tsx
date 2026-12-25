@@ -66,7 +66,7 @@ export default async function BrandsPage({ searchParams }: { searchParams: Promi
           state={state}
           total={total}
           params={params}
-          filters={{ country: { label: 'همهٔ کشورهای مبدأ', options: origins } }}
+          filters={{ country: { label: 'همه‌ی کشورهای مبدأ', options: origins } }}
           search="جستجو در نام‌ها یا آدرس برند…"
         />
       </Card>

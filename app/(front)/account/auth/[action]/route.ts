@@ -23,7 +23,7 @@ async function proxy(req: NextRequest, { params }: Context) {
     return message('مبدأ درخواست معتبر نیست', 403);
   }
   if (isPublic && req.headers.get('content-type')?.split(';')[0].trim() !== 'application/json') {
-    return message('بدنهٔ درخواست باید JSON باشد', 415);
+    return message('بدنه‌ی درخواست باید JSON باشد', 415);
   }
   const token = req.cookies.get(CUSTOMER_COOKIE)?.value;
   if (!isPublic && !token && action === 'me') return message('ابتدا وارد حساب شوید', 401);

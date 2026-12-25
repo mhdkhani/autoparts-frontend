@@ -11,7 +11,7 @@ const columns: Column<OrderRow>[] = [
   { key: 'totalAmount', title: 'مبلغ کل', render: row => rial(row.totalAmount) },
   { key: 'status', title: 'وضعیت', render: row => orderStatus(row.status) },
   { key: 'createdAt', title: 'زمان ثبت', render: row => faDate(row.createdAt) },
-  { key: 'detail', title: 'جزئیات', render: () => 'مشاهدهٔ سفارش', link: row => ORDERS_HREF + '/' + row.id },
+  { key: 'detail', title: 'جزئیات', render: () => 'مشاهده‌ی سفارش', link: row => ORDERS_HREF + '/' + row.id },
 ];
 
 export default async function OrdersTable({ params, customerId }: { params: SearchParams; customerId?: number }) {

@@ -62,7 +62,7 @@ export function mountVehiclePicker(root: HTMLElement, initial: VehicleInput | un
       if (!response.ok) throw new Error();
       const rows: CatalogRow[] = await response.json();
       if (request.signal.aborted) return;
-      notice.textContent = rows.length ? '' : 'گزینهٔ منتشرشده‌ای موجود نیست.';
+      notice.textContent = rows.length ? '' : 'گزینه‌ی منتشرشده‌ای موجود نیست.';
       function clearAfter(count: number) {
         pending?.abort();
         retry.hidden = true;

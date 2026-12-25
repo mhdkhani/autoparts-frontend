@@ -42,7 +42,7 @@ export default function CustomerAddresses({ customer }: { customer: CustomerDeta
     const number = (key: string) => text(key) ? Number(text(key)) : null;
     const postalCode = CustomerValidation.normalizeDigits(String(data.get('postalCode') ?? ''));
     if (!CustomerValidation.isPostalCode(postalCode)) {
-      setError('کد پستی باید دقیقاً ۱۰ رقم باشد.');
+      setError('کد پستی باید دقیقا ۱۰ رقم باشد.');
       return;
     }
     setBusy(true);
@@ -108,7 +108,7 @@ export default function CustomerAddresses({ customer }: { customer: CustomerDeta
       </Field>)}
     </div>
     <FormActions>
-      <Button type="submit" variant="primary" loading={busy}>ذخیرهٔ آدرس</Button>
+      <Button type="submit" variant="primary" loading={busy}>ذخیره‌ی آدرس</Button>
       <Button disabled={busy} onClick={() => setEditing(null)}>انصراف</Button>
     </FormActions>
   </Form>;

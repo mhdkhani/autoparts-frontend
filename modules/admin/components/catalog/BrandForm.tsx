@@ -54,7 +54,7 @@ const tabsOf = (countries: Country[]): FieldTab[] => [
           options: countries.map((c) => ({ value: c.code, label: c.nameFa })),
           placeholder: '— انتخاب نشده —',
         },
-        hint: 'کشور خودِ برند؛ کشور ساخت هر کالا جدا در محصول ثبت می‌شود.',
+        hint: 'کشور خود برند؛ کشور ساخت هر کالا جدا در محصول ثبت می‌شود.',
       },
       {
         key: 'aliases',

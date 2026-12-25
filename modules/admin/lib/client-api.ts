@@ -41,7 +41,7 @@ export async function adminSend<T = unknown>(
 
   if (res.status === 401 && redirectOn401) {
     window.location.assign('/admin/login');
-    return { ok: false, status: 401, error: 'لطفاً دوباره وارد شوید.' };
+    return { ok: false, status: 401, error: 'لطفا دوباره وارد شوید.' };
   }
   const json = (await res.json().catch(() => null)) as { message?: unknown } | null;
   if (res.ok) return { ok: true, data: json as T };

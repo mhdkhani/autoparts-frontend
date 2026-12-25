@@ -124,7 +124,7 @@ export default function AttributeSetForm({
           label="نام مجموعه"
           htmlFor="name"
           required
-          hint="معمولاً نام یک نوع قطعه، مثل «لنت ترمز» یا «روغن موتور». فرم و جدول مشخصات محصولات این نوع از این مجموعه ساخته می‌شود."
+          hint="معمولا نام یک نوع قطعه، مثل «لنت ترمز» یا «روغن موتور». فرم و جدول مشخصات محصولات این نوع از این مجموعه ساخته می‌شود."
         >
           <Input id="name" value={name} onChange={(e) => setName(e.target.value)} />
         </Field>

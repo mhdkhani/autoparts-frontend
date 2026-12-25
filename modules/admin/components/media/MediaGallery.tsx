@@ -59,7 +59,7 @@ export default function MediaGallery({ folder, page, listing, initial }: { folde
   }
   const parts = folder ? folder.split('/') : [];
   return <div className={css.layout}>
-    <Card title="فضای فایل‌های آپلودشده" actions={<Button onClick={measure} disabled={!!busy} loading={busy === 'usage'}>محاسبهٔ حجم</Button>}>
+    <Card title="فضای فایل‌های آپلودشده" actions={<Button onClick={measure} disabled={!!busy} loading={busy === 'usage'}>محاسبه‌ی حجم</Button>}>
       {summary ? <><strong>{bytes(summary.total)}</strong> · {summary.measuredLabel}
         <div className={css.breakdown}>{Object.entries(summary.sections).map(([k,v]) => <span key={k}>{k ? folderLabel(k) : 'ریشه'} · {bytes(v)}</span>)}</div>
       </> : 'هنوز محاسبه نشده است.'}
@@ -67,9 +67,9 @@ export default function MediaGallery({ folder, page, listing, initial }: { folde
     <FormError>{error}</FormError>
     <nav aria-label="مسیر پوشه" className={css.trail}>
       {parts.length > 0 && <Button href={parts.length === 1 ? home : href(parts.slice(0, -1).join('/'))}>
-        {parts.length === 1 ? 'بازگشت به فهرست پوشه‌ها' : 'بازگشت به پوشهٔ بالاتر'}
+        {parts.length === 1 ? 'بازگشت به فهرست پوشه‌ها' : 'بازگشت به پوشه‌ی بالاتر'}
       </Button>}
-      <Link href={home}>همهٔ فایل‌ها</Link>
+      <Link href={home}>همه‌ی فایل‌ها</Link>
       {parts.map((p,i) => <span key={i}> / <Link href={href(parts.slice(0,i+1).join('/'))}>{i === 0 ? folderLabel(p) : p}</Link></span>)}
     </nav>
     {listing.rows.length === 0 && <EmptyState title="این صفحه فایلی ندارد" />}
@@ -90,7 +90,7 @@ export default function MediaGallery({ folder, page, listing, initial }: { folde
     })}</div>
     <nav aria-label="صفحه‌بندی" className={css.trail}>
       {page > 1 && <Button href={href(folder, page-1)}>قبلی</Button>}
-      <span>صفحهٔ {page.toLocaleString('fa-IR')}</span>
+      <span>صفحه‌ی {page.toLocaleString('fa-IR')}</span>
       {listing.next && <Button href={href(folder, page+1)}>بعدی</Button>}
     </nav>
   </div>;

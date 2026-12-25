@@ -13,10 +13,10 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
   if (!page) return <Forbidden />;
   const filters = {
     sku: { label: 'شناسه فروش (SKU)' }, brand: { label: 'برند' }, partNumber: { label: 'شماره فنی' },
-    lowStock: { label: 'همهٔ سطح‌های موجودی', options: [
+    lowStock: { label: 'همه‌ی سطح‌های موجودی', options: [
       { value: 'yes', label: 'رو به اتمام' }, { value: 'no', label: 'رو به اتمام نیست' },
     ] },
-    reservation: { label: 'همهٔ وضعیت‌های رزرو', options: [
+    reservation: { label: 'همه‌ی وضعیت‌های رزرو', options: [
       { value: 'yes', label: 'دارای رزرو سفارش' }, { value: 'no', label: 'بدون رزرو سفارش' },
     ] },
   };

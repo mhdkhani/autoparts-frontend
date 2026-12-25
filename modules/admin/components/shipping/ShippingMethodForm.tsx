@@ -60,7 +60,7 @@ export default function ShippingMethodForm({ method }: { method: ShippingMethod 
         label="مبلغ ارسال"
         htmlFor="sm-amount"
         required
-        hint="مبلغ ثابت این روش به ریال؛ بدون جداکنندهٔ هزارگان، مثلاً 850000."
+        hint="مبلغ ثابت این روش به ریال؛ بدون جداکننده‌ی هزارگان، مثلا 850000."
       >
         <Input id="sm-amount" name="amount" defaultValue={method?.amount ?? ''} ltr inputMode="decimal" required />
       </Field>

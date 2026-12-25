@@ -110,9 +110,9 @@ function AlternativesCarousel({ pads, car }: CardListProps) {
   }
 
   const controls = <div className="cps-carousel-controls">
-    <button type="button" className="cpa-iconbtn" aria-label="قطعهٔ جایگزین قبلی" aria-controls="cps-alternatives"
+    <button type="button" className="cpa-iconbtn" aria-label="قطعه‌ی جایگزین قبلی" aria-controls="cps-alternatives"
       disabled={atStart} onClick={() => move(-1)}><Icon name="chevL" /></button>
-    <button type="button" className="cpa-iconbtn" aria-label="قطعهٔ جایگزین بعدی" aria-controls="cps-alternatives"
+    <button type="button" className="cpa-iconbtn" aria-label="قطعه‌ی جایگزین بعدی" aria-controls="cps-alternatives"
       disabled={atEnd} onClick={() => move(1)}><Icon name="chevL" /></button>
   </div>;
 

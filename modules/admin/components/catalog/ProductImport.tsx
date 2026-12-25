@@ -172,11 +172,11 @@ export default function ProductImport() {
 
     {inspection && <Fieldset legend="مپ ستون‌های فایل" disabled={!!busy || report?.committed}>
       <Hint>شیت {inspection.sheet} · {inspection.rowCount.toLocaleString('fa-IR')} ردیف محصول. مقصد هر ستون را انتخاب کنید. اگر مقصدی را به ستون دیگری بدهید، ستون قبلی نادیده گرفته می‌شود.</Hint>
-      <Hint>مجموعهٔ کالای موجود از روی SKU مشخص می‌شود. برای کالای جدید، اگر ویژگی‌ها مجموعه را مشخص نمی‌کنند، ستون نام یا شناسهٔ مجموعه را هم مپ کنید.</Hint>
+      <Hint>مجموعه‌ی کالای موجود از روی SKU مشخص می‌شود. برای کالای جدید، اگر ویژگی‌ها مجموعه را مشخص نمی‌کنند، ستون نام یا شناسه‌ی مجموعه را هم مپ کنید.</Hint>
       <DataTable rows={inspection.columns.map((column, index) => ({ ...column, index }))} rowKey={column => column.index}
         columns={[
           { key: 'name', title: 'سرستون فایل', wrap: true, render: col => <bdi>{col.name || `ستون ${col.index + 1}`}</bdi> },
-          { key: 'samples', title: 'نمونهٔ داده', wrap: true, render: col => <bdi>{col.samples.join('، ') || '—'}</bdi> },
+          { key: 'samples', title: 'نمونه‌ی داده', wrap: true, render: col => <bdi>{col.samples.join('، ') || '—'}</bdi> },
           { key: 'target', title: 'فیلد یا ویژگی محصول', width: '45%', render: col => {
             const target = inspection.targets.find(item => item.code === mapping[col.index]);
             return <>
@@ -212,7 +212,7 @@ export default function ProductImport() {
 
     {progress && <p role="status">{progress}</p>}
     <FormError>{error}</FormError>
-    {report && <Fieldset legend={report.committed ? 'نتیجهٔ ثبت' : 'نتیجهٔ پیش‌نمایش'} disabled={!!busy}>
+    {report && <Fieldset legend={report.committed ? 'نتیجه‌ی ثبت' : 'نتیجه‌ی پیش‌نمایش'} disabled={!!busy}>
       <p role="status">{report.committed
         ? `${report.rowCount.toLocaleString('fa-IR')} ردیف پردازش شد.`
         : `${report.rowCount.toLocaleString('fa-IR')} ردیف معتبر، ${report.errorCount.toLocaleString('fa-IR')} خطا. هنوز چیزی ثبت نشده است.`}</p>

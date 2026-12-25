@@ -146,7 +146,7 @@ function Overview({ data, controls }: { data: Snapshot; controls: Controls }) {
               <i style={{ width: data.pct + '%' }} />
             </div>
             {data.pct < 100 ? (
-              <Link href={accountPath('profile')}>مشاهدهٔ اطلاعات حساب ←</Link>
+              <Link href={accountPath('profile')}>مشاهده‌ی اطلاعات حساب ←</Link>
             ) : (
               <span className="cpa-help">اطلاعات حساب شما کامل است.</span>
             )}

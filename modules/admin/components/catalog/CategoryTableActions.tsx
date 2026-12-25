@@ -48,7 +48,7 @@ export default function CategoryTableActions({
   return (
     <div className={css.treeToolbar}>
       <div className={css.treeToolbarActions}>
-        <Button size="sm" onClick={selectAllPage}>انتخاب همهٔ این صفحه</Button>
+        <Button size="sm" onClick={selectAllPage}>انتخاب همه‌ی این صفحه</Button>
         <Button size="sm" onClick={clearSelection} disabled={ids.length === 0}>لغو انتخاب</Button>
         <CategoryExcel selectedIds={ids} />
         {ids.length > 0 && <span className={css.treeCount}>{ids.length.toLocaleString('fa-IR')} انتخاب شد</span>}

@@ -30,7 +30,7 @@ export function AccountSidebar({ data, logout }: { data: AccountSidebarData; log
         <Link
           className="edit"
           href={accountPath('profile')}
-          aria-label="مشاهدهٔ اطلاعات حساب"
+          aria-label="مشاهده‌ی اطلاعات حساب"
           title="اطلاعات حساب"
         >
           <Icon name="idcard" />

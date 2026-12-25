@@ -41,7 +41,7 @@ export default async function VehiclesPage({ searchParams }: { searchParams: Pro
           total={total}
           params={query}
           search="برند، مدل یا مشخصات نسخه"
-          filters={{ status: { label: 'همهٔ وضعیت‌ها', options: statuses } }}
+          filters={{ status: { label: 'همه‌ی وضعیت‌ها', options: statuses } }}
           rowKey={(v) => v.id}
           empty="نسخه خودرویی ثبت نشده است."
           columns={[

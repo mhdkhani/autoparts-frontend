@@ -8,7 +8,7 @@ const labels = {
   primary: 'شماره اصلی ثبت‌شده',
   equivalent: 'معادل',
   reference: 'مرجع قبلی',
-  supersession: 'رابطهٔ جانشینی قبلی',
+  supersession: 'رابطه‌ی جانشینی قبلی',
 };
 
 export default function ProductNumbers({ history, current, pending, onChange }: {
@@ -30,7 +30,7 @@ export default function ProductNumbers({ history, current, pending, onChange }: 
     setDraft('');
   }
   return <>
-    <Field label="شماره فنی معادل" htmlFor="equivalent-number" hint="شماره‌های افزوده‌شده با ذخیرهٔ محصول ثبت می‌شوند.">
+    <Field label="شماره فنی معادل" htmlFor="equivalent-number" hint="شماره‌های افزوده‌شده با ذخیره‌ی محصول ثبت می‌شوند.">
       <Input id="equivalent-number" ltr maxLength={160} value={draft} onChange={e => setDraft(e.target.value)}
         onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} />
     </Field>

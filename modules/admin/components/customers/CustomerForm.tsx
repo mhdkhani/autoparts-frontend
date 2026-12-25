@@ -50,7 +50,7 @@ function OperationsForm({ customer }: { customer: CustomerDetail }) {
     <Field label="یادداشت داخلی ادمین" htmlFor="adminNote">
       <Textarea id="adminNote" name="adminNote" defaultValue={customer.adminNote ?? ''} />
     </Field>
-    <FormActions><Button type="submit" variant="primary" loading={form.busy === 'save'}>ذخیرهٔ تغییرات</Button></FormActions>
+    <FormActions><Button type="submit" variant="primary" loading={form.busy === 'save'}>ذخیره‌ی تغییرات</Button></FormActions>
   </Form>;
 }
 
@@ -136,7 +136,7 @@ function ProfileForm({ customer }: { customer: CustomerDetail }) {
         </Field>
       </div>
       <FormActions>
-        <Button type="submit" variant="primary" loading={form.busy === 'save'} disabled={form.busy !== ''}>ذخیرهٔ تغییرات</Button>
+        <Button type="submit" variant="primary" loading={form.busy === 'save'} disabled={form.busy !== ''}>ذخیره‌ی تغییرات</Button>
         <Button href={CUSTOMERS_HREF}>انصراف</Button>
       </FormActions>
     </Form>

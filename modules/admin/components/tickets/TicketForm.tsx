@@ -57,7 +57,7 @@ export default function TicketForm({ options, ticket, requestId }: TicketFormPro
       if (!Object.keys(update).length) { setError('یک پیام بنویسید یا مشخصات تیکت را تغییر دهید.'); return; }
     } else {
       if (!customerId) { setError('یک مشتری از فهرست انتخاب کنید.'); return; }
-      if (Number.isNaN(orderId)) { setError('شناسهٔ سفارش باید یک عدد صحیح مثبت باشد.'); return; }
+      if (Number.isNaN(orderId)) { setError('شناسه‌ی سفارش باید یک عدد صحیح مثبت باشد.'); return; }
       if (!subject || !body) { setError('موضوع و متن تیکت را وارد کنید.'); return; }
     }
 
@@ -87,7 +87,7 @@ export default function TicketForm({ options, ticket, requestId }: TicketFormPro
   }
 
   return <Form onSubmit={submit}>
-    {ticket && <h2 className={css.formTitle}>{closed ? 'ادامهٔ پیگیری' : 'پاسخ و پیگیری'}</h2>}
+    {ticket && <h2 className={css.formTitle}>{closed ? 'ادامه‌ی پیگیری' : 'پاسخ و پیگیری'}</h2>}
     <FormError>{error}</FormError>
     {!ticket && <div className={css.fields}>
       <Field label="مشتری" htmlFor="customer_id" required>
@@ -99,7 +99,7 @@ export default function TicketForm({ options, ticket, requestId }: TicketFormPro
           })}
         </Select>
       </Field>
-      <Field label="شناسهٔ سفارش (اختیاری)" htmlFor="order_id">
+      <Field label="شناسه‌ی سفارش (اختیاری)" htmlFor="order_id">
         <Input disabled={disabled} id="order_id" name="order_id" inputMode="numeric" ltr />
       </Field>
     </div>}

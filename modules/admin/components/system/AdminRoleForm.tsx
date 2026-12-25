@@ -71,7 +71,7 @@ export default function AdminRoleForm({ permissions, role }: Props) {
 
       <Checkbox
         label={<strong>همه‌ی دسترسی‌ها</strong>}
-        hint="به همه‌ی بخش‌های پنل دسترسی دارد، از جمله بخش‌هایی که بعداً اضافه می‌شوند."
+        hint="به همه‌ی بخش‌های پنل دسترسی دارد، از جمله بخش‌هایی که بعدا اضافه می‌شوند."
         checked={all}
         onChange={(e) => setAll(e.target.checked)}
       />

@@ -82,13 +82,13 @@ export default function ProductForm({ choices, eav, product, inventory }: {
     </Field>
     <FormError>{galleryError}</FormError>
     {!!pendingImages.length && <div>
-      <p>{product || createdId ? 'در انتظار آپلود' : 'همراه با ذخیرهٔ محصول آپلود می‌شوند'}</p>
+      <p>{product || createdId ? 'در انتظار آپلود' : 'همراه با ذخیره‌ی محصول آپلود می‌شوند'}</p>
       <ul>{pendingImages.map((file, i) => <li key={i}>{file.name}</li>)}</ul>
       {(product || createdId) && <Button type="button" disabled={uploading}
         onClick={() => sendImages(product?.id ?? createdId!, pendingImages)}>تلاش دوباره</Button>}
       <Button type="button" disabled={uploading} onClick={() => { setPendingImages([]); setGalleryError(''); }}>لغو انتخاب</Button>
     </div>}
-    {uploading && <p role="status">در حال ذخیرهٔ تصاویر…</p>}
+    {uploading && <p role="status">در حال ذخیره‌ی تصاویر…</p>}
     {gallery.map((path, i) => <div key={path} style={{ display: 'inline-flex', flexDirection: 'column', marginInlineEnd: 8 }}>
       <a href={path} target="_blank" rel="noreferrer">
       <img src={path} alt={`تصویر ${i + 1} محصول`} width={128} height={128} style={{ objectFit: 'contain' }} />
@@ -119,7 +119,7 @@ export default function ProductForm({ choices, eav, product, inventory }: {
     </> },
     ...tabsOf(eav),
     { key: 'gallery', label: 'گالری تصاویر', fields: [], content: galleryFields },
-    { key: 'numbers', label: 'معادل‌ها و تاریخچهٔ شماره فنی', fields: [], content: <ProductNumbers history={product?.numberHistory ?? []} current={String(product?.values.product_part_number ?? '')} pending={equivalents} onChange={setEquivalents} /> },
+    { key: 'numbers', label: 'معادل‌ها و تاریخچه‌ی شماره فنی', fields: [], content: <ProductNumbers history={product?.numberHistory ?? []} current={String(product?.values.product_part_number ?? '')} pending={equivalents} onChange={setEquivalents} /> },
     { key: 'fitments', label: 'خودروهای سازگار', fields: [], content: <ProductFitments model={fitments} vehicles={choices.vehicles} /> },
   ];
   if (inventory) {

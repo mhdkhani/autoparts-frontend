@@ -984,7 +984,7 @@ export function mountAccount(customer, key, code, navigate, body, dlg, publish, 
     );
     const ds = h('textarea', {
       maxlength: '500',
-      placeholder: 'مثلاً: قطعه با سوکت خودروی من تفاوت دارد',
+      placeholder: 'مثلا: قطعه با سوکت خودروی من تفاوت دارد',
     });
     const ok = h('input', { type: 'checkbox', id: 'cpa-ret-ok', 'aria-describedby': 'cpa-ret-ok-e' }),
       okErr = h('span', { class: 'cpa-err', id: 'cpa-ret-ok-e' }),
@@ -1565,7 +1565,7 @@ export function mountAccount(customer, key, code, navigate, body, dlg, publish, 
     return shell('wishlist', [
       head(
         'علاقه‌مندی‌ها',
-        names.length ? fa(names.length) + ' قطعه ذخیره‌شده' : 'قطعه‌هایی که بعداً می‌خواهید بخرید',
+        names.length ? fa(names.length) + ' قطعه ذخیره‌شده' : 'قطعه‌هایی که بعدا می‌خواهید بخرید',
         avail.length > 1
           ? [
               btn(
@@ -1592,7 +1592,7 @@ export function mountAccount(customer, key, code, navigate, body, dlg, publish, 
           : empty(
               'heart',
               'فهرست علاقه‌مندی‌های شما خالی است',
-              'با زدن ♡ روی هر قطعه، آن را اینجا ذخیره کنید تا بعداً سریع پیدایش کنید.',
+              'با زدن ♡ روی هر قطعه، آن را اینجا ذخیره کنید تا بعدا سریع پیدایش کنید.',
               abtn('مشاهده قطعات', '', '#hero'),
             ),
       ),
@@ -1786,7 +1786,7 @@ export function mountAccount(customer, key, code, navigate, body, dlg, publish, 
         vEdit=null; requestDraft={}; rerender(); say('درخواست برای بررسی مدیر ثبت شد');
       } catch(error) { say(error.message); } finally {submit.disabled=false;}
     };
-    return box('درخواست ثبت نسخهٔ خودرو',form);
+    return box('درخواست ثبت نسخه‌ی خودرو',form);
   }
   function vehForm(v) {
     const u = me();
@@ -1813,7 +1813,7 @@ export function mountAccount(customer, key, code, navigate, body, dlg, publish, 
       'form',
       { id: 'cpa-veh-f', class: 'cpa-form', novalidate: '' },
       picker,
-      btn('درخواست نسخهٔ ناموجود','ghost',() => {
+      btn('درخواست نسخه‌ی ناموجود','ghost',() => {
         const selectedNames = Array.from(picker.querySelectorAll('select')).map(el=>el.value ? el.selectedOptions[0]?.text : '');
         requestDraft={make:selectedNames[0],model:selectedNames[1],details:selectedNames.slice(2,4).filter(Boolean).join(' · '),year:selected?.year};
         vEdit='request';rerender();
@@ -1855,7 +1855,7 @@ export function mountAccount(customer, key, code, navigate, body, dlg, publish, 
         if (v) {
           const r = await G.update(v.id, data, vv);
           if (!r.ok) {
-            say(r.dup ? 'این خودرو قبلاً در فهرست شما ثبت شده است.' : 'ذخیره انجام نشد.');
+            say(r.dup ? 'این خودرو قبلا در فهرست شما ثبت شده است.' : 'ذخیره انجام نشد.');
             return picker.querySelector('select')?.focus();
           }
 
@@ -1863,7 +1863,7 @@ export function mountAccount(customer, key, code, navigate, body, dlg, publish, 
         } else {
           const r = await G.add(data, vv);
 
-          say(r.dup ? 'این خودرو قبلاً ثبت شده بود و اکنون فعال است' : 'خودرو اضافه و فعال شد');
+          say(r.dup ? 'این خودرو قبلا ثبت شده بود و اکنون فعال است' : 'خودرو اضافه و فعال شد');
         }
         vEdit = null;
         rerender();

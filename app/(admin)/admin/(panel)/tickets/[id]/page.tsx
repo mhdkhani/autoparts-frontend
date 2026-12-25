@@ -32,7 +32,7 @@ export default async function TicketPage({ params, searchParams }: { params: Pro
         <Card title="گردش تیکت" actions={<StatusBadge tone={tones[ticket.status]}>{options.statuses[ticket.status]}</StatusBadge>}>
           <div className={css.summary}>
             <span>موضوع <strong>{ticket.subject}</strong></span>
-            <span>شناسهٔ سفارش <strong>{ticket.orderId?.toLocaleString('fa-IR', { useGrouping: false }) ?? 'بدون سفارش'}</strong></span>
+            <span>شناسه‌ی سفارش <strong>{ticket.orderId?.toLocaleString('fa-IR', { useGrouping: false }) ?? 'بدون سفارش'}</strong></span>
             <span>مسئول پیگیری <strong>{ticket.assigneeName ?? 'تعیین نشده'}</strong></span>
             <span>اولویت <StatusBadge tone={tones[ticket.priority]}>{options.priorities[ticket.priority]}</StatusBadge></span>
             <span>آخرین فعالیت <strong>{faDate(ticket.updatedAt)}</strong></span>

@@ -134,10 +134,10 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
           params={params}
           search="نام دسته یا کلید آدرس"
           filters={{
-            parent: { label: 'همهٔ دسته‌های مادر', options: [{ value: 'root', label: 'دسته‌های اصلی (بدون والد)' }, ...parents.map((p) => ({ value: String(p.id), label: p.name }))] },
-            depth: { label: 'همهٔ سطوح', options: levelValues.map((d) => ({ value: String(d), label: `سطح ${d + 1}` })) },
-            image: { label: 'همهٔ تصاویر', options: [{ value: 'has', label: 'دارای تصویر' }, { value: 'none', label: 'بدون تصویر' }] },
-            status: { label: 'همهٔ وضعیت‌ها', options: statuses },
+            parent: { label: 'همه‌ی دسته‌های مادر', options: [{ value: 'root', label: 'دسته‌های اصلی (بدون والد)' }, ...parents.map((p) => ({ value: String(p.id), label: p.name }))] },
+            depth: { label: 'همه‌ی سطوح', options: levelValues.map((d) => ({ value: String(d), label: `سطح ${d + 1}` })) },
+            image: { label: 'همه‌ی تصاویر', options: [{ value: 'has', label: 'دارای تصویر' }, { value: 'none', label: 'بدون تصویر' }] },
+            status: { label: 'همه‌ی وضعیت‌ها', options: statuses },
             updatedFrom: { label: 'از تاریخ ویرایش', render: ({ name, params }) => <PersianDatePicker name={name} defaultValue={tableFilterValue(params, name)} label="از تاریخ ویرایش" /> },
             updatedTo: { label: 'تا تاریخ ویرایش', render: ({ name, params }) => <PersianDatePicker name={name} defaultValue={tableFilterValue(params, name)} label="تا تاریخ ویرایش" /> },
           }}
@@ -168,7 +168,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
           </Button>
         }
       />
-      <div className={css.viewTabs} role="tablist" aria-label="نحوهٔ نمایش دسته‌ها">
+      <div className={css.viewTabs} role="tablist" aria-label="نحوه‌ی نمایش دسته‌ها">
         <Link
           href={queryHref(params, { view: undefined, open: undefined })}
           className={cx(css.viewTab, view === 'table' && css.viewTabActive)}

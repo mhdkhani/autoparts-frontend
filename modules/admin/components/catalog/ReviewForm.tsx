@@ -34,7 +34,7 @@ export default function ReviewForm({ review }: { review: ProductReview }) {
       </Select>
     </Field>
     <FormActions>
-      <Button type="submit" variant="primary" loading={!!form.busy} disabled={!!form.busy}>ذخیرهٔ تغییرات</Button>
+      <Button type="submit" variant="primary" loading={!!form.busy} disabled={!!form.busy}>ذخیره‌ی تغییرات</Button>
       <Button href={REVIEWS_HREF}>انصراف</Button>
     </FormActions>
   </Form>;

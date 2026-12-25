@@ -44,7 +44,7 @@ export type Vehicle = {
 };
 export const vehicleStates: Record<string, string> = { draft: 'پیش‌نویس', reviewed: 'بازبینی‌شده', published: 'منتشرشده' };
 export const fitmentStates: Record<string, string> = {
-  verified: 'سازگارِ تأییدشده',
+  verified: 'سازگار تأییدشده',
   conditional: 'مشروط',
   needs_review: 'نیازمند بررسی',
   incompatible: 'ناسازگار',

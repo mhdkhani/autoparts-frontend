@@ -59,7 +59,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
           total={total}
           params={params}
           search="نام، نام کاربری یا ایمیل"
-          filters={{ role: { label: 'همهٔ نقش‌ها', options: roles } }}
+          filters={{ role: { label: 'همه‌ی نقش‌ها', options: roles } }}
         />
       </Card>
     </>
