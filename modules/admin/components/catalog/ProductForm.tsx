@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { adminSend, adminUpload, useAdminForm } from '@admin/lib/client-api';
 import { categoryTree, type ProductFormDefinition, type ProductChoices, type SimpleProduct, type ProductInventory } from '@admin/lib/types';
 import { Button, Checkbox, Fieldset, Field, FieldTabs, Form, FormActions, FormError, Input, Select, useFieldTabs, type FieldTab } from '../ui';
+import ProductRelationsTab from './ProductRelationsTab';
 import { useConfirm } from '../ui/UiProvider';
 import ProductFitments, { useFitments } from './ProductFitments';
 import ProductNumbers from './ProductNumbers';
@@ -122,6 +123,9 @@ export default function ProductForm({ choices, eav, product, inventory }: {
     { key: 'numbers', label: 'معادل‌ها و تاریخچه‌ی شماره فنی', fields: [], content: <ProductNumbers history={product?.numberHistory ?? []} current={String(product?.values.product_part_number ?? '')} pending={equivalents} onChange={setEquivalents} /> },
     { key: 'fitments', label: 'خودروهای سازگار', fields: [], content: <ProductFitments model={fitments} vehicles={choices.vehicles} /> },
   ];
+  if (product) {
+    tabs.push({ key: 'relations', label: 'محصولات مرتبط و پیشنهادی', fields: [], content: <ProductRelationsTab productId={product.id} /> });
+  }
   if (inventory) {
     tabs.push({ key: STOCK_TAB, label: 'موجودی', fields: [], content: <>
       <InventoryFields inventory={inventory} model={stock} />
