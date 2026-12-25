@@ -36,6 +36,8 @@ export const SHIPPING_METHODS_HREF = '/admin/shipping/methods';
 export const CUSTOMERS_HREF = '/admin/customers';
 export const TICKETS_HREF = '/admin/tickets';
 export const PART_REQUESTS_HREF = '/admin/part-requests';
+export const DISCOUNTS_HREF = '/admin/marketing/discounts';
+export const DAILY_OFFERS_HREF = '/admin/marketing/daily-offers';
 
 export const LOCATION_SECTIONS = {
   regions: { href: '/admin/system/locations/regions', label: 'استان‌ها', singular: 'استان', acl: 'system.regions.view', editAcl: 'system.regions.edit' },
@@ -72,7 +74,11 @@ export const NAV = [
     label: 'مارکتینگ',
     icon: 'marketing',
     sections: [
-      { items: [{ href: REVIEWS_HREF, label: 'نظرات محصولات', acl: 'catalog.reviews' }] },
+      { items: [
+          { href: REVIEWS_HREF, label: 'نظرات محصولات', acl: 'catalog.reviews' },
+          { href: '/admin/marketing/discounts', label: 'قوانین کد تخفیف', acl: 'marketing.discounts' },
+          { href: '/admin/marketing/daily-offers', label: 'پیشنهادهای روزانه', acl: 'marketing.daily_offers' },
+        ] },
     ],
   },
   {

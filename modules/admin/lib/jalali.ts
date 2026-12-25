@@ -56,6 +56,14 @@ export function formatJalali(jy: number, jm: number, jd: number): string {
   return `${jy}/${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')}`;
 }
 
+export function isoToJalali(iso: string): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const j = toJalali(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
+  return formatJalali(j.jy, j.jm, j.jd);
+}
+
 export function parseJalali(str: string): { jy: number; jm: number; jd: number } | null {
   if (!str) return null;
   const parts = str.trim().replace(/-/g, '/').split('/').map(Number);
