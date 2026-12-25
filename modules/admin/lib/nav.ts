@@ -35,6 +35,7 @@ export const ORDERS_HREF = '/admin/orders';
 export const SHIPPING_METHODS_HREF = '/admin/shipping/methods';
 export const CUSTOMERS_HREF = '/admin/customers';
 export const TICKETS_HREF = '/admin/tickets';
+export const PART_REQUESTS_HREF = '/admin/part-requests';
 
 export const LOCATION_SECTIONS = {
   regions: { href: '/admin/system/locations/regions', label: 'استان‌ها', singular: 'استان', acl: 'system.regions.view', editAcl: 'system.regions.edit' },
@@ -85,6 +86,7 @@ export const NAV = [
           { href: CUSTOMERS_HREF, label: 'لیست مشتریان', acl: 'customers.manage' },
           { href: '/admin/garage', label: 'خودروهای مشتریان', acl: 'customers.garage' },
           { href: TICKETS_HREF, label: 'تیکت‌ها', acl: 'support.tickets' },
+          { href: PART_REQUESTS_HREF, label: 'درخواست‌های قطعه', acl: 'support.part_requests' },
         ],
       },
     ],

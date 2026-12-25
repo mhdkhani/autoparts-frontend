@@ -14,8 +14,8 @@ import { Button, Field, Form, FormActions, FormError, Input, Select, Tabs, Texta
 
 const passwordHint = 'رمز عبور باید ۸ تا ۱۲۸ کاراکتر باشد. حروف انگلیسی، ارقام 0 تا 9 و نمادهای !@#$% مجازند.';
 
-export default function CustomerForm({ customer, active, showOrders, showTickets, showGarage, children }: {
-  customer: CustomerDetail; active: string; showOrders: boolean; showTickets: boolean; showGarage: boolean; children: ReactNode;
+export default function CustomerForm({ customer, active, showOrders, showTickets, showGarage, showPartRequests, children }: {
+  customer: CustomerDetail; active: string; showOrders: boolean; showTickets: boolean; showGarage: boolean; showPartRequests: boolean; children: ReactNode;
 }) {
   const router = useRouter();
   return <Tabs active={active} onSelect={key => {
@@ -27,6 +27,7 @@ export default function CustomerForm({ customer, active, showOrders, showTickets
     ...(showGarage ? [{ key:'garage', label:'خودروها', content:active==='garage' && children }] : []),
     ...(showOrders ? [{ key: 'orders', label: 'سفارش‌ها', content: active === 'orders' && children }] : []),
     ...(showTickets ? [{ key: 'tickets', label: 'تیکت‌ها', content: active === 'tickets' && children }] : []),
+    ...(showPartRequests ? [{ key: 'part-requests', label: 'درخواست‌های قطعه', content: active === 'part-requests' && children }] : []),
   ]} />;
 }
 

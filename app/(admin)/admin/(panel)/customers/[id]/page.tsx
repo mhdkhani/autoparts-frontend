@@ -1,6 +1,7 @@
 import GarageTable from '@admin/components/customers/GarageTable';
 import OrdersTable from '@admin/components/OrdersTable';
 import TicketsTable from '@admin/components/TicketsTable';
+import PartRequestsTable from '@admin/components/part-requests/PartRequestsTable';
 import type { SearchParams } from '@admin/components/ui/DataTable';
 import Forbidden from '@admin/components/Forbidden';
 import CustomerForm from '@admin/components/customers/CustomerForm';
@@ -21,15 +22,18 @@ export default async function EditCustomerPage({ params, searchParams }: { param
   const showOrders = can(page.session, 'sales.orders.view');
   const showTickets = can(page.session, 'support.tickets');
   const showGarage = can(page.session, 'customers.garage');
+  const showPartRequests = can(page.session, 'support.part_requests');
   const active = query.tab === 'garage' && showGarage ? 'garage' : query.tab === 'orders' && showOrders ? 'orders'
     : query.tab === 'tickets' && showTickets ? 'tickets'
+    : query.tab === 'part-requests' && showPartRequests ? 'part-requests'
     : query.tab === 'addresses' || query.tab === 'operations' ? query.tab : 'profile';
   return <>
     <PageHeader title={'ویرایش مشتری شماره‌ی ' + id.toLocaleString('fa-IR')} {...page.detailHeader} />
-    <CustomerForm key={customer.id} customer={customer} active={active} showGarage={showGarage} showOrders={showOrders} showTickets={showTickets}>
+    <CustomerForm key={customer.id} customer={customer} active={active} showGarage={showGarage} showOrders={showOrders} showTickets={showTickets} showPartRequests={showPartRequests}>
       {active === 'garage' && <GarageTable owner={id} params={query} canCreateCatalog={can(page.session,'catalog.vehicles')}/>}
       {active === 'orders' && <OrdersTable params={query} customerId={id} />}
       {active === 'tickets' && <TicketsTable params={query} customerId={id} />}
+      {active === 'part-requests' && <PartRequestsTable params={query} customerId={id} />}
     </CustomerForm>
   </>;
 }

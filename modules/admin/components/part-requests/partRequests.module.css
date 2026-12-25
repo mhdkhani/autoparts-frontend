@@ -1,0 +1,3 @@
+.requestText { display: grid; gap: .35rem; padding-block-start: 1rem; border-top: 1px solid var(--c-border); margin-block-start: 1rem; }
+.requestText + .requestText { margin-block-start: .75rem; }
+.requestLabel { font-size: .82rem; color: var(--c-muted); }
