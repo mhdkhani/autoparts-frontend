@@ -67,6 +67,7 @@ export default function AttributeForm({
   const [helpText, setHelpText] = useState(attribute?.helpText ?? '');
   const [min, setMin] = useState(numText(attribute?.validation.min));
   const [max, setMax] = useState(numText(attribute?.validation.max));
+  const [richText, setRichText] = useState(attribute?.isWysiwyg ?? true);
   const [maxLength, setMaxLength] = useState(numText(attribute?.validation.maxLength));
   const [flags, setFlags] = useState<Record<Flag, boolean>>({
     isFilterable: attribute?.isFilterable ?? false,
@@ -117,7 +118,7 @@ export default function AttributeForm({
     }
 
     const body = {
-      ...(!editing && { code: code.trim(), dataType }),
+      ...(!editing && { code: code.trim(), dataType, isWysiwyg: dataType === 'textarea' && richText }),
       labelFa,
       labelEn,
       unit: numeric ? unit : '',
@@ -256,6 +257,9 @@ export default function AttributeForm({
           <Hint>کد هر گزینه (مثل front) برای ایمپورت و جستجو است و بعد از ذخیره قابل تغییر نیست.</Hint>
         </Fieldset>
       )}
+
+      {dataType === 'textarea' && <Checkbox label="ویرایشگر متن قالب‌دار" checked={richText}
+        disabled={editing} onChange={event => setRichText(event.target.checked)} />}
 
       <Field label="راهنما" htmlFor="helpText" hint="زیر این فیلد در فرم محصول نمایش داده می‌شود.">
         <Textarea id="helpText" maxLength={300} value={helpText} onChange={(e) => setHelpText(e.target.value)} />

@@ -109,9 +109,10 @@ export default function ProductForm({ choices, eav, product, inventory, detailHe
   const [selectedBrand, setSelectedBrand] = useState(product?.brandId ?? 0);
   const [selectedCategories, setSelectedCategories] = useState<Set<number>>(() => new Set(product?.categoryIds ?? []));
   const stock = useInventoryAdjustments(inventory);
+  const attributeTabs = tabsOf(eav);
+  const titleFields = attributeTabs.flatMap(t => t.fields.filter(f => f.key === 'product_title'));
   const tabs: FieldTab[] = [
-    { key: BASIC_TAB, label: 'اطلاعات پایه', fields: [], content: <>
-        <p>مجموعه ویژگی · {choices.sets.find(s => s.id === eav.setId)?.name}</p>
+    { key: BASIC_TAB, label: 'اطلاعات پایه', fields: titleFields, content: <>
         <Field label="شناسه فروش (SKU)" htmlFor="sku" required><Input ltr id="sku" name="sku" maxLength={80} defaultValue={product?.sku} /></Field>
         <Field label="برند قطعه" htmlFor="brand" required><Select id="brand" name="brand" value={selectedBrand || ''} onChange={e=>setSelectedBrand(Number(e.target.value))}>
           <option value="">— انتخاب کنید —</option>{choices.brands.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
@@ -122,8 +123,10 @@ export default function ProductForm({ choices, eav, product, inventory, detailHe
         <Field label="کشور تولید" htmlFor="country" required={eav.countryRequired}><Select id="country" name="country" defaultValue={product?.countryCode ?? ''}>
           <option value="">— نامعلوم —</option>{choices.countries.map(c => <option key={c.code} value={c.code}>{c.name}</option>)}
         </Select></Field>
+        <p>مجموعه ویژگی · {choices.sets.find(s => s.id === eav.setId)?.name}</p>
     </> },
-    ...tabsOf(eav),
+    ...attributeTabs.map(t => ({ ...t, fields: t.fields.filter(f => f.key !== 'product_title') }))
+      .filter(t => t.fields.length > 0),
     { key: 'gallery', label: 'گالری تصاویر', fields: [], content: galleryFields },
     { key: 'numbers', label: 'معادل‌ها و تاریخچه‌ی شماره فنی', fields: [], content: <ProductNumbers history={product?.numberHistory ?? []} current={String(product?.values.product_part_number ?? '')} pending={equivalents} onChange={setEquivalents} /> },
     { key: 'fitments', label: 'خودروهای سازگار', fields: [], content: <ProductFitments model={fitments} vehicles={choices.vehicles} /> },
@@ -221,7 +224,8 @@ export default function ProductForm({ choices, eav, product, inventory, detailHe
     {galleryFields}
     <Button href={`${LIST}/${createdId}`}>ویرایش محصول</Button>
   </section>;
-  const titleText = baseTitle ?? (product ? `ویرایش محصول · ${product.sku}` : 'افزودن محصول ساده');
+  const heading = product ? 'ویرایش محصول' : baseTitle ?? 'افزودن محصول ساده';
+  const titleText = [heading, values.product_title?.trim()].filter(Boolean).join(' · ');
   return (
     <>
       {detailHeader && (

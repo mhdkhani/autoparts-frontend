@@ -14,5 +14,5 @@ export default async function EditProduct({ params, searchParams }: { params: Pr
     adminGet<ProductChoices>('/catalog/products/choices'),
     can(page.session, 'catalog.inventory') ? adminGet<ProductInventory>(`/catalog/inventory/${id}`) : undefined,
   ]);
-  return <ProductForm product={product} choices={choices} inventory={inventory} eav={form} detailHeader={page.detailHeader} title={`ویرایش محصول · ${product.sku}`} />;
+  return <ProductForm product={product} choices={choices} inventory={inventory} eav={form} detailHeader={page.detailHeader} />;
 }

@@ -6,9 +6,9 @@ import type { FieldSpec, FieldTab } from '../ui';
  * they are typed left-to-right; an optional select gets an empty first choice.
  */
 function fieldOf(f: EavField): FieldSpec {
-  if (f.isWysiwyg) return { type: 'editor' };
   switch (f.dataType) {
     case 'textarea':
+      if (f.isWysiwyg) return { type: 'editor' };
       return { type: 'textarea', maxLength: f.validation.maxLength };
     case 'text':
     case 'image':

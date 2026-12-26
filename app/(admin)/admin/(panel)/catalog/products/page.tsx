@@ -24,12 +24,12 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
           state={state}
           total={total}
           params={params}
-          search="نام محصول"
+          search="عنوان محصول"
           filters={{ sku: { label: 'شناسه فروش (SKU)' }, partNumber: { label: 'شماره فنی' } }}
           empty="محصولی ثبت نشده است."
           columns={[
-            { key: 'sku', title: 'شناسه فروش', ltr: true, link: product => LIST + '/' + product.id },
             { key: 'title', title: 'عنوان محصول' },
+            { key: 'sku', title: 'شناسه فروش', ltr: true, link: product => LIST + '/' + product.id },
             { key: 'brand', title: 'برند' },
             { key: 'set', title: 'مجموعه ویژگی' },
           ]}
