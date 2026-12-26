@@ -1,8 +1,8 @@
 'use client';
 
-import Link from 'next/link';
+import { PRICING_REQUESTS_HREF } from '@admin/lib/nav';
 import { useState, type FormEvent } from 'react';
-import { adminSend } from '@admin/lib/client-api';
+import { useAdminForm } from '@admin/lib/client-api';
 import { Button, Card, Field, Form, FormError, Input, Checkbox } from '@admin/components/ui';
 import { PersianDatePicker } from '@admin/components/ui';
 import type { Category } from '@admin/lib/types';
@@ -10,27 +10,23 @@ import BrandMultiSelect, { type BrandOption } from './BrandMultiSelect';
 import CategorySelectTree from '@admin/components/marketing/CategorySelectTree';
 
 export default function PricingForm({
-  brands, categories, backHref,
+  brands, categories,
 }: {
   brands: BrandOption[];
   categories: Category[];
-  backHref?: string;
 }) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { busy, error, setError, send } = useAdminForm(PRICING_REQUESTS_HREF);
   const [brandIds, setBrandIds] = useState<Set<number>>(new Set());
   const [categoryIds, setCategoryIds] = useState<Set<number>>(new Set());
   const [percent, setPercent] = useState('');
   const [reason, setReason] = useState('');
   const [applySpecial, setApplySpecial] = useState(false);
   const [specialPercent, setSpecialPercent] = useState('');
-  const [result, setResult] = useState<string | null>(null);
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    setResult(null);
-    setError(null);
+    setError('');
     if (brandIds.size === 0 && categoryIds.size === 0) {
       return setError('حداقل یک برند یا دسته‌بندی انتخاب کنید.');
     }
@@ -47,7 +43,7 @@ export default function PricingForm({
     let sp: number | undefined;
     if (applySpecial) {
       const v = Number(specialPercent);
-      if (!Number.isFinite(v)) {
+      if (!specialPercent.trim() || !Number.isFinite(v)) {
         return setError('درصد قیمت ویژه نامعتبر است.');
       }
       if (v < -100 || v > 1000) {
@@ -55,8 +51,7 @@ export default function PricingForm({
       }
       sp = v;
     }
-    setBusy(true);
-    const res = await adminSend<{ updated: number }>('POST', '/pricing/bulk', {
+    await send('POST', '/pricing/bulk', {
       brandIds: [...brandIds],
       categoryIds: [...categoryIds],
       percent: p,
@@ -64,10 +59,7 @@ export default function PricingForm({
       specialPercent: sp,
       startDate: applySpecial ? String(data.get('startDate') ?? '').trim() || undefined : undefined,
       endDate: applySpecial ? String(data.get('endDate') ?? '').trim() || undefined : undefined,
-    });
-    setBusy(false);
-    if (!res.ok) { setError(res.error); return; }
-    setResult(`تعداد ${res.data.updated} محصول به‌روزرسانی شد.`);
+    }, 'درخواست قیمت‌گذاری در صف ثبت شد.');
   }
 
   return (
@@ -101,10 +93,8 @@ export default function PricingForm({
           <Input id="reason" value={reason} onChange={e => setReason(e.target.value)} required maxLength={255} />
         </Field>
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-          <Button type="submit" variant="primary" loading={busy} disabled={busy}>اعمال تغییرات</Button>
-          {backHref && <Link href={backHref}><Button>بازگشت</Button></Link>}
+          <Button type="submit" variant="primary" loading={!!busy} disabled={!!busy}>ثبت درخواست</Button>
         </div>
-        {result && <p style={{ color: 'green', margin: 0 }}>{result}</p>}
       </Form>
     </Card>
   );
