@@ -12,9 +12,8 @@ function fieldOf(f: EavField): FieldSpec {
       return { type: 'textarea', maxLength: f.validation.maxLength };
     case 'text':
     case 'image':
-      return { type: f.dataType, maxLength: f.validation.maxLength, ltr: f.code === 'product_part_number' || f.code === 'name_en' || Boolean(f.validation.pattern) };
+      return { type: f.dataType, maxLength: f.validation.maxLength, ltr: Boolean(f.validation.pattern) };
     case 'boolean':
-      if (f.code === 'is_active' && f.isRequired) return { type: 'boolean' };
       return { type: 'select', placeholder: '— انتخاب نشده —', options: [{ value: '1', label: 'بله' }, { value: '0', label: 'خیر' }] };
     case 'int':
     case 'decimal':
@@ -34,22 +33,14 @@ function fieldOf(f: EavField): FieldSpec {
 
 /** The attribute set as form tabs: each group a tab, each attribute a field keyed by its code. */
 export const tabsOf = (eav: EavForm): FieldTab[] =>
-  eav.groups.map((g) => {
-    const dateCodes = new Set(['special_price_from', 'special_price_to']);
-    const dateFields = g.fields.filter((f) => dateCodes.has(f.code));
-    const rest = g.fields.filter((f) => !dateCodes.has(f.code));
-    const ordered: EavField[] = [];
-    for (const f of rest) {
-      ordered.push(f);
-      if (f.code === 'special_price') ordered.push(...dateFields);
-    }
-    if (!rest.some((f) => f.code === 'special_price')) ordered.push(...dateFields);
-    return {
-      key: String(g.id),
-      label: g.name,
-      fields: ordered.map((f) => ({ key: f.code, label: f.unit ? `${f.labelFa} (${f.unit})` : f.labelFa, field: fieldOf(f), required: f.isRequired, hint: f.helpText ?? undefined })),
-    };
-  });
+  eav.groups.map(g => ({
+    key: String(g.id),
+    label: g.name,
+    fields: g.fields.map(f => ({
+      key: f.code, label: f.unit ? `${f.labelFa} (${f.unit})` : f.labelFa,
+      field: fieldOf(f), required: f.isRequired, hint: f.helpText ?? undefined,
+    })),
+  }));
 
 /** A value as the form edits it (a string): booleans '1' / '0', a select its option code, no value ''. */
 export function formValue(f: EavField, v: EavValues[string] | undefined): string {

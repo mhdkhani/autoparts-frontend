@@ -184,39 +184,23 @@ function formatPrice(raw: string): string {
   return parts.length > 1 ? `${intPart}.${decPart}` : intPart;
 }
 
-function sanitizeDecimal(raw: string): string {
-  const v = normalizeDigits(raw).replace(/,/g, '');
-  let out = '';
-  let dotSeen = false;
-  for (const ch of v) {
-    if (ch >= '0' && ch <= '9') out += ch;
-    else if (ch === '.' && !dotSeen) { out += ch; dotSeen = true; }
-  }
-  return out;
-}
-
-function DecimalInput({ id, value, onChange, formatted }: { id: string; value: string; onChange: (v: string) => void; formatted?: boolean }) {
-  const [display, setDisplay] = useState<string>(formatted ? formatPrice(value) : sanitizeDecimal(value));
-  useEffect(() => { setDisplay(formatted ? formatPrice(value) : sanitizeDecimal(value)); }, [value, formatted]);
-  return (
-    <Input id={id} ltr inputMode="decimal" value={display} onChange={(e) => {
-      const raw = sanitizeDecimal(e.target.value);
-      setDisplay(formatted ? formatPrice(raw) : raw);
-      onChange(raw);
-    }} />
-  );
+function DecimalInput({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) {
+  return <Input id={id} ltr inputMode="decimal" value={formatPrice(value)} onChange={e => {
+    const raw = normalizeDigits(e.target.value).replace(/[,٬]/g, '').replace(/٫/g, '.');
+    if (/^-?\d*(?:\.\d*)?$/.test(raw)) onChange(raw);
+  }} />;
 }
 
 export function FieldControl({
   id,
-  code,
+  label,
   field,
   value,
   onChange,
   uploadImage,
 }: {
   id: string;
-  code?: string;
+  label?: string;
   field: FieldSpec;
   value: string;
   onChange: (value: string) => void;
@@ -226,12 +210,9 @@ export function FieldControl({
     case 'int':
       return <Input id={id} ltr type="number" min={field.min} max={field.max} value={value} onChange={e => onChange(e.target.value)} />;
     case 'decimal':
-      return <DecimalInput id={id} value={value} onChange={onChange} formatted={code === 'price' || code === 'special_price'} />;
+      return <DecimalInput id={id} value={value} onChange={onChange} />;
     case 'date':
-      if (code === 'special_price_from' || code === 'special_price_to') {
-        return <PersianDatePicker name={id} value={value} onChange={onChange} label={code} />;
-      }
-      return <Input id={id} ltr type="date" min={field.min} max={field.max} value={value} onChange={e => onChange(e.target.value)} />;
+      return <PersianDatePicker id={id} name={id} value={value} onChange={onChange} label={label} />;
     case 'multiselect':
       return <Select id={id} multiple value={value ? value.split('\n') : []}
         onChange={e => onChange(Array.from(e.target.selectedOptions, o => o.value).join('\n'))}>
@@ -510,6 +491,13 @@ export function useFieldTabs(tabs: FieldTab[], setError: (message: string) => vo
   const [active, setActive] = useState(tabs[0]?.key ?? '');
   function checkRequired(values: Record<string, string>): boolean {
     for (const tab of tabs) {
+      const invalid = tab.fields.find(f => f.field.type === 'date' &&
+        (document.getElementById(`field-${f.key}`) as HTMLInputElement | null)?.validity.customError);
+      if (invalid) {
+        setActive(tab.key);
+        setError(`برای «${invalid.label}» تاریخ شمسی معتبر وارد کنید.`);
+        return false;
+      }
       const missing = tab.fields.find((f) => f.required && isBlank(f.field, values[f.key] ?? ''));
       if (missing) {
         setActive(tab.key);
@@ -552,7 +540,7 @@ export function FieldTabs({
           <Field key={f.key} label={f.label} htmlFor={`field-${f.key}`} required={f.required} hint={f.hint}>
             <FieldControl
               id={`field-${f.key}`}
-              code={f.key}
+              label={f.label}
               field={f.field}
               value={values[f.key] ?? ''}
               onChange={(v) => onChange(f.key, v)}

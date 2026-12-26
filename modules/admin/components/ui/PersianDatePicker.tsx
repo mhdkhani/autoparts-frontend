@@ -14,6 +14,7 @@ import {
 import css from './PersianDatePicker.module.css';
 
 export type PersianDatePickerProps = {
+  id?: string;
   name: string;
   /** Uncontrolled: Jalali text shown in the input and submitted with the form. */
   defaultValue?: string;
@@ -30,14 +31,20 @@ function jalaliToIso(jalali: string): string {
   return `${g.gy}-${String(g.gm).padStart(2, '0')}-${String(g.gd).padStart(2, '0')}`;
 }
 
-export function PersianDatePicker({ name, defaultValue, value, onChange, label }: PersianDatePickerProps) {
+export function PersianDatePicker({ id, name, defaultValue, value, onChange, label }: PersianDatePickerProps) {
   const controlled = value !== undefined || onChange !== undefined;
   const [inner, setInner] = useState<string>(() => (controlled ? isoToJalali(value ?? '') : (defaultValue ?? '')));
   const [open, setOpen] = useState(false);
+  const lastChange = useRef<string | undefined>(undefined);
+  const inputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (controlled) setInner(isoToJalali(value ?? ''));
+    if (controlled && value !== lastChange.current) {
+      setInner(isoToJalali(value ?? ''));
+      inputRef.current?.setCustomValidity('');
+      lastChange.current = value;
+    }
   }, [value, controlled]);
 
   const initial = parseJalali(inner) ?? todayJalali();
@@ -69,11 +76,18 @@ export function PersianDatePicker({ name, defaultValue, value, onChange, label }
     setViewYear(y);
   }
 
+  function emit(iso: string) {
+    lastChange.current = iso;
+    onChange?.(iso);
+  }
+
   function selectDay(d: number) {
+    if (viewYear < 1000 || viewYear > 9377) return;
     const j = formatJalali(viewYear, viewMonth, d);
+    inputRef.current?.setCustomValidity('');
     setInner(j);
     setOpen(false);
-    if (controlled) onChange?.(jalaliToIso(j));
+    if (controlled) emit(jalaliToIso(j));
   }
 
   function handleInput(e: React.ChangeEvent<HTMLInputElement>) {
@@ -81,10 +95,11 @@ export function PersianDatePicker({ name, defaultValue, value, onChange, label }
     setInner(v);
     if (controlled) {
       const trimmed = v.trim();
-      if (!trimmed) onChange?.('');
+      e.target.setCustomValidity(trimmed && !parseJalali(trimmed) ? 'تاریخ شمسی معتبر وارد کنید.' : '');
+      if (!trimmed) emit('');
       else {
         const iso = jalaliToIso(trimmed);
-        if (iso) onChange?.(iso);
+        if (iso) emit(iso);
       }
     }
   }
@@ -93,6 +108,8 @@ export function PersianDatePicker({ name, defaultValue, value, onChange, label }
     <div ref={containerRef} className={css.wrap}>
       <input
         type="text"
+        id={id}
+        ref={inputRef}
         name={name}
         value={inner}
         onChange={handleInput}
@@ -103,7 +120,14 @@ export function PersianDatePicker({ name, defaultValue, value, onChange, label }
       />
       <button
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          if (!open) {
+            const selected = parseJalali(inner) ?? todayJalali();
+            setViewYear(selected.jy);
+            setViewMonth(selected.jm);
+          }
+          setOpen(!open);
+        }}
         className={css.toggle}
         aria-label={label ?? 'انتخاب تاریخ'}
         aria-expanded={open}
@@ -130,7 +154,10 @@ export function PersianDatePicker({ name, defaultValue, value, onChange, label }
             <input
               type="number"
               value={viewYear}
-              onChange={(e) => setViewYear(Number(e.target.value))}
+              onChange={(e) => {
+                const year = Number(e.target.value);
+                if (Number.isInteger(year) && year >= 0 && year <= 9377) setViewYear(year);
+              }}
               className={css.yearInput}
               aria-label="سال"
             />
