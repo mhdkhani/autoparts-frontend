@@ -32,7 +32,7 @@ export default async function Requests({ searchParams }: { searchParams: Promise
         { key:'specialPercent', title:'قیمت ویژه', render:r=>r.specialPercent === null ? 'غیرفعال' : number(r.specialPercent)+'٪' },
         { key:'dates', title:'بازه ی قیمت ویژه', render:r=>r.specialPercent === null ? '—' : date(r.startsAt)+' تا '+date(r.endsAt) },
         { key:'reason', title:'دلیل' }, { key:'status', title:'وضعیت', render:r=><BadgeStatus value={r.status}/> },
-        { key:'items', title:'عملیات', render:()=>'مشاهدهٔ اقلام', link:r=>PRICING_REQUESTS_HREF+'/'+r.id },
+        { key:'items', title:'عملیات', render:()=>'مشاهده اقلام', link:r=>PRICING_REQUESTS_HREF+'/'+r.id },
       ]} /></Card>
   </>;
 }
