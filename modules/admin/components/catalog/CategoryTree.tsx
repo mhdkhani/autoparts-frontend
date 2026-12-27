@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useState, type DragEvent, type ReactNode } from 'react';
 import { adminSend } from '@admin/lib/client-api';
 import type { Category } from '@admin/lib/types';
-import { Button, cx, StatusBadge, useToast } from '../ui';
+import { Button, cx, ImagePreview, StatusBadge, useToast } from '../ui';
 import CategoryBulkBar from './CategoryBulkBar';
 import CategoryExcel from './CategoryExcel';
 import ui from '../ui/ui.module.css';
@@ -283,10 +283,7 @@ export default function CategoryTree({
             >
               ⠿
             </span>
-            {item.image && (
-              // eslint-disable-next-line @next/next/no-img-element -- served by nginx from the media volume
-              <img src={item.image} alt="" className={css.thumb} />
-            )}
+            {item.image && <ImagePreview images={item.image} alt={`تصویر دسته ${item.name || item.id}`} />}
             <Link href={editHref(item.id)} prefetch={false} className={css.treeName}>
               {item.name || '—'}
             </Link>

@@ -9,6 +9,7 @@ import type {
 } from 'react';
 import { Button, cx } from './base';
 import { Input, Select, Textarea } from './inputs';
+import { ImagePreview } from './ImagePreview';
 import { PersianDatePicker } from './PersianDatePicker';
 import css from './ui.module.css';
 
@@ -244,7 +245,7 @@ export function FieldControl({
       );
     case 'image':
       if (!uploadImage) throw new Error(`FieldControl "${id}": an image field needs uploadImage`);
-      return <ImageControl id={id} value={value} onChange={onChange} uploadImage={uploadImage} />;
+      return <ImageControl id={id} label={label} value={value} onChange={onChange} uploadImage={uploadImage} />;
   }
 }
 
@@ -370,11 +371,13 @@ function TextEditor({ id, value, onChange }: { id: string; value: string; onChan
 /** Preview + upload + remove. The uploaded image's URL becomes the value; it is stored when the form is saved. */
 function ImageControl({
   id,
+  label,
   value,
   onChange,
   uploadImage,
 }: {
   id: string;
+  label?: string;
   value: string;
   onChange: (value: string) => void;
   uploadImage: UploadImage;
@@ -400,10 +403,7 @@ function ImageControl({
   return (
     <div>
       <div className={css.imageBox}>
-        <div className={css.imagePreview}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- served by nginx from the media volume */}
-          {value ? <img src={value} alt="" /> : 'بدون تصویر'}
-        </div>
+        <ImagePreview images={value} alt={label || 'تصویر'} variant="detail" />
         <input
           ref={input}
           id={id}
@@ -412,14 +412,16 @@ function ImageControl({
           hidden
           onChange={(e) => upload(e.target.files?.[0])}
         />
-        <Button onClick={() => input.current?.click()} loading={busy}>
-          {busy ? 'در حال آپلود…' : value ? 'تغییر تصویر' : 'انتخاب تصویر'}
-        </Button>
-        {value && (
-          <Button variant="danger" onClick={() => onChange('')} disabled={busy}>
-            حذف
+        <div className={css.imageActions}>
+          <Button onClick={() => input.current?.click()} loading={busy}>
+            {busy ? 'در حال آپلود…' : value ? 'تغییر تصویر' : 'انتخاب تصویر'}
           </Button>
-        )}
+          {value && (
+            <Button variant="danger" onClick={() => onChange('')} disabled={busy}>
+              حذف
+            </Button>
+          )}
+        </div>
       </div>
       {error && <span className={css.fieldError}>{error}</span>}
     </div>

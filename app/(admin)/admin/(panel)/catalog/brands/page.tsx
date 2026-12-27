@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import Forbidden from '@admin/components/Forbidden';
-import { Button, Card, DataTable, PageHeader, filterTableValue, readTableState, type Column, type SearchParams } from '@admin/components/ui';
+import { Button, Card, DataTable, ImagePreview, PageHeader, filterTableValue, readTableState, type Column, type SearchParams } from '@admin/components/ui';
 import ui from '@admin/components/ui/ui.module.css';
-import css from '@admin/components/catalog/catalog.module.css';
 import { adminList, adminGet } from '@admin/lib/api';
 import { adminPage } from '@admin/lib/auth';
 import { navLabel } from '@admin/lib/nav';
@@ -30,13 +29,7 @@ export default async function BrandsPage({ searchParams }: { searchParams: Promi
       key: 'logo',
       title: 'لوگو',
       width: 72,
-      render: (b) =>
-        b.logo ? (
-          // eslint-disable-next-line @next/next/no-img-element -- served by nginx from the media volume
-          <img src={b.logo} alt="" className={css.thumb} />
-        ) : (
-          none
-        ),
+      render: (b) => <ImagePreview images={b.logo} alt={`لوگوی ${b.nameFa}`} />,
     },
     { key: 'nameFa', title: 'نام', sortable: true, link: (b) => `${HREF}/${b.id}` },
     { key: 'nameEn', title: 'نام انگلیسی', sortable: true, ltr: true, render: (b) => b.nameEn ?? none },

@@ -28,6 +28,14 @@ async function proxy(req: NextRequest, { params }: Ctx): Promise<NextResponse> {
     forwardedFor: isLogin ? (req.headers.get('x-forwarded-for') ?? undefined) : undefined,
   });
 
+  if (path === 'media/thumbnail' && res.ok && res.headers.get('content-type') === 'image/webp') {
+    return new NextResponse(res.body, { headers: {
+      'Content-Type': 'image/webp',
+      'Cache-Control': res.headers.get('cache-control') ?? 'private, no-store',
+      'X-Content-Type-Options': 'nosniff',
+    } });
+  }
+
   const text = res.status === 204 ? '' : await res.text();
   let json: Record<string, unknown> | undefined;
   try {

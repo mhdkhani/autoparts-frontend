@@ -1,6 +1,6 @@
 import AttributeExcel from '@admin/components/catalog/AttributeExcel';
 import Forbidden from '@admin/components/Forbidden';
-import { Button, Card, DataTable, PageHeader, filterTableValue, readTableState, type SearchParams } from '@admin/components/ui';
+import { Button, Card, DataTable, ImagePreview, PageHeader, filterTableValue, readTableState, type SearchParams } from '@admin/components/ui';
 import { adminList } from '@admin/lib/api';
 import { adminPage } from '@admin/lib/auth';
 import { vehicleGroups, vehicleName, vehicleStates, type Vehicle } from '@admin/lib/vehicles';
@@ -45,6 +45,8 @@ export default async function VehiclesPage({ searchParams }: { searchParams: Pro
           rowKey={(v) => v.id}
           empty="نسخه خودرویی ثبت نشده است."
           columns={[
+            { key: 'image', title: 'تصویر', width: 72,
+              render: v => <ImagePreview images={v.imageUrl} alt={vehicleName(v)} /> },
             { key: 'name', title: 'نسخه فنی', link: (v) => href + '/' + v.id, render: vehicleName },
             { key: 'status', title: 'وضعیت', render: (v) => vehicleStates[v.status] },
           ]}

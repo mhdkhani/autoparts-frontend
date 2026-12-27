@@ -346,15 +346,6 @@
   color: var(--c-muted);
 }
 
-.thumb {
-  width: 40px;
-  height: 40px;
-  object-fit: contain;
-  border: 1px solid var(--c-border);
-  border-radius: var(--radius-sm);
-  background: var(--c-surface-2);
-}
-
 @media (max-width: 700px) {
   .twoCols {
     grid-template-columns: 1fr;

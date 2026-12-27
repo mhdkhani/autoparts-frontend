@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { faDate } from '@admin/lib/format';
 import { adminSend } from '@admin/lib/client-api';
-import { Button, Card, EmptyState, FormError, useConfirm, useToast } from '@admin/components/ui';
+import { Button, Card, EmptyState, FormError, ImagePreview, useConfirm, useToast } from '@admin/components/ui';
 import css from './gallery.module.css';
 
 type Use = { label: string; href: string };
@@ -78,10 +78,13 @@ export default function MediaGallery({ folder, page, listing, initial }: { folde
         <span aria-hidden="true">📁</span> {folder ? row.name : folderLabel(row.name)}</Link>;
       const image = /^(png|jpe?g|gif|webp|avif|bmp|ico|svg|apng)$/i.test(row.format);
       return <article className={css.file} key={row.path}>
-        <a href={row.format === 'svg' ? home + '?' + new URLSearchParams({ preview: row.path }) : row.url} target="_blank" rel="noopener noreferrer" download={!image} title={row.name}>
-          {image ? <img src={row.url} alt={row.name} loading="lazy" decoding="async" /> : <div className={css.extension}>{row.format.toUpperCase()}</div>}
-          <bdi>{row.name}</bdi>
-        </a>
+        <div className={image ? css.imageHeading : undefined}>
+          {image && <ImagePreview images={row.url} alt={row.name} />}
+          <a href={row.format === 'svg' ? home + '?' + new URLSearchParams({ preview: row.path }) : row.url} target="_blank" rel="noopener noreferrer" download={!image} title={row.name}>
+            {!image && <div className={css.extension}>{row.format.toUpperCase()}</div>}
+            <bdi>{row.name}</bdi>
+          </a>
+        </div>
         <div>{row.format.toUpperCase() || 'بدون پسوند'} · <span title={row.size.toLocaleString('fa-IR')+' بایت'}>{bytes(row.size)}</span></div>
         <small>آخرین تغییر · {row.modifiedLabel}</small>
         <Links uses={row.uses} />

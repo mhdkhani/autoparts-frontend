@@ -46,6 +46,4 @@
 .customerLink:hover { text-decoration: underline; }
 .attachments { display: grid; gap: .75rem; }
 .attachmentEmpty { margin: 0; color: var(--c-muted); font-size: .88rem; }
-.attachmentGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); gap: .5rem; }
-.attachmentLink { display: block; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--c-border); }
-.attachmentLink img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.attachmentGrid { display: flex; flex-wrap: wrap; gap: .5rem; }

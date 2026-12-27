@@ -91,6 +91,7 @@ export default function ConfigSectionForm({
                   <div>
                     <FieldControl
                       id={path}
+                      label={f.label}
                       field={f}
                       value={values[path] ?? ''}
                       onChange={(v) => {

@@ -108,7 +108,7 @@ export default function VehicleForm({
         </Fieldset>
       ))}
       <Field label="عکس خودرو" htmlFor="vehicle-image">
-        <FieldControl id="vehicle-image" field={{ type: 'image' }} value={imageUrl} onChange={setImageUrl}
+        <FieldControl id="vehicle-image" label="عکس خودرو" field={{ type: 'image' }} value={imageUrl} onChange={setImageUrl}
           uploadImage={async file => {
             setUploading(true);
             try { return await adminUpload('/catalog/vehicles/upload', file); }

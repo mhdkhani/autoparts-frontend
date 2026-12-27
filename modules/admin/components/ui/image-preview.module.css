@@ -1,0 +1,68 @@
+.trigger {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-sm);
+  background: var(--c-surface-2);
+  cursor: zoom-in;
+  min-width: 0;
+  color: var(--c-muted);
+}
+.trigger img { min-width: 0; min-height: 0; }
+.trigger:hover, .trigger:focus-visible { border-color: var(--c-primary); box-shadow: var(--focus-ring); }
+.trigger:focus-visible, .close:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+.empty { color: var(--c-muted); }
+.placeholder {
+  display: inline-grid;
+  place-items: center;
+  border: 1px dashed var(--c-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--c-surface-2);
+  font-size: .8rem;
+  color: var(--c-muted);
+}
+
+.dialog {
+  padding: 0;
+  margin: auto;
+  width: min(94vw, 1160px);
+  height: min(90vh, 960px);
+  height: min(90dvh, 960px);
+  max-width: none;
+  max-height: none;
+  border: 0;
+  border-radius: 12px;
+  color: var(--c-text);
+  background: var(--c-surface);
+  box-shadow: 0 16px 70px rgb(15 23 42 / 30%);
+  overflow: hidden;
+}
+.dialog::backdrop { background: rgb(15 23 42 / 74%); }
+.viewer { height: 100%; display: flex; flex-direction: column; }
+.header, .controls { display: flex; align-items: center; gap: .75rem; padding: .6rem 1rem; }
+.header { justify-content: space-between; border-bottom: 1px solid var(--c-border); }
+.header strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  background: var(--c-surface-2);
+  border: 1px solid var(--c-border);
+  color: var(--c-text);
+  cursor: pointer;
+  border-radius: var(--radius);
+  font-size: 1.65rem;
+  line-height: 1;
+}
+.close:hover { background: var(--c-primary-soft); color: var(--c-primary-hover); }
+.stage { flex: 1; min-height: 0; display: grid; place-items: center; padding: .75rem; background: var(--c-surface-2); }
+.stage img { width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; }
+.controls { justify-content: center; border-top: 1px solid var(--c-border); }
+.controls span { font-size: .9rem; min-width: 4.5rem; text-align: center; }
+@media (max-width: 520px) {
+  .stage { padding: .35rem; }
+  .header, .controls { padding: .5rem .65rem; }
+}

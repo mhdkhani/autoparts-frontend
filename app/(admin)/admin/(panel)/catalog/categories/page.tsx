@@ -10,6 +10,7 @@ import {
   Card,
   cx,
   DataTable,
+  ImagePreview,
   PageHeader,
   PersianDatePicker,
   tableFilterValue,
@@ -98,13 +99,9 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
         key: 'image',
         title: 'تصویر',
         sortable: true,
-        render: (r) =>
-          r.category.values.image ? (
-            // eslint-disable-next-line @next/next/no-img-element -- served by nginx from the media volume
-            <img src={String(r.category.values.image)} alt="" className={css.thumb} />
-          ) : (
-            <span className={ui.muted}>—</span>
-          ),
+        render: ({ category }) => (
+          <ImagePreview images={String(category.values.image ?? '')} alt={`تصویر دسته ${category.values.name ?? category.id}`} />
+        ),
       },
             { key: 'status', title: 'وضعیت', sortable: true, render: (r) =>
           r.category.values.is_active ? <StatusBadge tone="success">فعال</StatusBadge> : <StatusBadge>غیرفعال</StatusBadge>,

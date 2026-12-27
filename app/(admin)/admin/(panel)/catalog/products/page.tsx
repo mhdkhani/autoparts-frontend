@@ -1,10 +1,10 @@
 import Forbidden from '@admin/components/Forbidden';
-import { Button, Card, DataTable, PageHeader, readTableState, tableFilterValue, type SearchParams } from '@admin/components/ui';
+import { Button, Card, DataTable, ImagePreview, PageHeader, readTableState, tableFilterValue, type SearchParams } from '@admin/components/ui';
 import { adminList } from '@admin/lib/api';
 import { adminPage } from '@admin/lib/auth';
 
 const LIST = '/admin/catalog/products';
-type ProductListItem = { id: number; sku: string; title: string | null; brand: string; set: string };
+type ProductListItem = { id: number; sku: string; title: string | null; brand: string; set: string; gallery: string[] };
 
 export default async function ProductsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const page = await adminPage(LIST);
@@ -28,6 +28,8 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
           filters={{ sku: { label: 'شناسه فروش (SKU)' }, partNumber: { label: 'شماره فنی' } }}
           empty="محصولی ثبت نشده است."
           columns={[
+            { key: 'image', title: 'تصویر', width: 72,
+              render: p => <ImagePreview images={p.gallery} alt={p.title || p.sku} /> },
             { key: 'title', title: 'عنوان محصول' },
             { key: 'sku', title: 'شناسه فروش', ltr: true, link: product => LIST + '/' + product.id },
             { key: 'brand', title: 'برند' },

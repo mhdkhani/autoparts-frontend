@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { adminSend, adminUpload, useAdminForm } from '@admin/lib/client-api';
 import { type ProductFormDefinition, type ProductChoices, type SimpleProduct, type ProductInventory } from '@admin/lib/types';
 import CategorySelectTree from '../marketing/CategorySelectTree';
-import { Button, Field, FieldTabs, Form, FormError, Input, PageHeader, Select, useFieldTabs, useToast, type Crumb, type FieldTab } from '../ui';
+import { Button, Field, FieldTabs, Form, FormError, ImagePreview, Input, PageHeader, Select, useFieldTabs, useToast, type Crumb, type FieldTab } from '../ui';
 import ProductRelationsTab from './ProductRelationsTab';
 import { useConfirm } from '../ui/UiProvider';
 import ProductFitments, { useFitments } from './ProductFitments';
@@ -98,9 +98,7 @@ export default function ProductForm({ choices, eav, product, inventory, detailHe
     </div>}
     {uploading && <p role="status">در حال ذخیره‌ی تصاویر…</p>}
     {gallery.map((path, i) => <div key={path} style={{ display: 'inline-flex', flexDirection: 'column', marginInlineEnd: 8 }}>
-      <a href={path} target="_blank" rel="noreferrer">
-      <img src={path} alt={`تصویر ${i + 1} محصول`} width={128} height={128} style={{ objectFit: 'contain' }} />
-      </a>
+      <ImagePreview images={gallery} index={i} alt={product?.sku || 'تصویر محصول'} variant="detail" />
       <Button type="button" variant="danger" disabled={uploading || saving} onClick={() => deleteImage(path)}>حذف تصویر {i + 1}</Button>
     </div>)}
   </>;
