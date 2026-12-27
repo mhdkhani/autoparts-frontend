@@ -19,7 +19,9 @@ export type NewTicketOptions = TicketOptions & {
   subjects: string[];
 };
 export type TicketCustomer = { id: number; firstName: string | null; lastName: string | null; mobile: string };
+export type ReplyTarget = { id: number; actorName: string; body: string; canSeeInFront: boolean };
 export type TicketEntry = {
+  replyToId: number | null; replyTo: ReplyTarget | null;
   id: number; adminId: number | null; customerId: number | null; actorName: string; canSeeInFront: boolean;
   createdAt: string; body: string | null;
   changes: Partial<Record<'status' | 'priority' | 'assignee', [string | null, string | null]>>;

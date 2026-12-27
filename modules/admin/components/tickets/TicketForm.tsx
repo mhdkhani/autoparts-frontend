@@ -6,6 +6,7 @@ import { adminSend } from '@admin/lib/client-api';
 import { TICKETS_HREF } from '@admin/lib/nav';
 import { Button, Checkbox, Field, Form, FormActions, FormError, Input, Select, Textarea, useToast } from '@admin/components/ui';
 import { labelOptions, type NewTicketOptions, type Ticket, type TicketOptions } from './tickets';
+import { ReplyQuote, useTicketReply } from './TicketReplies';
 import css from './tickets.module.css';
 
 function readId(value: FormDataEntryValue | null) {
@@ -25,19 +26,24 @@ export default function TicketForm({ options, ticket, requestId }: TicketFormPro
   const router = useRouter();
   const toast = useToast();
   const [error, setError] = useState('');
-  const [sending, setSending] = useState(false);
+  const [sending, setSending] = useState<'message' | 'ticket' | null>(null);
   const [pending, transition] = useTransition();
   const busy = useRef(false);
   const creationKey = useRef<string | undefined>(undefined);
   const [message, setMessage] = useState('');
-  const [canSeeInFront, setCanSeeInFront] = useState(false);
-  const disabled = sending || pending;
+  const reply = useTicketReply();
+  const target = reply?.target;
+  const internal = target?.canSeeInFront === false;
+  const disabled = sending !== null || pending;
   const closed = ticket?.status === 'closed';
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy.current || pending) return;
     const data = new FormData(event.currentTarget);
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const sendMessage = ticket && !closed && submitter?.getAttribute('value') === 'message';
+    const canSeeInFront = !internal && data.has('canSeeInFront');
     const customerId = readId(data.get('customer_id'));
     const orderId = readId(data.get('order_id'));
     const subject = String(data.get('subject') ?? '').trim();
@@ -46,15 +52,16 @@ export default function TicketForm({ options, ticket, requestId }: TicketFormPro
     const assigneeId = data.get('assignee') ? Number(data.get('assignee')) : null;
     const status = closed ? 'open' : String(data.get('status') ?? '');
     const update: Record<string, unknown> = {};
-    if (ticket) {
-      if (body && !closed) {
-        update.body = body;
-        update.canSeeInFront = canSeeInFront;
-      }
+    if (sendMessage) {
+      if (!body) { setError('متن پیام را وارد کنید.'); return; }
+      update.body = body;
+      update.canSeeInFront = canSeeInFront;
+      if (target) update.replyToId = target.id;
+    } else if (ticket) {
       if (status !== ticket.status) update.status = status;
       if (!closed && priority !== ticket.priority) update.priority = priority;
       if (!closed && assigneeId !== ticket.assigneeId) update.assigneeId = assigneeId;
-      if (!Object.keys(update).length) { setError('یک پیام بنویسید یا مشخصات تیکت را تغییر دهید.'); return; }
+      if (!Object.keys(update).length) { setError('وضعیت، اولویت یا مسئول پیگیری را تغییر دهید.'); return; }
     } else {
       if (!customerId) { setError('یک مشتری از فهرست انتخاب کنید.'); return; }
       if (Number.isNaN(orderId)) { setError('شناسه‌ی سفارش باید یک عدد صحیح مثبت باشد.'); return; }
@@ -63,7 +70,7 @@ export default function TicketForm({ options, ticket, requestId }: TicketFormPro
 
     if (!ticket) creationKey.current ??= globalThis.crypto.randomUUID?.() ?? requestId;
     busy.current = true;
-    setSending(true);
+    setSending(sendMessage ? 'message' : 'ticket');
     setError('');
     try {
       const result = ticket
@@ -74,16 +81,17 @@ export default function TicketForm({ options, ticket, requestId }: TicketFormPro
         if (result.status === 409) transition(() => router.refresh());
         return;
       }
-      if (!closed) {
+      if (sendMessage || !ticket) {
         setMessage('');
-        setCanSeeInFront(false);
+        reply?.select(null);
       }
-      toast.success(ticket ? (closed ? 'تیکت بازگشایی شد.' : 'تغییرات ثبت شد.') : 'تیکت ثبت شد.');
+      if (sendMessage) document.getElementById('ticket-history')?.scrollIntoView({ block: 'start' });
+      toast.success(!ticket ? 'تیکت ثبت شد.' : sendMessage ? 'پیام ارسال شد.' : closed ? 'تیکت بازگشایی شد.' : 'تغییرات ثبت شد.');
       transition(() => {
         router.replace(TICKETS_HREF + '/' + result.data.id);
         router.refresh();
       });
-    } finally { busy.current = false; setSending(false); }
+    } finally { busy.current = false; setSending(null); }
   }
 
   return <Form onSubmit={submit}>
@@ -112,15 +120,19 @@ export default function TicketForm({ options, ticket, requestId }: TicketFormPro
         : <Input disabled={disabled} id="subject" name="subject" required maxLength={180} />}
     </Field>}
     {!closed && <>
+      {target && <ReplyQuote message={target} onCancel={disabled ? undefined : () => reply.select(null)} />}
       <Field label={ticket ? 'متن پیام' : 'متن تیکت'} htmlFor="message" required={!ticket}>
-        <Textarea disabled={disabled} id="message" rows={5} maxLength={8000} value={message} onChange={e => {
-          setMessage(e.target.value);
-          if (!e.target.value.trim()) setCanSeeInFront(false);
-        }} />
+        <Textarea disabled={disabled} id="message" rows={5} maxLength={8000} value={message}
+          onChange={e => setMessage(e.target.value)} />
       </Field>
-      <Checkbox label="نمایش این پیام برای مشتری" checked={canSeeInFront} disabled={disabled || !message.trim()}
-        onChange={e => setCanSeeInFront(e.target.checked)} />
-      <div className={css.fields} key={ticket?.version ?? 'new'}>
+      <div className={ticket ? css.sendRow : undefined}>
+        {internal ? <span className={css.privateHint}>پاسخ به پیام داخلی فقط برای ادمین‌ها نمایش داده می‌شود.</span>
+          : <Checkbox key={message.trim() ? target?.id ?? 'general' : 'empty'} name="canSeeInFront"
+              label="نمایش این پیام برای مشتری" disabled={disabled || !message.trim()} />}
+        {ticket && <Button type="submit" value="message" variant="primary" loading={sending === 'message'}
+          disabled={disabled || !message.trim()}>ارسال پیام</Button>}
+      </div>
+      <div className={css.fields} key={ticket ? `${ticket.status}-${ticket.priority}-${ticket.assigneeId}` : 'new'}>
         {ticket && <Field label="وضعیت" htmlFor="status"><Select disabled={disabled} id="status" name="status" defaultValue={ticket.status}>
           {labelOptions(options.statuses).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
         </Select></Field>}
@@ -136,8 +148,9 @@ export default function TicketForm({ options, ticket, requestId }: TicketFormPro
       </div>
     </>}
     <FormActions>
-      <Button type="submit" variant="primary" loading={disabled} disabled={disabled || (!ticket && options.customers.length === 0)}>
-        {ticket ? (closed ? 'بازگشایی تیکت' : 'ثبت تغییرات و پیام') : 'ثبت تیکت'}
+      <Button type="submit" value="ticket" variant={ticket && !closed ? 'default' : 'primary'} loading={sending === 'ticket'}
+        disabled={disabled || (!ticket && options.customers.length === 0)}>
+        {ticket ? (closed ? 'بازگشایی تیکت' : 'ثبت تغییرات') : 'ثبت تیکت'}
       </Button>
       {!ticket && <Button href={TICKETS_HREF}>انصراف</Button>}
     </FormActions>

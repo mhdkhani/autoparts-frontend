@@ -1,6 +1,7 @@
 import Forbidden from '@admin/components/Forbidden';
 import TicketAttachments from '@admin/components/tickets/TicketAttachments';
 import TicketForm from '@admin/components/tickets/TicketForm';
+import { ReplyButton, ReplyQuote, TicketReplies } from '@admin/components/tickets/TicketReplies';
 import { tones, type Ticket, type TicketCustomer, type TicketEntry, type TicketOptions } from '@admin/components/tickets/tickets';
 import css from '@admin/components/tickets/tickets.module.css';
 import { Card, PageHeader, Pagination, StatusBadge, readTableState, type SearchParams } from '@admin/components/ui';
@@ -27,7 +28,7 @@ export default async function TicketPage({ params, searchParams }: { params: Pro
   return <>
     <PageHeader title={ticket.subject} {...panel.detailHeader}
       subtitle={<span>تیکت <bdi dir="ltr">{ticket.trackingNo}</bdi> · ثبت‌شده توسط {ticket.creatorName} · {faDate(ticket.createdAt)}</span>} />
-    <div className={css.detail}>
+    <TicketReplies key={id}>
       <section>
         <Card title="گردش تیکت" actions={<StatusBadge tone={tones[ticket.status]}>{options.statuses[ticket.status]}</StatusBadge>}>
           <div className={css.summary}>
@@ -37,7 +38,7 @@ export default async function TicketPage({ params, searchParams }: { params: Pro
             <span>اولویت <StatusBadge tone={tones[ticket.priority]}>{options.priorities[ticket.priority]}</StatusBadge></span>
             <span>آخرین فعالیت <strong>{faDate(ticket.updatedAt)}</strong></span>
           </div>
-          <ol className={css.history}>
+          <ol className={css.history} id="ticket-history">
             {entries.map(entry => <li key={entry.id} className={entry.body ? (entry.adminId !== null ? css.adminMessage : css.customerMessage) : css.activity}>
               <div className={css.byline}>
                 <span className={css.author}><strong>{entry.actorName}</strong>
@@ -45,10 +46,17 @@ export default async function TicketPage({ params, searchParams }: { params: Pro
                 </span>
                 <time dateTime={entry.createdAt}>{faDate(entry.createdAt)}</time>
               </div>
-              {entry.body && <><p className={css.message} dir="auto">{entry.body}</p>
-                {entry.adminId !== null && <span className={css.visibility}>
-                  {entry.canSeeInFront ? 'قابل نمایش برای مشتری' : 'فقط برای ادمین‌ها'}
-                </span>}
+              {entry.body && <>
+                {entry.replyTo && <ReplyQuote message={entry.replyTo} />}
+                <p className={css.message} dir="auto">{entry.body}</p>
+                <div className={css.messageActions}>
+                  {entry.adminId !== null && <span className={css.visibility}>
+                    {entry.canSeeInFront ? 'قابل نمایش برای مشتری' : 'فقط برای ادمین‌ها'}
+                  </span>}
+                  {ticket.status !== 'closed' && <ReplyButton message={{
+                    id: entry.id, actorName: entry.actorName, body: entry.body, canSeeInFront: entry.canSeeInFront,
+                  }} />}
+                </div>
               </>}
               {Object.entries(entry.changes).map(([key, pair]) => {
                 const field = key as keyof typeof fields;
@@ -63,6 +71,7 @@ export default async function TicketPage({ params, searchParams }: { params: Pro
         </Card>
       </section>
       <aside>
+        <TicketForm ticket={ticket} options={options} />
         {customer && <Card title="اطلاعات مشتری">
           <div className={css.customer}>
             <span>نام و نام خانوادگی{' '}
@@ -77,8 +86,7 @@ export default async function TicketPage({ params, searchParams }: { params: Pro
         <Card title="تصاویر پیوست">
           <TicketAttachments ticketId={id} attachments={attachments} />
         </Card>
-        <TicketForm ticket={ticket} options={options} />
       </aside>
-    </div>
+    </TicketReplies>
   </>;
 }

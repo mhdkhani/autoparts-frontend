@@ -1,10 +1,35 @@
 .detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: start; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .75rem; }
-.formTitle { margin: 0; font-size: 1rem; }
+.detail > section, .detail > aside { min-width: 0; }
+.detail > aside { display: grid; gap: 1rem; }
+.formTitle { margin: 0 0 1rem; font-size: 1rem; }
+.messageActions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.messageActions .replyButton { margin-inline-start: auto; color: var(--c-primary-hover); }
+.messageActions .replyButton[aria-pressed="true"] { border-color: var(--c-primary); background: var(--c-primary-soft); }
+.quote {
+  margin: .65rem 0;
+  padding: .5rem .85rem;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-inline-start: 3px solid var(--c-primary);
+  border-radius: var(--radius-sm);
+  overflow-wrap: anywhere;
+  font-size: .86rem;
+}
+.quote .byline { align-items: center; }
+.quote strong { color: var(--c-primary-hover); }
+.quote p { margin: .2rem 0 0; color: var(--c-text-2); line-height: 1.7; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.sendRow { display: flex; align-items: center; justify-content: space-between; gap: .8rem; flex-wrap: wrap; }
+.sendRow + .fields { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--c-border); }
+.sendRow + .fields > div { margin-bottom: 0; }
+.privateHint { color: var(--c-text-2); font-size: .85rem; }
+@media (max-width: 480px) {
+  .sendRow > button { width: 100%; }
+}
 .summary, .byline { display: flex; flex-wrap: wrap; align-items: baseline; gap: .45rem 1rem; }
 .summary { padding-block-end: 1rem; color: var(--c-text-2); border-bottom: 1px solid var(--c-border); }
 .summary strong { color: var(--c-text); margin-inline-start: .25rem; }
-.history { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .75rem; }
+.history { scroll-margin-block-start: 1rem; list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .75rem; }
 .history li { padding: .8rem 1rem; border-radius: var(--radius); overflow-wrap: anywhere; }
 .adminMessage { background: var(--c-primary-soft); border-inline-start: 3px solid var(--c-primary); }
 .customerMessage { background: var(--c-success-soft); border-inline-start: 3px solid var(--c-success); }
