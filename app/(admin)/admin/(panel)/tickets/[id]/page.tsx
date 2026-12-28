@@ -27,9 +27,19 @@ export default async function TicketPage({ params, searchParams }: { params: Pro
   const customerName = [customer?.firstName?.trim(), customer?.lastName?.trim()].filter(Boolean).join(' ') || '—';
   return <>
     <PageHeader title={ticket.subject} {...panel.detailHeader}
-      subtitle={<span>تیکت <bdi dir="ltr">{ticket.trackingNo}</bdi> · ثبت‌شده توسط {ticket.creatorName} · {faDate(ticket.createdAt)}</span>} />
+      subtitle={<span>تیکت <bdi dir="ltr">{ticket.trackingNo}</bdi> · {faDate(ticket.createdAt)}</span>} />
     <TicketReplies key={id}>
       <section>
+        {customer && <Card title="اطلاعات مشتری">
+          <div className={css.customer}>
+            <span>نام و نام خانوادگی{' '}
+              <a href={`${CUSTOMERS_HREF}/${customer.id}`} className={css.customerLink}>
+                {customerName}
+              </a>
+            </span>
+            <span>شماره موبایل <strong dir="ltr">{customer.mobile}</strong></span>
+          </div>
+        </Card>}
         <Card title="گردش تیکت" actions={<StatusBadge tone={tones[ticket.status]}>{options.statuses[ticket.status]}</StatusBadge>}>
           <div className={css.summary}>
             <span>موضوع <strong>{ticket.subject}</strong></span>
@@ -72,17 +82,6 @@ export default async function TicketPage({ params, searchParams }: { params: Pro
       </section>
       <aside>
         <TicketForm ticket={ticket} options={options} />
-        {customer && <Card title="اطلاعات مشتری">
-          <div className={css.customer}>
-            <span>نام و نام خانوادگی{' '}
-              <a href={`${CUSTOMERS_HREF}/${customer.id}`} className={css.customerLink}>
-                {customerName}
-                {customer.mobile && customerName !== customer.mobile && ` — ${customer.mobile}`}
-              </a>
-            </span>
-            <span>شماره موبایل <strong dir="ltr">{customer.mobile}</strong></span>
-          </div>
-        </Card>}
         <Card title="تصاویر پیوست">
           <TicketAttachments ticketId={id} attachments={attachments} />
         </Card>

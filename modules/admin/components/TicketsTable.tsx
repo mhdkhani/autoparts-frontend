@@ -10,7 +10,14 @@ export default async function TicketsTable({ params, customerId }: { params: Sea
   const filters = {
     status: { label: 'همه‌ی وضعیت‌ها', options: labelOptions(options.statuses) },
     priority: { label: 'همه‌ی اولویت‌ها', options: labelOptions(options.priorities) },
-    assigned: { label: 'همه‌ی مسئول‌ها', options: [{ value: 'mine', label: 'ارجاع‌شده به نقش من' }, { value: 'unassigned', label: 'بدون مسئول' }] },
+    assignee: {
+      label: 'همه‌ی مسئول‌ها',
+      options: [
+        { value: 'mine', label: 'ارجاع‌شده به من' },
+        { value: 'unassigned', label: 'بدون مسئول' },
+        ...options.assignees.map(a => ({ value: String(a.id), label: `${a.name}${a.username ? ` (${a.username})` : ''}` })),
+      ],
+    },
   };
   const state = readTableState(params, {});
   const query = new URLSearchParams({ page: String(Math.min(state.page, 2147483647)), q: state.q.slice(0, 180) });

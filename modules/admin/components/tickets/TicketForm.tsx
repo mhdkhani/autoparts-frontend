@@ -43,7 +43,8 @@ export default function TicketForm({ options, ticket, requestId }: TicketFormPro
     const data = new FormData(event.currentTarget);
     const submitter = (event.nativeEvent as SubmitEvent).submitter;
     const sendMessage = ticket && !closed && submitter?.getAttribute('value') === 'message';
-    const canSeeInFront = !internal && data.has('canSeeInFront');
+    const canSeeInFront = !internal && !data.has('internal');
+    const waitingExpert = Boolean(ticket && !closed && data.has('waitingExpert'));
     const customerId = readId(data.get('customer_id'));
     const orderId = readId(data.get('order_id'));
     const subject = String(data.get('subject') ?? '').trim();
@@ -56,6 +57,7 @@ export default function TicketForm({ options, ticket, requestId }: TicketFormPro
       if (!body) { setError('متن پیام را وارد کنید.'); return; }
       update.body = body;
       update.canSeeInFront = canSeeInFront;
+      if (waitingExpert) update.status = 'waiting_expert';
       if (target) update.replyToId = target.id;
     } else if (ticket) {
       if (status !== ticket.status) update.status = status;
@@ -126,9 +128,13 @@ export default function TicketForm({ options, ticket, requestId }: TicketFormPro
           onChange={e => setMessage(e.target.value)} />
       </Field>
       <div className={ticket ? css.sendRow : undefined}>
-        {internal ? <span className={css.privateHint}>پاسخ به پیام داخلی فقط برای ادمین‌ها نمایش داده می‌شود.</span>
-          : <Checkbox key={message.trim() ? target?.id ?? 'general' : 'empty'} name="canSeeInFront"
-              label="نمایش این پیام برای مشتری" disabled={disabled || !message.trim()} />}
+        <div className={css.sendChecks} key={message.trim() ? target?.id ?? 'general' : 'empty'}>
+          {internal ? <span className={css.privateHint}>پاسخ به پیام داخلی فقط برای ادمین‌ها نمایش داده می‌شود.</span>
+            : <Checkbox name="internal"
+                label="یادداشت داخلی" disabled={disabled || !message.trim()} />}
+          {ticket && <Checkbox name="waitingExpert"
+            label="منتظر پاسخ کارشناس" disabled={disabled || !message.trim()} />}
+        </div>
         {ticket && <Button type="submit" value="message" variant="primary" loading={sending === 'message'}
           disabled={disabled || !message.trim()}>ارسال پیام</Button>}
       </div>
@@ -140,10 +146,10 @@ export default function TicketForm({ options, ticket, requestId }: TicketFormPro
           {labelOptions(options.priorities).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
         </Select></Field>
         <Field label="مسئول پیگیری" htmlFor="assignee"><Select disabled={disabled} id="assignee" name="assignee" defaultValue={ticket?.assigneeId ?? ''}>
-          <option value="">{!ticket && options.defaultRole ? `پیش‌فرض: ${options.defaultRole.name}` : 'بدون مسئول'}</option>
-          {ticket?.assigneeId && !options.roles.some(r => r.id === ticket.assigneeId) &&
+          <option value="">{!ticket && options.defaultAssignee ? `پیش‌فرض: ${options.defaultAssignee.name}` : 'بدون مسئول'}</option>
+          {ticket?.assigneeId && !options.assignees.some(u => u.id === ticket.assigneeId) &&
             <option value={ticket.assigneeId}>{ticket.assigneeName} (مسئول قبلی)</option>}
-          {options.roles.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
+          {options.assignees.map(u => <option key={u.id} value={u.id}>{u.name}{u.username ? ` (${u.username})` : ''}</option>)}
         </Select></Field>
       </div>
     </>}

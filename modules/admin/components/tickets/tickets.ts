@@ -6,12 +6,12 @@ export type Ticket = {
   creatorName: string; assigneeId: number | null; assigneeName: string | null;
   createdAt: string; updatedAt: string;
 };
-export type TicketRole = { id: number; name: string };
+export type TicketAssignee = { id: number; name: string; username?: string };
 export type TicketOptions = {
   statuses: Record<string, string>; priorities: Record<string, string>;
-  roles: TicketRole[];
-  /** the role saved under «نقش پیش‌فرض مسئول پیگیری» in the tickets settings, or null */
-  defaultRole: TicketRole | null;
+  assignees: TicketAssignee[];
+  /** the active admin user of the role saved under «نقش پیش‌فرض مسئول پیگیری», or null */
+  defaultAssignee: TicketAssignee | null;
 };
 export type NewTicketOptions = TicketOptions & {
   customers: { id: number; firstName: string | null; lastName: string | null; mobile: string }[];
@@ -27,7 +27,9 @@ export type TicketEntry = {
   changes: Partial<Record<'status' | 'priority' | 'assignee', [string | null, string | null]>>;
 };
 export const tones: Record<string, Tone> = {
-  open: 'info', in_progress: 'warning', closed: 'neutral', low: 'neutral', normal: 'neutral', high: 'warning', urgent: 'danger',
+  open: 'info', in_progress: 'warning', closed: 'neutral',
+  waiting_customer: 'warning', waiting_expert: 'warning', resolved: 'success',
+  low: 'neutral', normal: 'neutral', high: 'warning', urgent: 'danger',
 };
 
 export function labelOptions(labels: Record<string, string>) {

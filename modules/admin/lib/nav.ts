@@ -39,6 +39,7 @@ export const CUSTOMER_SECTION = {
   href: CUSTOMERS_HREF, label: 'لیست مشتریان', acl: 'customers.view', editAcl: 'customers.manage',
 } as const;
 export const TICKETS_HREF = '/admin/tickets';
+export const TICKETS_WORKLOAD_HREF = '/admin/tickets/workload';
 export const PART_REQUESTS_HREF = '/admin/part-requests';
 export const PRICING_REQUESTS_HREF = '/admin/pricing/requests';
 export const DISCOUNTS_HREF = '/admin/marketing/discounts';
@@ -99,6 +100,7 @@ export const NAV = [
           CUSTOMER_SECTION,
           { href: '/admin/garage', label: 'خودروهای مشتریان', acl: 'customers.garage' },
           { href: TICKETS_HREF, label: 'تیکت‌ها', acl: 'support.tickets' },
+          { href: TICKETS_WORKLOAD_HREF, label: 'بار کاری کارشناسان', acl: 'support.tickets.workload' },
           { href: PART_REQUESTS_HREF, label: 'درخواست‌های قطعه', acl: 'support.part_requests' },
         ],
       },

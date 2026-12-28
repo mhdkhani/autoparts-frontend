@@ -20,6 +20,7 @@
 .quote strong { color: var(--c-primary-hover); }
 .quote p { margin: .2rem 0 0; color: var(--c-text-2); line-height: 1.7; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .sendRow { display: flex; align-items: center; justify-content: space-between; gap: .8rem; flex-wrap: wrap; }
+.sendChecks { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; }
 .sendRow + .fields { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--c-border); }
 .sendRow + .fields > div { margin-bottom: 0; }
 .privateHint { color: var(--c-text-2); font-size: .85rem; }
