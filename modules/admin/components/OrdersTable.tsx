@@ -14,11 +14,19 @@ const columns: Column<OrderRow>[] = [
   { key: 'detail', title: 'جزئیات', render: () => 'مشاهده‌ی سفارش', link: row => ORDERS_HREF + '/' + row.id },
 ];
 
+function customerIdParam(params: SearchParams) {
+  const raw = Array.isArray(params.customer_id) ? params.customer_id[0] : params.customer_id;
+  if (!raw || !/^[1-9]\d*$/.test(raw)) return undefined;
+  const id = Number(raw);
+  return Number.isSafeInteger(id) && id <= 2147483647 ? id : undefined;
+}
+
 export default async function OrdersTable({ params, customerId }: { params: SearchParams; customerId?: number }) {
   const state = readTableState(params);
   const query = new URLSearchParams({ page: String(Math.min(state.page, 2147483647)) });
   if (state.pageSize !== 20) query.set('size', String(state.pageSize));
-  if (customerId !== undefined) query.set('customerId', String(customerId));
+  const filteredCustomerId = customerId ?? customerIdParam(params);
+  if (filteredCustomerId !== undefined) query.set('customerId', String(filteredCustomerId));
   const result = await adminGet<{ orders: OrderRow[]; page: number; pageSize: number; total: number }>(
     `/orders?${query}`,
   );

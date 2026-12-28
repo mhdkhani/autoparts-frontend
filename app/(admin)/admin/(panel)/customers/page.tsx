@@ -25,6 +25,7 @@ const columns: Column<CustomerListItem>[] = [
   { key: 'customerTag', title: 'برچسب مشتری', wrap: true, render: c => c.customerTag ?? '—' },
 ];
 
+const ordersColumn: Column<CustomerListItem> = { key: 'orders', title: 'سفارش‌ها', render: () => 'سفارش‌ها', link: customer => '/admin/orders?customer_id=' + customer.id };
 const editColumn: Column<CustomerListItem> = { key: 'edit', title: 'عملیات', render: () => 'ویرایش', link: customer => CUSTOMERS_HREF + '/' + customer.id };
 
 export default async function CustomersPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
@@ -66,7 +67,11 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
   return <>
     <PageHeader title={page.title} crumbs={page.crumbs} />
     <Card flush>
-      <DataTable columns={can(page.session, CUSTOMER_SECTION.editAcl) ? [...columns, editColumn] : columns} rows={result.customers} rowKey={customer => customer.id} empty="مشتری‌ای ثبت نشده است."
+      <DataTable columns={[
+        ...columns,
+        ...(can(page.session, 'sales.orders.view') ? [ordersColumn] : []),
+        ...(can(page.session, CUSTOMER_SECTION.editAcl) ? [editColumn] : []),
+      ]} rows={result.customers} rowKey={customer => customer.id} empty="مشتری‌ای ثبت نشده است."
         state={{ ...state, page: result.page, pageSize: result.pageSize }} total={result.total} params={params} filters={filters} search="شناسه، نام، نام خانوادگی یا موبایل" />
     </Card>
   </>;
