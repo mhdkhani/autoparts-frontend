@@ -6,7 +6,7 @@ import { faDate } from '@admin/lib/format';
 import { CustomerValidation } from '@shared/customer-validation';
 import { useAdminForm } from '@admin/lib/client-api';
 import { CUSTOMERS_HREF } from '@admin/lib/nav';
-import type { CustomerDetail } from '@admin/lib/types';
+import { customerTagSuggestions, type CustomerAssignee, type CustomerDetail } from '@admin/lib/types';
 import BirthDatePicker from './BirthDatePicker';
 import CustomerAddresses from './CustomerAddresses';
 import styles from './customers.module.css';
@@ -14,8 +14,8 @@ import { Button, Field, Form, FormActions, FormError, Input, Select, Tabs, Texta
 
 const passwordHint = 'رمز عبور باید ۸ تا ۱۲۸ کاراکتر باشد. حروف انگلیسی، ارقام 0 تا 9 و نمادهای !@#$% مجازند.';
 
-export default function CustomerForm({ customer, active, showOrders, showTickets, showGarage, showPartRequests, children }: {
-  customer: CustomerDetail; active: string; showOrders: boolean; showTickets: boolean; showGarage: boolean; showPartRequests: boolean; children: ReactNode;
+export default function CustomerForm({ customer, assignees, active, showOrders, showTickets, showGarage, showPartRequests, children }: {
+  customer: CustomerDetail; assignees: CustomerAssignee[]; active: string; showOrders: boolean; showTickets: boolean; showGarage: boolean; showPartRequests: boolean; children: ReactNode;
 }) {
   const router = useRouter();
   return <Tabs active={active} onSelect={key => {
@@ -23,7 +23,7 @@ export default function CustomerForm({ customer, active, showOrders, showTickets
   }} tabs={[
     { key: 'profile', label: 'اطلاعات مشتری', content: <ProfileForm customer={customer} /> },
     { key: 'addresses', label: 'آدرس‌ها', content: <CustomerAddresses customer={customer} /> },
-    { key: 'operations', label: 'عملیات مشتری', content: <OperationsForm customer={customer} /> },
+    { key: 'operations', label: 'عملیات مشتری', content: active === 'operations' && <OperationsForm customer={customer} assignees={assignees} /> },
     ...(showGarage ? [{ key:'garage', label:'خودروها', content:active==='garage' && children }] : []),
     ...(showOrders ? [{ key: 'orders', label: 'سفارش‌ها', content: active === 'orders' && children }] : []),
     ...(showTickets ? [{ key: 'tickets', label: 'تیکت‌ها', content: active === 'tickets' && children }] : []),
@@ -31,12 +31,14 @@ export default function CustomerForm({ customer, active, showOrders, showTickets
   ]} />;
 }
 
-function OperationsForm({ customer }: { customer: CustomerDetail }) {
+function OperationsForm({ customer, assignees }: { customer: CustomerDetail; assignees: CustomerAssignee[] }) {
   const form = useAdminForm();
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     await form.send('PUT', '/customers/' + customer.id + '/operations', {
+      assigneeId: data.get('assigneeId') ? Number(data.get('assigneeId')) : null,
+      customerTag: String(data.get('customerTag') ?? '').trim() || null,
       isActive: data.get('isActive') === 'true',
       adminNote: String(data.get('adminNote') ?? ''),
     }, 'عملیات مشتری ذخیره شد.');
@@ -47,6 +49,19 @@ function OperationsForm({ customer }: { customer: CustomerDetail }) {
       <Select id="isActive" name="isActive" defaultValue={String(customer.isActive)}>
         <option value="true">فعال</option><option value="false">غیرفعال</option>
       </Select>
+    </Field>
+    <Field label="کارشناس پیگیری" htmlFor="assigneeId">
+      <Select id="assigneeId" name="assigneeId" defaultValue={customer.assigneeId ?? ''}>
+        <option value="">تعیین نشده</option>
+        {assignees.map(admin => <option key={admin.id} value={admin.id}>{admin.fullName} ({admin.username})</option>)}
+      </Select>
+    </Field>
+    <Field label="برچسب مشتری" htmlFor="customerTag">
+      <Input id="customerTag" name="customerTag" list="customer-tag-options" maxLength={60}
+        defaultValue={customer.customerTag ?? ''} placeholder="انتخاب یا وارد کردن برچسب" />
+      <datalist id="customer-tag-options">
+        {customerTagSuggestions.map(tag => <option key={tag} value={tag} />)}
+      </datalist>
     </Field>
     <Field label="یادداشت داخلی ادمین" htmlFor="adminNote">
       <Textarea id="adminNote" name="adminNote" defaultValue={customer.adminNote ?? ''} />

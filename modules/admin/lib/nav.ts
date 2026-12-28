@@ -35,6 +35,9 @@ export const REPORTS_HREF = '/admin/reports';
 export const ORDERS_HREF = '/admin/orders';
 export const SHIPPING_METHODS_HREF = '/admin/shipping/methods';
 export const CUSTOMERS_HREF = '/admin/customers';
+export const CUSTOMER_SECTION = {
+  href: CUSTOMERS_HREF, label: 'لیست مشتریان', acl: 'customers.view', editAcl: 'customers.manage',
+} as const;
 export const TICKETS_HREF = '/admin/tickets';
 export const PART_REQUESTS_HREF = '/admin/part-requests';
 export const PRICING_REQUESTS_HREF = '/admin/pricing/requests';
@@ -93,7 +96,7 @@ export const NAV = [
     sections: [
       {
         items: [
-          { href: CUSTOMERS_HREF, label: 'لیست مشتریان', acl: 'customers.manage' },
+          CUSTOMER_SECTION,
           { href: '/admin/garage', label: 'خودروهای مشتریان', acl: 'customers.garage' },
           { href: TICKETS_HREF, label: 'تیکت‌ها', acl: 'support.tickets' },
           { href: PART_REQUESTS_HREF, label: 'درخواست‌های قطعه', acl: 'support.part_requests' },
@@ -134,7 +137,8 @@ export const NAV = [
 type Entry = (typeof NAV)[number];
 type ItemOf<E> = E extends { readonly sections: readonly (infer S)[] } ? (S extends { readonly items: readonly (infer I)[] } ? I : never) : E;
 type Item = ItemOf<Entry>;
-type AclOf<I> = I extends { readonly acl: infer A } ? A : never;
+type AclOf<I> = I extends { readonly acl: infer A; readonly editAcl: infer E } ? A | E :
+  I extends { readonly acl: infer A } ? A : never;
 type HrefOf<I> = I extends { readonly href: infer H } ? H : never;
 
 /** Permission keys the panel uses — taken from the menu's acl values (the backend list: admin-permissions.ts). */

@@ -14,11 +14,24 @@ export type AdminUser = {
   role: { id: number; name: string };
 };
 
-export type CustomerListItem = {
+type CustomerSummary = {
   id: number;
   firstName: string | null;
   lastName: string | null;
   mobile: string;
+  createdAt: string;
+  isActive: boolean;
+  customerTag: string | null;
+};
+
+export const customerTagSuggestions = ['مشتری عادی', 'مشتری وفادار', 'مشتری ویژه'] as const;
+
+export type CustomerAssignee = Pick<AdminUser, 'id' | 'username' | 'fullName'>;
+
+export type CustomerListItem = CustomerSummary & {
+  orderCount: number;
+  ticketCount: number;
+  assigneeName: string | null;
 };
 
 export type Region = { id: number; name: string };
@@ -41,9 +54,8 @@ export type CustomerAddress = {
   long: string | null;
 };
 
-export type CustomerDetail = CustomerListItem & {
-  createdAt: string;
-  isActive: boolean;
+export type CustomerDetail = CustomerSummary & {
+  assigneeId: number | null;
   adminNote: string | null;
   addresses: CustomerAddress[];
   methodLogin: 'password' | 'otp' | null;
