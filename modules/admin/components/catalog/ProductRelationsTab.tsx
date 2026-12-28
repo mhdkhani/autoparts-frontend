@@ -84,7 +84,7 @@ export default function ProductRelationsTab({ productId }: { productId: number }
           ))}
         </tbody>
       </table>
-      <ProductPickerModal open={pickerOpen} onClose={() => setPickerOpen(false)} onPick={addTargets} />
+      <ProductPickerModal open={pickerOpen} onClose={() => setPickerOpen(false)} onPick={products => addTargets(products.map(p => p.id))} />
     </div>
   );
 }

@@ -11,7 +11,7 @@ export default function ProductPickerModal({
 }: {
   open: boolean;
   onClose: () => void;
-  onPick: (ids: number[]) => void;
+  onPick: (products: { id: number; name: string }[]) => void;
 }) {
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
@@ -49,7 +49,7 @@ export default function ProductPickerModal({
   }
 
   function confirm() {
-    onPick([...selected]);
+    onPick(rows.filter(r => selected.has(r.id)).map(r => ({ id: r.id, name: r.title?.trim() || r.sku })));
     setSelected(new Set());
     onClose();
   }

@@ -1,4 +1,4 @@
-export type DailyOfferItem = { id?: number; productId: number; productSku: string; quantity: number; discountPercent: number };
+export type DailyOfferItem = { id?: number; productId: number; productSku: string; productTitle?: string | null; quantity: number; discountPercent: number };
 export type DailyOffer = {
   id: number; name: string; version: number; startDate: string; endDate: string;
   items: DailyOfferItem[];
