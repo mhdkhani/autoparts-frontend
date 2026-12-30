@@ -26,6 +26,7 @@ import { adminGet, adminList } from '@admin/lib/api';
 import { adminPage } from '@admin/lib/auth';
 import { navLabel } from '@admin/lib/nav';
 import type { Category } from '@admin/lib/types';
+import { dateFilterError } from '@admin/components/ui/date-filter';
 import { faDate } from '@admin/lib/format';
 
 const HREF = '/admin/catalog/categories';
@@ -63,12 +64,13 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
       updatedFrom: tableFilterValue(params, 'updatedFrom'),
       updatedTo: tableFilterValue(params, 'updatedTo'),
     };
+    const filterError = dateFilterError(filters.updatedFrom, filters.updatedTo);
     const [{ rows, total }, { categories: allCategories }] = await Promise.all([
-      adminList<Row>('/catalog/categories', state, filters),
+      filterError ? { rows: [], total: 0 } : adminList<Row>('/catalog/categories', state, filters),
       adminGet<{ categories: Category[] }>('/catalog/categories'),
     ]);
 
-    const parents = allCategories.map((c) => ({ id: c.id, name: String(c.values.name ?? '') || `دسته #${c.id}` }));
+    const parents = allCategories.map((c) => ({ id: c.id, parentId: c.parentId, name: String(c.values.name ?? '') || `دسته #${c.id}` }));
     const depthOf = new Map<number, number>();
     const depthFor = (id: number): number => {
       if (depthOf.has(id)) return depthOf.get(id)!;
@@ -129,6 +131,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
           state={state}
           total={total}
           params={params}
+          filterError={filterError}
           search="نام دسته یا کلید آدرس"
           filters={{
             parent: { label: 'همه‌ی دسته‌های مادر', options: [{ value: 'root', label: 'دسته‌های اصلی (بدون والد)' }, ...parents.map((p) => ({ value: String(p.id), label: p.name }))] },

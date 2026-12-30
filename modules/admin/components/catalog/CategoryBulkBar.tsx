@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { adminSend } from '@admin/lib/client-api';
-import { Button, cx, useToast, useConfirm, useAlert } from '../ui';
+import { Button, useToast, useConfirm, useAlert } from '../ui';
+import { useConfirmCategoryMove, type MoveCategory } from './useConfirmCategoryMove';
 import ui from '../ui/ui.module.css';
 import css from './catalog.module.css';
 
@@ -14,7 +15,7 @@ export default function CategoryBulkBar({
   onAfterAction,
 }: {
   ids: number[];
-  parents: { id: number; name: string }[];
+  parents: MoveCategory[];
   onClear?: () => void;
   onAfterAction: () => void;
 }) {
@@ -22,6 +23,7 @@ export default function CategoryBulkBar({
   const toast = useToast();
   const confirm = useConfirm();
   const alert = useAlert();
+  const confirmMove = useConfirmCategoryMove(parents);
   const [moveParent, setMoveParent] = useState('');
   const [statusAction, setStatusAction] = useState('');
   const [saving, setSaving] = useState(false);
@@ -29,12 +31,18 @@ export default function CategoryBulkBar({
   if (!ids.length) return null;
 
   async function bulkAction(action: 'activate' | 'deactivate' | 'move' | 'delete', parentId?: number | null) {
+    let actionIds = ids;
+    if (action === 'move') {
+      const confirmed = await confirmMove(ids, parentId ?? null);
+      if (!confirmed) return;
+      actionIds = confirmed;
+    }
     if (action === 'delete') {
       const ok = await confirm({ title: 'حذف گروهی', message: `${ids.length} دسته حذف شود؟ این کار برگشت‌پذیر نیست.`, danger: true, confirmLabel: 'حذف' });
       if (!ok) return;
     }
     setSaving(true);
-    const res = await adminSend<{ affected: number }>('POST', '/catalog/categories/bulk', { action, ids, parentId: parentId ?? null });
+    const res = await adminSend<{ affected: number }>('POST', '/catalog/categories/bulk', { action, ids: actionIds, parentId: parentId ?? null });
     setSaving(false);
     if (!res.ok) {
       await alert({ title: 'خطا', message: res.error });
@@ -65,10 +73,10 @@ export default function CategoryBulkBar({
         <option value="activate">فعال‌سازی</option>
         <option value="deactivate">غیرفعال‌سازی</option>
       </select>
-      <select className={css.bulkSelect} value={moveParent} onChange={(e) => setMoveParent(e.target.value)} disabled={saving}>
+      <select className={css.bulkSelect} aria-label="والد جدید" value={moveParent} onChange={(e) => setMoveParent(e.target.value)} disabled={saving}>
         <option value="">— بدون والد (اصلی) —</option>
         {parents.map((p) => (
-          <option key={p.id} value={p.id}>{p.name}</option>
+          <option key={p.id} value={p.id}>{p.name || `دسته #${p.id}`}</option>
         ))}
       </select>
       <Button size="sm" onClick={() => bulkAction('move', moveParent ? Number(moveParent) : null)} disabled={saving}>انتقال</Button>

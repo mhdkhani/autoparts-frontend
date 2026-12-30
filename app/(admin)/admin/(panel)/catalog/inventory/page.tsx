@@ -30,6 +30,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
     <Card flush><DataTable rows={rows} total={total} state={state} params={params} filters={filters} rowKey={row => row.id} search="نام کالا" empty="محصولی ثبت نشده است." columns={[
       { key: 'sku', title: 'شناسه فروش (SKU)', ltr: true, sortable: true, link: row => `${INVENTORY_LIST}/${row.id}` },
       { key: 'title', title: 'نام کالا', wrap: true, link: row => `${INVENTORY_LIST}/${row.id}` },
+      { key: 'partNumber', title: filters.partNumber.label, ltr: true, render: row => row.partNumber || '—' },
       { key: 'brand', title: 'برند' },
       { key: 'onHand', title: 'فیزیکی' },
       { key: 'reserved', title: 'رزروشده' },

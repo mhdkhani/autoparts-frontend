@@ -195,6 +195,36 @@
   font: inherit;
 }
 
+.movePreview {
+  display: grid;
+  gap: 0.6rem;
+  overflow-wrap: anywhere;
+}
+
+.moveSources {
+  max-height: 35vh;
+  overflow: auto;
+}
+
+.moveSources table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.moveSources th,
+.moveSources td {
+  padding: 0.35rem 0.5rem;
+  text-align: start;
+  border-bottom: 1px solid var(--c-row);
+}
+
+.moveSources th {
+  position: sticky;
+  top: 0;
+  background: var(--c-surface-2);
+}
+
 .treeWrap {
   min-width: 0;
 }

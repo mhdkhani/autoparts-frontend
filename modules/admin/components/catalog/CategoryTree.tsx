@@ -2,11 +2,12 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, type DragEvent, type ReactNode } from 'react';
+import { useEffect, useState, type DragEvent, type ReactNode } from 'react';
 import { adminSend } from '@admin/lib/client-api';
 import type { Category } from '@admin/lib/types';
 import { Button, cx, ImagePreview, StatusBadge, useToast } from '../ui';
 import CategoryBulkBar from './CategoryBulkBar';
+import { useConfirmCategoryMove } from './useConfirmCategoryMove';
 import CategoryExcel from './CategoryExcel';
 import ui from '../ui/ui.module.css';
 import css from './catalog.module.css';
@@ -85,11 +86,15 @@ export default function CategoryTree({
   const router = useRouter();
   const toast = useToast();
   const [items, setItems] = useState<Item[]>(() => categories.map(toItem));
+  const confirmMove = useConfirmCategoryMove(items);
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [open, setOpen] = useState<Set<number>>(() => new Set(initialOpen));
   const [dragId, setDragId] = useState<number | null>(null);
   const [drop, setDrop] = useState<{ id: number; place: Place } | null>(null);
   const [saving, setSaving] = useState(false);
+
+  // A bulk move refreshes the server data while the tree remains mounted.
+  useEffect(() => setItems(categories.map(toItem)), [categories]);
 
   const hasChildren = (list: Item[], id: number) => list.some(i => i.parentId === id);
 
@@ -153,6 +158,10 @@ export default function CategoryTree({
     const source = items.find(i => i.id === sourceId);
     if (!target || !source) return;
     const newParent = place === 'inside' ? targetId : target.parentId;
+    if (newParent !== source.parentId) {
+      const placement = place === 'inside' ? undefined : { place, targetId };
+      if (!(await confirmMove([sourceId], newParent, placement))) return;
+    }
     const siblings = childrenOf(items, newParent).filter(i => i.id !== sourceId);
     if (place !== 'inside') {
       const index = siblings.findIndex(i => i.id === targetId);
@@ -336,7 +345,7 @@ export default function CategoryTree({
         {selected.size > 0 && (
           <CategoryBulkBar
             ids={[...selected]}
-            parents={items.map((item) => ({ id: item.id, name: item.name || `دسته #${item.id}` }))}
+            parents={items}
             onClear={clearSelection}
             onAfterAction={() => { clearSelection(); router.refresh(); }}
           />

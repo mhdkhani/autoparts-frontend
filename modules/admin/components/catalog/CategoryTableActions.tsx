@@ -3,6 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '../ui';
 import CategoryBulkBar from './CategoryBulkBar';
+import type { MoveCategory } from './useConfirmCategoryMove';
 import CategoryExcel from './CategoryExcel';
 import css from './catalog.module.css';
 
@@ -19,7 +20,7 @@ export default function CategoryTableActions({
   parents,
   pageIds,
 }: {
-  parents: { id: number; name: string }[];
+  parents: MoveCategory[];
   pageIds: number[];
 }) {
   const searchParams = useSearchParams();

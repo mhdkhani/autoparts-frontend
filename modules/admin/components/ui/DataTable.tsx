@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Button, cx, EmptyState, Icon } from './base';
 import { Input, Select } from './inputs';
+import { FormError } from './form';
 import { Pagination } from './Pager';
 import {
   filterTableValue,
@@ -60,6 +61,7 @@ export function DataTable<T>({
   total,
   params = {},
   search,
+  filterError,
   filters = {},
   onPage,
   onSize,
@@ -75,20 +77,23 @@ export function DataTable<T>({
   params?: SearchParams;
   /** placeholder of a search box above the table (needs `state`) */
   search?: string;
+  filterError?: string;
   filters?: Record<string, TableFilter>;
   onPage?: (page: number) => void;
   onSize?: (pageSize: number) => void;
 }) {
   const filterKeys = Object.keys(filters);
   const filtered = Boolean(state?.q || filterKeys.some(name => tableFilterValue(params, name)));
+  const controls = (search || filterKeys.length > 0) && state && (
+    <TableFilters search={search} state={state} params={params} filters={filters} active={filtered} />
+  );
+  if (filterError) return <>{controls}<FormError>{filterError}</FormError></>;
   const pager = state && total !== undefined && (
     <Pagination page={state.page} pageSize={state.pageSize} total={total} params={params} onPage={onPage} onSize={onSize} />
   );
   return (
     <>
-      {(search || filterKeys.length > 0) && state && (
-        <TableFilters search={search} state={state} params={params} filters={filters} active={filtered} />
-      )}
+      {controls}
       {pager && <div className={css.pagerTop}>{pager}</div>}
       <div className={css.tableWrap}>
         <table className={css.table}>

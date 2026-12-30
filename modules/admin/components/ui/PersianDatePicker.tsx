@@ -24,6 +24,12 @@ export type PersianDatePickerProps = {
   label?: string;
 };
 
+function datePlaceholder(name: string): string {
+  if (name === 'from' || name.endsWith('From')) return 'تاریخ از';
+  if (name === 'to' || name.endsWith('To')) return 'تاریخ تا';
+  return 'YYYY/MM/DD';
+}
+
 function jalaliToIso(jalali: string): string {
   const p = parseJalali(jalali);
   if (!p) return '';
@@ -113,7 +119,7 @@ export function PersianDatePicker({ id, name, defaultValue, value, onChange, lab
         name={name}
         value={inner}
         onChange={handleInput}
-        placeholder="YYYY/MM/DD"
+        placeholder={datePlaceholder(name)}
         aria-label={label}
         className={css.input}
         dir="ltr"

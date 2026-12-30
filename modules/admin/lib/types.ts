@@ -290,7 +290,7 @@ type InventorySummary = InventoryBalance & {
   lowStock: boolean;
   lastChangedAt: string | null;
 };
-export type InventoryListItem = InventorySummary & { id: number; brand: string };
+export type InventoryListItem = InventorySummary & { id: number; brand: string; partNumber: string | null };
 export type ProductInventory = InventorySummary & {
   forceOutOfStock: boolean;
   rows: (InventoryBalance & { id: number; label: string; isOrderEnabled: boolean })[];
