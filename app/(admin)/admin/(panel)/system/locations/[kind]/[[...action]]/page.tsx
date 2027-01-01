@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import Forbidden from '@admin/components/Forbidden';
 import LocationForm from '@admin/components/system/LocationForm';
+import LocationExcel from '@admin/components/system/LocationExcel';
 import { Button, Card, DataTable, PageHeader, readTableState, type Column, type SearchParams } from '@admin/components/ui';
 import { adminList, adminGet, idParam } from '@admin/lib/api';
 import { adminPage } from '@admin/lib/auth';
@@ -45,7 +46,7 @@ export default async function LocationsPage({ params, searchParams }: Props) {
 
   return <>
     <PageHeader title={page.title} crumbs={page.crumbs}
-      actions={editable && <Button href={section.href + '/new'} variant="primary">افزودن {section.singular}</Button>} />
+      actions={editable && <><LocationExcel kind={kind as 'regions' | 'cities'} /><Button href={section.href + '/new'} variant="primary">افزودن {section.singular}</Button></>} />
     <Card flush>
       <DataTable columns={columns} rows={rows} rowKey={row => row.id} state={state} total={total}
         params={query} search={kind === 'cities' ? 'نام شهر یا استان' : 'نام استان'} empty="موردی پیدا نشد." />
