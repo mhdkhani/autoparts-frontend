@@ -148,15 +148,17 @@ export function PageHeader({
   subtitle,
   actions,
   backHref,
+  sticky = false,
 }: {
   title: ReactNode;
   crumbs?: Crumb[];
   subtitle?: ReactNode;
   actions?: ReactNode;
   backHref?: string;
+  sticky?: boolean;
 }) {
   return (
-    <div className={css.pageHead}>
+    <div className={cx(css.pageHead, sticky && css.pageHeadSticky)}>
       <div>
         {crumbs && crumbs.length > 0 && (
           <nav className={css.crumbs} aria-label="مسیر صفحه">

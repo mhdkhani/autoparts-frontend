@@ -38,7 +38,9 @@ export default async function GarageTable({
     state = readTableState(params);
   const statuses: Record<string, string> = requests ? requestStatuses : vehicleStatuses;
   const filters: Record<string, TableFilter> = owner === undefined ? {
-    status: { label: 'همه‌ی وضعیت‌ها', options: Object.entries(statuses).map(([value, label]) => ({ value, label })) },
+    ...(requests
+      ? { status: { label: 'همه‌ی وضعیت‌ها', options: Object.entries(statuses).map(([value, label]) => ({ value, label })) } }
+      : {}),
     from: dateFilter('تاریخ از'),
     to: dateFilter('تاریخ تا'),
   } : {};
@@ -75,11 +77,13 @@ export default async function GarageTable({
           ? vehicleSummary({ ...r.details, year: r.year })
           : [r.make, r.model, r.year, r.details as string].filter(Boolean).join(' · '),
     },
-    {
-      key: 'status',
-      title: 'وضعیت',
-      render: ({ row: r }) => statuses[r.status ?? (r.active ? 'active' : 'saved')],
-    },
+    ...(requests
+      ? [{
+          key: 'status',
+          title: 'وضعیت',
+          render: ({ row: r }: Item) => statuses[r.status ?? 'pending'],
+        }]
+      : []),
     { key: 'date', title: 'تاریخ ثبت', render: (r) => faDate(r.row.createdAt) },
     {
       key: 'actions',

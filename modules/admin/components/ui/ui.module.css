@@ -10,6 +10,24 @@
   margin-bottom: 1.25rem;
 }
 
+/* stays at the top while the page scrolls (detail pages) */
+.pageHeadSticky {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: -1.5rem -1.5rem 1.25rem;
+  padding: 1rem 1.5rem 0.75rem;
+  background: var(--c-bg);
+  border-bottom: 1px solid var(--c-border);
+}
+
+@media (max-width: 768px) {
+  .pageHeadSticky {
+    margin: -1rem -1rem 1rem;
+    padding: 1rem;
+  }
+}
+
 .pageTitle {
   margin: 0;
   font-size: 1.4rem;

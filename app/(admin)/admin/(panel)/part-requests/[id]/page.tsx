@@ -23,10 +23,21 @@ export default async function PartRequestPage({ params }: { params: Promise<{ id
   const labels: Record<keyof typeof fields, Record<string, string>> = { status: options.statuses, assignee: {} };
   const name = customerName(request);
   return <>
-    <PageHeader title={request.title} {...panel.detailHeader}
+    <PageHeader title={request.title} {...panel.detailHeader} sticky
       subtitle={<span>درخواست <bdi dir="ltr">{request.trackingNo}</bdi> · ثبت‌شده در {faDate(request.createdAt)}</span>} />
     <div className={css.detail}>
-      <section>
+      <section className={own.stack}>
+        <Card title="اطلاعات مشتری">
+          <div className={css.customer}>
+            <span>نام و نام خانوادگی{' '}
+              <a href={`${CUSTOMERS_HREF}/${request.customerId}`} className={css.customerLink}>
+                {name || '—'}
+              </a>
+            </span>
+            <span>شماره موبایل <strong dir="ltr">{request.customerMobile ?? '—'}</strong></span>
+            {request.customerEmail && <span>ایمیل <strong dir="ltr">{request.customerEmail}</strong></span>}
+          </div>
+        </Card>
         <Card title="گردش درخواست" actions={<StatusBadge tone={requestTones[request.status]}>{options.statuses[request.status]}</StatusBadge>}>
           <div className={css.summary}>
             <span>عنوان <strong>{request.title}</strong></span>
@@ -62,18 +73,6 @@ export default async function PartRequestPage({ params }: { params: Promise<{ id
         </Card>
       </section>
       <aside>
-        <Card title="اطلاعات مشتری">
-          <div className={css.customer}>
-            <span>نام و نام خانوادگی{' '}
-              <a href={`${CUSTOMERS_HREF}/${request.customerId}`} className={css.customerLink}>
-                {name || '—'}
-                {request.customerMobile && name !== request.customerMobile && ` — ${request.customerMobile}`}
-              </a>
-            </span>
-            <span>شماره موبایل <strong dir="ltr">{request.customerMobile ?? '—'}</strong></span>
-            {request.customerEmail && <span>ایمیل <strong dir="ltr">{request.customerEmail}</strong></span>}
-          </div>
-        </Card>
         <PartRequestForm request={request} options={options} />
       </aside>
     </div>

@@ -26,7 +26,7 @@ export default async function TicketPage({ params, searchParams }: { params: Pro
   const fields = { status: 'وضعیت', priority: 'اولویت', assignee: 'مسئول' };
   const customerName = [customer?.firstName?.trim(), customer?.lastName?.trim()].filter(Boolean).join(' ') || '—';
   return <>
-    <PageHeader title={ticket.subject} {...panel.detailHeader}
+    <PageHeader title={ticket.subject} {...panel.detailHeader} sticky
       subtitle={<span>تیکت <bdi dir="ltr">{ticket.trackingNo}</bdi> · {faDate(ticket.createdAt)}</span>} />
     <TicketReplies key={id}>
       <section>
