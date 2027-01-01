@@ -76,17 +76,19 @@ export function useAdminForm(listHref?: string) {
   const [busy, setBusy] = useState<'' | 'save' | 'delete'>('');
   const [error, setError] = useState('');
 
-  async function send(
+  /** `stay: true` keeps the current page after saving (no jump to the list); the saved data is returned. */
+  async function send<T = unknown>(
     method: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
     path: string,
     body: unknown,
     success: string,
     ask?: ConfirmOptions,
-  ): Promise<void> {
+    { stay = false }: { stay?: boolean } = {},
+  ): Promise<T | undefined> {
     if (ask && !(await confirm({ danger: true, ...ask }))) return;
     setError('');
     setBusy(method === 'DELETE' ? 'delete' : 'save');
-    const res = await adminSend(method, path, body);
+    const res = await adminSend<T>(method, path, body);
     if (!res.ok) {
       setError(res.error);
       setBusy('');
@@ -94,10 +96,11 @@ export function useAdminForm(listHref?: string) {
     }
     toast.success(success);
     startTransition(() => {
-      if (listHref) router.push(back ?? listHref);
+      if (listHref && !stay) router.push(back ?? listHref);
       router.refresh();
-      if (!listHref) setBusy('');
+      if (!listHref || stay) setBusy('');
     });
+    return res.data;
   }
 
   return { busy, error, setError, send };

@@ -16,7 +16,7 @@ const labels: Record<string,string> = {
   set_name: 'نام مجموعه', group_name: 'نام گروه', is_required: 'اجباری',
   code: 'کد', label_fa: 'عنوان فارسی', label_en: 'عنوان انگلیسی', data_type: 'نوع مقدار',
   unit: 'واحد', min: 'حداقل مقدار', max: 'حداکثر مقدار', maxLength: 'حداکثر طول (کاراکتر)', help_text: 'راهنما', is_filterable: 'فیلتر در صفحه‌ی دسته‌بندی',
-  is_searchable: 'در جستجوی سایت پیدا شود', attribute_code: 'کد ویژگی مادر', sort_order: 'ترتیب نمایش',
+  is_searchable: 'در جستجوی سایت پیدا شود', attribute_code: 'کد ویژگی مادر', attribute_label: 'ویژگی', sort_order: 'ترتیب نمایش',
 };
 const vehicleChoices: Record<string, string[]> = {
   status: Object.values(vehicleStates),
@@ -24,13 +24,13 @@ const vehicleChoices: Record<string, string[]> = {
 };
 const attributeColumns = {
   attributes: ['code','label_fa','data_type','label_en','unit','min','max','maxLength','help_text','is_filterable','is_searchable'],
-  options: ['attribute_code','code','label_fa','label_en','sort_order'],
+  options: ['attribute_label','code','label_fa','label_en','sort_order'],
 };
 
 const setColumns = {
   sets: ['set_name'],
   groups: ['set_name', 'group_name'],
-  members: ['set_name', 'group_name', 'attribute_code', 'is_required'],
+  members: ['set_name', 'group_name', 'attribute_label', 'is_required'],
 };
 const sheetNames: Record<string, string> = {
   vehicles: 'بانک خودرو', sets: 'مجموعه‌ها', groups: 'گروه‌ها', members: 'عضویت ویژگی‌ها', attributes: 'ویژگی‌ها', options: 'گزینه‌ها',
@@ -45,7 +45,7 @@ export default function AttributeExcel({ sets = false, vehicleLabels }: { sets?:
   const columns: Record<string, string[]> = vehicles ? { vehicles: Object.keys(vehicleLabels) } : sets ? setColumns : attributeColumns;
   const firstSheet = vehicles ? 'vehicles' : sets ? 'sets' : 'attributes';
   const path = vehicles ? '/catalog/vehicles/excel' : sets ? '/catalog/attribute-sets/excel' : '/catalog/attributes/excel';
-  const label = (key: string) => vehicles ? vehicleLabels[key] : sets && key === 'attribute_code' ? 'کد ویژگی' : labels[key];
+  const label = (key: string) => vehicles ? vehicleLabels[key] : !sets && key === 'attribute_label' ? 'ویژگی مادر' : labels[key];
   const toast = useToast();
   const router = useRouter();
   const picker = useRef<HTMLInputElement>(null);

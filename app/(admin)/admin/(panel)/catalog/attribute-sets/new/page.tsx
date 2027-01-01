@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Forbidden from '@admin/components/Forbidden';
 import AttributeSetForm from '@admin/components/catalog/AttributeSetForm';
-import { PageHeader, type SearchParams } from '@admin/components/ui';
+import type { SearchParams } from '@admin/components/ui';
 import { adminGet, idParam } from '@admin/lib/api';
 import { adminPage, can } from '@admin/lib/auth';
 import type { AttributeListItem, AttributeSet } from '@admin/lib/types';
@@ -19,16 +19,12 @@ export default async function NewAttributeSetPage({ searchParams }: { searchPara
   ]);
 
   return (
-    <>
-      <PageHeader
-        title={copy ? `مجموعه‌ی جدید بر پایه‌ی «${copy.set.name}»` : 'افزودن مجموعه‌ی جدید'}
-        {...page.detailHeader}
-      />
-      <AttributeSetForm
-        attributes={attributes}
-        copyFrom={copy?.set}
-        canManageAttributes={can(page.session, 'catalog.attributes')}
-      />
-    </>
+    <AttributeSetForm
+      attributes={attributes}
+      copyFrom={copy?.set}
+      canManageAttributes={can(page.session, 'catalog.attributes')}
+      detailHeader={page.detailHeader}
+      title={copy ? `مجموعه‌ی جدید بر پایه‌ی «${copy.set.name}»` : 'افزودن مجموعه‌ی جدید'}
+    />
   );
 }

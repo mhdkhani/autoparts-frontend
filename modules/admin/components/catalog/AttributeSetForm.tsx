@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { useAdminForm } from '@admin/lib/client-api';
 import { attributeTypeLabel, type AttributeListItem, type AttributeSet } from '@admin/lib/types';
@@ -9,14 +10,15 @@ import {
   Card,
   Checkbox,
   Field,
-  FormActions,
   FormError,
   Hint,
   Input,
   moveItem,
   OrderButtons,
+  PageHeader,
   Select,
   Spacer,
+  type Crumb,
 } from '../ui';
 import ui from '../ui/ui.module.css';
 import css from './catalog.module.css';
@@ -31,13 +33,16 @@ const newKey = () => `g${++nextKey}`;
 
 /**
  * «افزودن / ویرایش مجموعه‌ی ویژگی»: name, groups (ordered) and each group's attributes (ordered, required or not).
- * Nothing is saved until «ذخیره»; the whole set is sent at once.
+ * Nothing is saved until a save button is pressed; the whole set is sent at once. Save and delete sit in the page
+ * header: «ذخیره و ادامه» stays on the form, «ذخیره و بازگشت» goes back to the list.
  */
 export default function AttributeSetForm({
   attributes,
   set,
   copyFrom,
   canManageAttributes,
+  detailHeader,
+  title,
 }: {
   /** every attribute (to pick from) */
   attributes: AttributeListItem[];
@@ -47,9 +52,14 @@ export default function AttributeSetForm({
   copyFrom?: AttributeSet;
   /** show the «ویژگی جدید» link */
   canManageAttributes: boolean;
+  detailHeader: { crumbs: Crumb[]; backHref: string };
+  /** page title (e.g. «افزودن مجموعه‌ی جدید» or «ویرایش مجموعه: …») */
+  title: string;
 }) {
+  const router = useRouter();
   const form = useAdminForm(LIST);
   const editing = Boolean(set);
+  const [saving, setSaving] = useState<'' | 'stay' | 'back'>('');
   const source = set ?? copyFrom;
   const [name, setName] = useState(set?.name ?? (copyFrom ? `${copyFrom.name} (کپی)` : ''));
   const [groups, setGroups] = useState<Group[]>(() =>
@@ -85,8 +95,7 @@ export default function AttributeSetForm({
     });
   }
 
-  async function onSubmit(e: FormEvent) {
-    e.preventDefault();
+  async function save(stay: boolean) {
     const names = groups.map((g) => g.name.trim());
     const problem =
       name.trim().length < 2
@@ -103,9 +112,18 @@ export default function AttributeSetForm({
       return;
     }
     const body = { name, groups: groups.map((g) => ({ name: g.name, attributes: g.items })) };
-    await (editing
-      ? form.send('PUT', `/catalog/attribute-sets/${set!.id}`, body, 'تغییرات مجموعه ذخیره شد.')
-      : form.send('POST', '/catalog/attribute-sets', body, 'مجموعه‌ی جدید ساخته شد.'));
+    setSaving(stay ? 'stay' : 'back');
+    const res = await (editing
+      ? form.send<{ set: AttributeSet }>('PUT', `/catalog/attribute-sets/${set!.id}`, body, 'تغییرات مجموعه ذخیره شد.', undefined, { stay })
+      : form.send<{ set: AttributeSet }>('POST', '/catalog/attribute-sets', body, 'مجموعه‌ی جدید ساخته شد.', undefined, { stay }));
+    setSaving('');
+    // new set saved with «ذخیره و ادامه»: open its edit page so the next changes go there
+    if (stay && res?.set) router.push(`${LIST}/${res.set.id}`);
+  }
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    await save(false);
   }
 
   async function onDelete() {
@@ -116,7 +134,31 @@ export default function AttributeSetForm({
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate>
+    <>
+      <PageHeader
+        {...detailHeader}
+        title={title}
+        actions={
+          <>
+            {set && (
+              <Button href={`${LIST}/new?from=${set.id}`}>کپی از این مجموعه</Button>
+            )}
+            {editing && (
+              <Button variant="danger" onClick={onDelete} loading={form.busy === 'delete'} disabled={form.busy !== ''}>
+                حذف مجموعه
+              </Button>
+            )}
+            <Button onClick={() => save(true)} loading={saving === 'stay'} disabled={form.busy !== ''}>
+              {saving === 'stay' ? 'در حال ذخیره…' : 'ذخیره و ادامه'}
+            </Button>
+            <Button variant="primary" onClick={() => save(false)} loading={saving === 'back'} disabled={form.busy !== ''}>
+              {saving === 'back' ? 'در حال ذخیره…' : 'ذخیره و بازگشت'}
+            </Button>
+          </>
+        }
+      />
+
+      <form onSubmit={onSubmit} noValidate>
       <FormError>{form.error}</FormError>
 
       <Card>
@@ -234,21 +276,7 @@ export default function AttributeSetForm({
           ویژگی موردنظر در فهرست نیست؟ <Link href="/admin/catalog/attributes/new">ساخت ویژگی جدید</Link>
         </Hint>
       )}
-
-      <FormActions>
-        <Button type="submit" variant="primary" loading={form.busy === 'save'} disabled={form.busy !== ''}>
-          {form.busy === 'save' ? 'در حال ذخیره…' : editing ? 'ذخیره‌ی تغییرات' : 'ساخت مجموعه'}
-        </Button>
-        <Button href={LIST}>انصراف</Button>
-        {editing && (
-          <>
-            <Spacer />
-            <Button variant="danger" onClick={onDelete} loading={form.busy === 'delete'} disabled={form.busy !== ''}>
-              حذف مجموعه
-            </Button>
-          </>
-        )}
-      </FormActions>
-    </form>
+      </form>
+    </>
   );
 }
